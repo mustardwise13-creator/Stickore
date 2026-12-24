@@ -5,13 +5,18 @@
 (function () {
   const STORAGE_SPACES_KEY = "stickore_guild_spaces_v1";
 
+  function spSvg(name) {
+    if (typeof window.uiIcon === "function") return window.uiIcon(name);
+    return `<svg class="ui-ico" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
+  }
+
   const GUILD_META = {
     game: {
-      icon: "🎮", name: "Game Devs & Interactive", accent: "#a855f7",
+      icon: "play", name: "Game Devs & Interactive", accent: "#a855f7",
       sub: "Playable Canvas engines, game design docs & pixel sprite boards.",
       defaultGrid: "pixel",
       docTitle: "Game Design Document (GDD)",
-      docTemplate: `# 🎮 Game Design Document\n\n## Core Loop\n- Move, dodge, collect Crowns\n- Escalating wave speed\n\n## Controls\n- Arrow Keys / WASD / Touch\n\n## Art & Audio Notes\n- Pixel sprite sheet drawn on the Guild Canvas`,
+      docTemplate: `# Game Design Document\n\n## Core Loop\n- Move, dodge, collect Crowns\n- Escalating wave speed\n\n## Controls\n- Arrow Keys / WASD / Touch\n\n## Art & Audio Notes\n- Pixel sprite sheet drawn on the Guild Canvas`,
       files: {
         "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="hud">Score: <span id="sc">0</span></div>\n  <canvas id="g" width="420" height="260"></canvas>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#090612; color:#fff; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; }\n.hud { margin-bottom:8px; font-weight:700; color:#c084fc; }\ncanvas { border:2px solid #7e22ce; border-radius:12px; background:#120b24; }`,
@@ -19,83 +24,83 @@
       },
     },
     arch: {
-      icon: "🏛️", name: "Architects & Spatial", accent: "#38bdf8",
+      icon: "ruler", name: "Architects & Spatial", accent: "#38bdf8",
       sub: "Spatial blueprint viewers, CAD specs & 1cm scale drafting grids.",
       defaultGrid: "blueprint",
       docTitle: "Spatial & Floorplan Specification",
-      docTemplate: `# 🏛️ Spatial Specification\n\n## Dimensions & Scale\n- Scale: 1 sq = 10 cm\n- Total Footprint: 4.2m × 3.0m\n\n## Materials\n- Matte anodized aluminum\n- Acoustic oak slat paneling`,
+      docTemplate: `# Spatial Specification\n\n## Dimensions & Scale\n- Scale: 1 sq = 10 cm\n- Total Footprint: 4.2m × 3.0m\n\n## Materials\n- Matte anodized aluminum\n- Acoustic oak slat paneling`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <h3>🏛️ Spatial Studio Grid</h3>\n  <svg viewBox="0 0 320 200" width="320" height="200">\n    <rect x="20" y="20" width="280" height="160" fill="none" stroke="#38bdf8" stroke-width="3"/>\n    <line x1="160" y1="20" x2="160" y2="120" stroke="#38bdf8" stroke-dasharray="5 4"/>\n    <text x="80" y="105" fill="#bae6fd" font-size="12">Studio Zone A</text>\n    <text x="195" y="105" fill="#bae6fd" font-size="12">Lounge Zone B</text>\n  </svg>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <h3>Spatial Studio Grid</h3>\n  <svg viewBox="0 0 320 200" width="320" height="200">\n    <rect x="20" y="20" width="280" height="160" fill="none" stroke="#38bdf8" stroke-width="3"/>\n    <line x1="160" y1="20" x2="160" y2="120" stroke="#38bdf8" stroke-dasharray="5 4"/>\n    <text x="80" y="105" fill="#bae6fd" font-size="12">Studio Zone A</text>\n    <text x="195" y="105" fill="#bae6fd" font-size="12">Lounge Zone B</text>\n  </svg>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#07192b; color:#e0f2fe; font-family:system-ui; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; }`,
         "app.js": `console.log("Architect blueprint loaded: 2 zones active.");`,
       },
     },
     ai: {
-      icon: "🤖", name: "AI Bot & Agent Builders", accent: "#22d3ee",
+      icon: "bot", name: "AI Bot & Agent Builders", accent: "#22d3ee",
       sub: "Prompt sandboxes, rule-agent testers & agent flow whiteboards.",
       defaultGrid: "dot",
       docTitle: "System Prompt & Agent Architecture",
-      docTemplate: `# 🤖 Agent Specification\n\n## System Role\nYou are a concise, accurate tutor.\n\n## Guardrails\n- Never fabricate citations\n- Keep answers under 4 bullet points`,
+      docTemplate: `# Agent Specification\n\n## System Role\nYou are a concise, accurate tutor.\n\n## Guardrails\n- Never fabricate citations\n- Keep answers under 4 bullet points`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="box">\n    <h3>🤖 Mini Agent Tester</h3>\n    <input id="q" placeholder="Type 'hello', 'help', or 'crowns'..."/>\n    <button onclick="ask()">Run Agent</button>\n    <p id="out">Agent ready.</p>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="box">\n    <h3>Mini Agent Tester</h3>\n    <input id="q" placeholder="Type 'hello', 'help', or 'crowns'..."/>\n    <button onclick="ask()">Run Agent</button>\n    <p id="out">Agent ready.</p>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#081018; color:#ecfeff; font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; }\n.box { width:300px; background:#0f172a; border:1px solid #22d3ee; padding:16px; border-radius:14px; display:flex; flex-direction:column; gap:8px; }\ninput,button { padding:8px; border-radius:8px; border:none; }\nbutton { background:#06b6d4; color:#042f2e; font-weight:700; cursor:pointer; }`,
         "app.js": `const rules = { hello: "Hi builder! Ready to test prompts.", help: "Try keywords: hello, crowns, build.", crowns: "70% goes to creators, 30% platform tax!" };\nfunction ask(){ const v = document.getElementById("q").value.toLowerCase(); const hit = Object.keys(rules).find(k => v.includes(k)); const ans = hit ? rules[hit] : "No rule matched yet."; document.getElementById("out").textContent = ans; console.log("Agent reply:", ans); }`,
       },
     },
     art: {
-      icon: "🎨", name: "2D/3D, Stickers & Merch", accent: "#f472b6",
+      icon: "palette", name: "2D/3D, Stickers & Merch", accent: "#f472b6",
       sub: "Vector SVG sticker code, merch briefs & freehand sticker canvas.",
       defaultGrid: "pixel",
       docTitle: "Sticker Drop & Merch Brief",
-      docTemplate: `# 🎨 Sticker Pack Concept\n\n## Theme\nRetro Holographic Badges\n\n## Dimensions\n- Die-cut border: 3mm white edge\n- Export: 1cm gridded PNG`,
+      docTemplate: `# Sticker Pack Concept\n\n## Theme\nRetro Holographic Badges\n\n## Dimensions\n- Die-cut border: 3mm white edge\n- Export: 1cm gridded PNG`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <svg width="180" height="180" viewBox="0 0 180 180">\n    <circle cx="90" cy="90" r="76" fill="#ec4899" stroke="#fff" stroke-width="8"/>\n    <text x="90" y="98" font-size="44" text-anchor="middle">✨</text>\n    <text x="90" y="138" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">ORIGINAL ART</text>\n  </svg>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <svg width="180" height="180" viewBox="0 0 180 180">\n    <circle cx="90" cy="90" r="76" fill="#ec4899" stroke="#fff" stroke-width="8"/>\n    <text x="90" y="98" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">STICKORE</text>\n    <text x="90" y="132" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">ORIGINAL ART</text>\n  </svg>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#140914; display:flex; align-items:center; justify-content:center; height:100vh; }`,
         "app.js": `console.log("SVG Sticker Preview rendered.");`,
       },
     },
     writers: {
-      icon: "📰", name: "Writers & Educators", accent: "#34d399",
+      icon: "pen", name: "Writers & Educators", accent: "#34d399",
       sub: "Interactive zines, long-form Markdown articles & mind-map boards.",
       defaultGrid: "light",
       docTitle: "Feature Article Draft",
-      docTemplate: `# 📰 Feature Headline\n\n*By Student Press*\n\n## Lead Paragraph\nHook your reader in two crisp sentences.\n\n## Key Takeaways\n1. Insight one\n2. Insight two`,
+      docTemplate: `# Feature Headline\n\n*By Student Press*\n\n## Lead Paragraph\nHook your reader in two crisp sentences.\n\n## Key Takeaways\n1. Insight one\n2. Insight two`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <article>\n    <small>INTERACTIVE ZINE</small>\n    <h1>The Future of Student Makers</h1>\n    <p>Edit this HTML or switch to the <b>Write</b> tab for full Markdown drafting!</p>\n  </article>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <article>\n    <small>INTERACTIVE ZINE</small>\n    <h1>The Future of Student Makers</h1>\n    <p>Edit this HTML or switch to the <b>Write</b> tab for full Markdown drafting.</p>\n  </article>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; padding:24px; background:#fafaf9; color:#18181b; font-family:Georgia,serif; }\narticle { max-width:460px; margin:auto; border-top:4px solid #10b981; padding-top:12px; }\nsmall { color:#059669; font-family:sans-serif; font-weight:700; letter-spacing:1px; }`,
         "app.js": `console.log("Zine preview ready.");`,
       },
     },
     web: {
-      icon: "💻", name: "Web, App & Tool Makers", accent: "#0a84ff",
-      sub: "Full HTML/CSS/JS Codespace, PRD docs & UI wireframe whiteboard.",
+      icon: "code", name: "Web, App & Tool Makers", accent: "#0a84ff",
+      sub: "Full HTML/CSS/JS workspace, PRD docs & UI wireframe whiteboard.",
       defaultGrid: "dot",
       docTitle: "App Architecture & PRD",
-      docTemplate: `# 💻 Web App PRD\n\n## Problem\nDescribe what tool you are building.\n\n## MVP Checklist\n- [ ] Clean responsive layout\n- [ ] Zero console errors\n- [ ] LocalStorage persistence`,
+      docTemplate: `# Web App PRD\n\n## Problem\nDescribe what tool you are building.\n\n## MVP Checklist\n- [ ] Clean responsive layout\n- [ ] Zero console errors\n- [ ] LocalStorage persistence`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="card">\n    <h2>💻 Guild Web Codespace</h2>\n    <p id="msg">Click the button to test live JS!</p>\n    <button id="btn">Click +1</button>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="card">\n    <h2>Guild Web Space</h2>\n    <p id="msg">Click the button to test live JS.</p>\n    <button id="btn">Click +1</button>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#0b0f19; color:#f8fafc; font-family:system-ui; display:flex; align-items:center; justify-content:center; height:100vh; }\n.card { background:#111827; border:1px solid #3b82f6; padding:22px; border-radius:16px; text-align:center; }\nbutton { background:#0a84ff; color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; }`,
         "app.js": `let n = 0;\ndocument.getElementById("btn").addEventListener("click", () => {\n  n++;\n  document.getElementById("msg").textContent = "Clicks: " + n;\n  console.log("Button clicked:", n);\n});`,
       },
     },
     audio: {
-      icon: "🎵", name: "Audio, Music & Voice", accent: "#f59e0b",
+      icon: "zap", name: "Audio, Music & Voice", accent: "#f59e0b",
       sub: "Live WebAudio synth pads, lyric sheets & beat arrangement sketches.",
       defaultGrid: "dot",
       docTitle: "Lyrics & Track Arrangement",
-      docTemplate: `# 🎵 Track Sheet\n\n- **BPM:** 110\n- **Key:** C Minor\n\n## Verse 1\nWrite your lyrics or voiceover script here...`,
+      docTemplate: `# Track Sheet\n\n- **BPM:** 110\n- **Key:** C Minor\n\n## Verse 1\nWrite your lyrics or voiceover script here...`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div>\n    <h3>🎵 Mini WebAudio Pad</h3>\n    <button onclick="tone(261.6)">C4</button>\n    <button onclick="tone(329.6)">E4</button>\n    <button onclick="tone(392.0)">G4</button>\n    <button onclick="tone(523.2)">C5</button>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div>\n    <h3>Mini WebAudio Pad</h3>\n    <button onclick="tone(261.6)">C4</button>\n    <button onclick="tone(329.6)">E4</button>\n    <button onclick="tone(392.0)">G4</button>\n    <button onclick="tone(523.2)">C5</button>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#141008; color:#fef3c7; font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; text-align:center; }\nbutton { margin:6px; padding:16px 20px; border:none; border-radius:12px; background:#f59e0b; color:#1c1917; font-weight:800; cursor:pointer; }`,
         "app.js": `const ac = new (window.AudioContext || window.webkitAudioContext)();\nfunction tone(freq){\n  const o = ac.createOscillator(), g = ac.createGain();\n  o.type = "triangle"; o.frequency.value = freq;\n  g.gain.setValueAtTime(0.25, ac.currentTime);\n  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35);\n  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);\n  console.log("Played Hz:", freq);\n}`,
       },
     },
     film: {
-      icon: "🎬", name: "Filmmakers & Motion", accent: "#ef4444",
+      icon: "camera", name: "Filmmakers & Motion", accent: "#ef4444",
       sub: "Motion title cards, screenplays & 16:9 storyboard drawing boards.",
       defaultGrid: "storyboard",
       docTitle: "Screenplay & Shot List",
-      docTemplate: `# 🎬 Scene 1 — INT. MAKER LAB - NIGHT\n\n**SHOT 1 (Wide):** Camera pans across glowing monitors.\n\n**DIALOGUE**\nALEX: "The prototype is finally alive."`,
+      docTemplate: `# Scene 1 — INT. MAKER LAB - NIGHT\n\n**SHOT 1 (Wide):** Camera pans across monitors.\n\n**DIALOGUE**\nALEX: "The prototype is live."`,
       files: {
         "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="title-card"><h1>STICKORE STUDIOS</h1><p>A GUILD PRODUCTION</p></div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; height:100vh; font-family:sans-serif; overflow:hidden; }\n.title-card { text-align:center; animation: fadeUp 2s ease infinite alternate; }\nh1 { letter-spacing:8px; color:#f87171; }\n@keyframes fadeUp { from { opacity:0.3; transform:scale(0.96); } to { opacity:1; transform:scale(1.03); } }`,
@@ -103,25 +108,25 @@
       },
     },
     hardware: {
-      icon: "🦾", name: "Hardware, Robotics & Rescue", accent: "#10b981",
+      icon: "tools", name: "Hardware, Robotics & Rescue", accent: "#10b981",
       sub: "Sensor logic simulators, pinout docs & schematic circuit boards.",
       defaultGrid: "blueprint",
       docTitle: "Wiring & Pinout Specification",
-      docTemplate: `# 🦾 Robotics Spec\n\n## Pin Mapping\n- D2: Ultrasonic Trig\n- D3: Ultrasonic Echo\n- D9: Left Motor PWM\n- D10: Right Motor PWM`,
+      docTemplate: `# Robotics Spec\n\n## Pin Mapping\n- D2: Ultrasonic Trig\n- D3: Ultrasonic Echo\n- D9: Left Motor PWM\n- D10: Right Motor PWM`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="panel">\n    <h3>🦾 Rover Distance Sim</h3>\n    <input type="range" id="dist" min="5" max="200" value="80"/>\n    <div id="status">Clear: 80 cm</div>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="panel">\n    <h3>Rover Distance Sim</h3>\n    <input type="range" id="dist" min="5" max="200" value="80"/>\n    <div id="status">Clear: 80 cm</div>\n  </div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:#06140e; color:#d1fae5; font-family:monospace; display:flex; align-items:center; justify-content:center; height:100vh; }\n.panel { border:1px solid #10b981; padding:20px; border-radius:12px; text-align:center; width:260px; }\n#status { margin-top:10px; font-weight:700; }`,
-        "app.js": `document.getElementById("dist").addEventListener("input", e => {\n  const d = +e.target.value;\n  const msg = d < 30 ? "⚠️ OBSTACLE STOP (" + d + " cm)" : "✅ Clear (" + d + " cm)";\n  document.getElementById("status").textContent = msg;\n  console.log("Sensor:", msg);\n});`,
+        "app.js": `document.getElementById("dist").addEventListener("input", e => {\n  const d = +e.target.value;\n  const msg = d < 30 ? "OBSTACLE STOP (" + d + " cm)" : "Clear (" + d + " cm)";\n  document.getElementById("status").textContent = msg;\n  console.log("Sensor:", msg);\n});`,
       },
     },
     brand: {
-      icon: "✨", name: "Brand, UI/UX & Growth", accent: "#ffd60a",
+      icon: "sparkle", name: "Brand, UI/UX & Growth", accent: "#ffd60a",
       sub: "Glass UI components, launch copywriting & brand identity boards.",
       defaultGrid: "dot",
       docTitle: "Brand Voice & Launch Checklist",
-      docTemplate: `# ✨ Brand Playbook\n\n## Tagline\nBuild bold. Ship together.\n\n## Color Tokens\n- Primary: #0A84FF\n- Accent: #FFD60A`,
+      docTemplate: `# Brand Playbook\n\n## Tagline\nBuild bold. Ship together.\n\n## Color Tokens\n- Primary: #0A84FF\n- Accent: #FFD60A`,
       files: {
-        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="glass"><h3>✨ Brand Kit Card</h3><p>Clean hierarchy + liquid glass depth.</p><button>Get Started</button></div>\n  <script src="app.js"></script>\n</body>\n</html>`,
+        "index.html": `<!DOCTYPE html>\n<html>\n<head><link rel="stylesheet" href="style.css"></head>\n<body>\n  <div class="glass"><h3>Brand Kit Card</h3><p>Clean hierarchy and glass depth.</p><button>Get Started</button></div>\n  <script src="app.js"></script>\n</body>\n</html>`,
         "style.css": `body { margin:0; background:radial-gradient(circle at top,#1e293b,#09090b); color:#fff; font-family:-apple-system,sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; }\n.glass { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); backdrop-filter:blur(16px); padding:24px; border-radius:20px; width:250px; }\nbutton { background:#ffd60a; color:#09090b; border:none; padding:9px 14px; border-radius:10px; font-weight:800; cursor:pointer; }`,
         "app.js": `console.log("Brand UI Kit mounted.");`,
       },
@@ -157,7 +162,7 @@
       projects: [
         {
           id: projId,
-          name: `${meta.name.split(" ")[0].toLowerCase()}-starter`,
+          name: `${guildId}-starter`,
           files: filesCopy,
         },
       ],
@@ -174,12 +179,22 @@
     if (!raw || typeof raw !== "object" || !raw.guilds) {
       raw = { activeGuildId: "web", guilds: {} };
     }
+    let changed = false;
     Object.keys(GUILD_META).forEach((gid) => {
       if (!raw.guilds[gid] || !Array.isArray(raw.guilds[gid].projects) || !raw.guilds[gid].projects.length) {
         raw.guilds[gid] = makeInitialGuildData(gid);
+        changed = true;
+      } else {
+        raw.guilds[gid].projects.forEach((p) => {
+          if (p.name && /[,/]/.test(p.name)) {
+            p.name = `${gid}-starter`;
+            changed = true;
+          }
+        });
       }
     });
     if (!GUILD_META[raw.activeGuildId]) raw.activeGuildId = "web";
+    if (changed) saveSpacesStore(raw);
     return raw;
   }
 
@@ -210,7 +225,7 @@
       b.type = "button";
       b.className = "srv-icon-btn" + (id === gid ? " active" : "");
       b.title = `${meta.name} Space`;
-      b.textContent = meta.icon;
+      b.innerHTML = spSvg(meta.icon);
       if (id === gid) b.style.boxShadow = `0 0 0 2px ${meta.accent}`;
       b.addEventListener("click", () => {
         const s = getSpacesStore();
@@ -228,7 +243,7 @@
     const { gid, meta, gData, proj } = getActiveGuildBundle();
 
     const badge = document.getElementById("sp-guild-badge");
-    badge.textContent = `${meta.icon} ${meta.name} Space`;
+    badge.innerHTML = `${spSvg(meta.icon)} ${escSp(meta.name)}`;
     badge.style.borderColor = meta.accent;
     document.getElementById("sp-guild-subtitle").textContent = meta.sub;
 
@@ -242,8 +257,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "srv-ch-btn" + (fname === gData.activeFile ? " active" : "");
-      const ico = fname.endsWith(".html") ? "🌐" : fname.endsWith(".css") ? "🎨" : fname.endsWith(".js") ? "⚡" : fname.endsWith(".png") ? "🖼️" : "📄";
-      btn.textContent = `${ico} ${fname}`;
+      const ico = fname.endsWith(".html") ? "code" : fname.endsWith(".css") ? "palette" : fname.endsWith(".js") ? "zap" : fname.endsWith(".png") ? "image" : "file";
+      btn.innerHTML = `${spSvg(ico)} <span>${escSp(fname)}</span>`;
       btn.addEventListener("click", () => {
         const s = getSpacesStore();
         s.guilds[gid].activeFile = fname;
@@ -275,7 +290,7 @@
 
   document.getElementById("sp-new-project-btn")?.addEventListener("click", () => {
     const { gid, meta } = getActiveGuildBundle();
-    const rawName = prompt(`New project name inside ${meta.name} Space:`, `my-${gid}-app`);
+    const rawName = prompt(`New project name inside ${meta.name}:`, `my-${gid}-app`);
     if (!rawName) return;
     const clean = rawName.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-") || `proj-${Date.now()}`;
     const s = getSpacesStore();
@@ -334,7 +349,7 @@
     } else showView("servers");
   });
 
-  /* MODE 1: CODESPACE EDITOR + LIVE SANDBOX + TERMINAL */
+  /* MODE 1: CODE EDITOR + LIVE SANDBOX + TERMINAL */
   const codeEditor = document.getElementById("sp-code-editor");
   const lineNums = document.getElementById("sp-line-nums");
 
@@ -374,7 +389,7 @@
       if (p && !String(p.files[g.activeFile] || "").startsWith("data:image/")) {
         p.files[g.activeFile] = codeEditor.value;
         saveSpacesStore(s);
-        document.getElementById("sp-save-status").textContent = "Saved ✓";
+        document.getElementById("sp-save-status").textContent = "Saved";
       }
     }, 280);
   });
@@ -392,7 +407,7 @@
       e.preventDefault();
       const s = getSpacesStore(), g = s.guilds[s.activeGuildId], p = g.projects.find((x) => x.id === g.activeProjectId);
       if (p) { p.files[g.activeFile] = codeEditor.value; saveSpacesStore(s); }
-      document.getElementById("sp-save-status").textContent = "Saved ✓";
+      document.getElementById("sp-save-status").textContent = "Saved";
       runCodespacePreview();
     }
   });
@@ -440,13 +455,13 @@
     const frame = document.getElementById("sp-preview-frame");
     if (!frame) return;
     frame.srcdoc = buildCombinedHtml(proj);
-    appendTermLine(`▶ Running ${meta.icon} ${proj.name}...`, "sys");
+    appendTermLine(`Running [${meta.name}] ${proj.name}...`, "sys");
   }
 
   window.addEventListener("message", (ev) => {
     const frame = document.getElementById("sp-preview-frame");
     if (!frame || ev.source !== frame.contentWindow || ev.data?.source !== "stickore-codespace") return;
-    const prefix = ev.data.kind === "err" ? "✖ " : ev.data.kind === "warn" ? "⚠ " : "> ";
+    const prefix = ev.data.kind === "err" ? "ERR " : ev.data.kind === "warn" ? "WARN " : "> ";
     appendTermLine(prefix + ev.data.text, ev.data.kind);
   });
 
@@ -465,7 +480,7 @@
     else if (cmd === "ls") appendTermLine(Object.keys(proj.files).join("   "), "log");
     else if (cmd === "run") runCodespacePreview();
     else if (cmd === "clear") document.getElementById("sp-terminal-out").innerHTML = "";
-    else if (cmd === "guild") appendTermLine(`${meta.icon} ${meta.name} | Project: ${proj.name}`, "sys");
+    else if (cmd === "guild") appendTermLine(`${meta.name} | Project: ${proj.name}`, "sys");
     else if (cmd === "cat") {
       const f = args[0];
       appendTermLine(proj.files[f] !== undefined ? String(proj.files[f]).slice(0, 800) : `File not found: ${f}`, "log");
@@ -476,7 +491,7 @@
     } else appendTermLine(`Unknown command: ${cmd}. Type 'help'.`, "warn");
   });
 
-  /* MODE 2: WRITE STUDIO (GUILD DOCS & MARKDOWN) */
+  /* MODE 2: WRITE STUDIO */
   function renderWritePane() {
     const { gData } = getActiveGuildBundle();
     document.getElementById("sp-doc-title").value = gData.docTitle || "";
@@ -496,8 +511,8 @@
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/^- \[ \] (.*)$/gm, "☐ $1")
-      .replace(/^- \[x\] (.*)$/gm, "☑ $1")
+      .replace(/^- \[ \] (.*)$/gm, "[ ] $1")
+      .replace(/^- \[x\] (.*)$/gm, "[x] $1")
       .replace(/^- (.*)$/gm, "• $1");
     document.getElementById("sp-doc-preview").innerHTML = html;
   }
@@ -541,7 +556,7 @@
     p.files["README.md"] = `# ${g.docTitle || "Notes"}\n\n${g.docBody || ""}`;
     g.activeFile = "README.md";
     saveSpacesStore(s);
-    alert("Saved to README.md in this Guild's project!");
+    alert("Saved to README.md in this Guild's project.");
   });
 
   document.getElementById("sp-doc-dl-btn")?.addEventListener("click", () => {
@@ -553,7 +568,7 @@
     a.click();
   });
 
-  /* MODE 3: DRAW & WHITEBOARD STUDIO (PER GUILD) */
+  /* MODE 3: DRAW & WHITEBOARD STUDIO */
   const drawCanvas = document.getElementById("sp-draw-canvas");
   const drawCtx = drawCanvas ? drawCanvas.getContext("2d") : null;
 
@@ -742,7 +757,7 @@
     g.drawingDataUrl = url;
     saveSpacesStore(s);
     renderSpacesWorkspace();
-    alert(`Saved drawing as "${fname}" in ${p.name}!`);
+    alert(`Saved drawing as "${fname}" in ${p.name}.`);
   });
 
   document.getElementById("sp-draw-dl-btn")?.addEventListener("click", () => {
@@ -761,10 +776,10 @@
     if (titleInp && !titleInp.value) titleInp.value = proj.name;
     const list = document.getElementById("sp-pub-assets-list");
     list.innerHTML = `
-      <div class="layer-row"><span><strong>Guild Space:</strong> ${escSp(meta.icon)} ${escSp(meta.name)}</span></div>
+      <div class="layer-row"><span><strong>Guild Space:</strong> ${escSp(meta.name)}</span></div>
       <div class="layer-row"><span><strong>Project Files:</strong> ${Object.keys(proj.files).length} files (${escSp(Object.keys(proj.files).join(", "))})</span></div>
       <div class="layer-row"><span><strong>Document:</strong> ${escSp(gData.docTitle || "Untitled")}</span></div>
-      <div class="layer-row"><span><strong>Whiteboard Sketch:</strong> ${gData.drawingDataUrl ? "Saved ✓" : "Blank"}</span></div>
+      <div class="layer-row"><span><strong>Whiteboard Sketch:</strong> ${gData.drawingDataUrl ? "Saved" : "Blank"}</span></div>
     `;
   }
 
@@ -781,12 +796,12 @@
     if (typeof window.getHubData !== "function") return;
     const { gid, proj } = getActiveGuildBundle();
     const title = document.getElementById("sp-pub-title").value.trim() || proj.name;
-    const desc = document.getElementById("sp-pub-desc").value.trim() || `Built inside the ${gid} Guild Codespace.`;
+    const desc = document.getElementById("sp-pub-desc").value.trim() || `Built inside the ${gid} Guild Space.`;
     const price = Math.max(0, parseInt(document.getElementById("sp-pub-price").value, 10) || 0);
     const h = window.getHubData();
     h.apps.unshift({ id: uid("app_"), title, creator: state.user, guild: gid, tag: "Guild Build", price, desc, url: "", htmlCode: buildCombinedHtml(proj), upvotes: 1, comments: [] });
     window.saveHubData(h);
-    alert(`Published "${title}" to Marketplace → Others!`);
+    alert(`Published "${title}" to Marketplace!`);
     showView("sellers");
     document.querySelector('[data-market-part="others"]')?.click();
   });
@@ -809,13 +824,13 @@
     const { gid, gData, proj } = getActiveGuildBundle();
     const rawUrl = gData.drawingDataUrl || (drawCanvas ? drawCanvas.toDataURL("image/png") : "");
     const imgUrl = typeof window.safeImgUrl === "function" ? window.safeImgUrl(rawUrl) : "";
-    if (!imgUrl) { alert("Draw something on the Guild Whiteboard first!"); return; }
+    if (!imgUrl) { alert("Draw something on the Guild Whiteboard first."); return; }
     const title = document.getElementById("sp-pub-title").value.trim() || `${proj.name} Sketch`;
     const price = Math.max(0, parseInt(document.getElementById("sp-pub-price").value, 10) || 0);
     const p = getPlatformData();
     p.marketItems.unshift({ id: uid("mkt_"), title, category: "Design", guild: gid, seller: state.user, price, maxCopies: 0, remaining: 0, hash: uid("h_"), imgSrc: imgUrl });
     savePlatformData(p);
-    alert(`Published sketch "${title}" to Marketplace → Designs!`);
+    alert(`Published sketch "${title}" to Marketplace!`);
     showView("sellers");
     document.querySelector('[data-market-part="designs"]')?.click();
   });
@@ -830,7 +845,7 @@
     sd.messages.push({
       id: uid("m_"), serverId: srv.id, channelId: "wip-critique",
       author: state.user, role: "Guild Builder",
-      text: `💻 Shared from Guild Space [${proj.name}]: ${document.getElementById("sp-pub-desc").value.trim() || gData.docTitle || "Check out my latest WIP!"}`,
+      text: `Shared from Guild Space [${proj.name}]: ${document.getElementById("sp-pub-desc").value.trim() || gData.docTitle || "Check out my latest WIP."}`,
       imgSrc: safeImg, pinned: false, forkedFrom: null,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), replies: [],
     });
