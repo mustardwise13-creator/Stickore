@@ -1,20 +1,25 @@
 /* =========================================================
-   hub.js — Newsstand (ET-Style Paywall), 10 Guilds & Analytics
+   hub.js — Newsstand, 10 Guilds, Marketplace & Analytics
    ========================================================= */
 
 const STORAGE_HUB_KEY = "stickore_hub_v1";
 
+function hubSvg(name) {
+  if (typeof window.uiIcon === "function") return window.uiIcon(name);
+  return `<svg class="ui-ico" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
+}
+
 window.STICKORE_PROFESSIONS = window.STICKORE_PROFESSIONS || [
-  { id: "game",     name: "🎮 Game Devs & Interactive" },
-  { id: "arch",     name: "🏛️ Architects & Spatial" },
-  { id: "ai",       name: "🤖 AI Bot & Agent Builders" },
-  { id: "art",      name: "🎨 2D/3D, Stickers & Merch" },
-  { id: "writers",  name: "📰 Writers & Educators" },
-  { id: "web",      name: "💻 Web, App & Tool Makers" },
-  { id: "audio",    name: "🎵 Audio, Music & Voice" },
-  { id: "film",     name: "🎬 Filmmakers & Motion" },
-  { id: "hardware", name: "🦾 Hardware, Robotics & Rescue" },
-  { id: "brand",    name: "✨ Brand, UI/UX & Growth" },
+  { id: "game",     name: "Game Devs & Interactive" },
+  { id: "arch",     name: "Architects & Spatial" },
+  { id: "ai",       name: "AI Bot & Agent Builders" },
+  { id: "art",      name: "2D/3D, Stickers & Merch" },
+  { id: "writers",  name: "Writers & Educators" },
+  { id: "web",      name: "Web, App & Tool Makers" },
+  { id: "audio",    name: "Audio, Music & Voice" },
+  { id: "film",     name: "Filmmakers & Motion" },
+  { id: "hardware", name: "Hardware, Robotics & Rescue" },
+  { id: "brand",    name: "Brand, UI/UX & Growth" },
 ];
 
 const hubState = { artFilter: "all", guildFilter: "all", marketSearch: "", activeBotId: null, botTrialsUsed: {}, chatHistories: {} };
@@ -57,25 +62,25 @@ function getHubData() {
       {
         id: "art_1", journal: "Student Builders Daily", title: "How I Built My First Web App in Class 9",
         author: "rohan", guild: "web", topic: "Newspaper", access: "free", price: 0, previewPct: 1, guildOnly: false, likes: 14,
-        body: "1. Start small in VS Code with index.html, style.css, and app.js.\n2. Build one working tool first, then test with friends!\n3. Use virtual Crowns to practice pricing safely without risking real money.",
+        body: "1. Start small with index.html, style.css, and app.js.\n2. Build one working tool first, then test with friends.\n3. Use virtual Crowns to practice pricing safely.",
       },
       {
         id: "art_2", journal: "The Creator Times", title: "Inside the 70/30 Digital Economy: Pricing Your Work",
         author: "maya", guild: "art", topic: "Journal", access: "sub-only", price: 12, previewPct: 0.35, guildOnly: false, likes: 19,
-        body: "Most student creators undercharge on their very first drop. Start with free starter pieces to build loyal subscribers.\n\nOnce readers trust your journal, bundle 3 to 5 pieces into Packs and keep limited items scarce. Every subscriber gets instant access to your full archive while supporting weekly drops sustainably.",
+        body: "Most student creators undercharge on their first drop. Start with free starter pieces to build loyal subscribers.\n\nOnce readers trust your journal, bundle 3 to 5 pieces into Packs and keep limited items scarce. Every subscriber gets instant access to your full archive.",
       },
       {
-        id: "art_3", journal: "Design Systems Weekly", title: "Pro Apple Liquid Glass CSS & Motion Playbook",
+        id: "art_3", journal: "Design Systems Weekly", title: "Clean Dark Glass CSS & Motion Playbook",
         author: "kuro", guild: "brand", topic: "Magazine", access: "paid", price: 15, previewPct: 0.3, guildOnly: false, likes: 24,
-        body: "Great interfaces feel weightless and physical at the same time.\n\nCombine backdrop-filter: blur(24px) saturate(180%) with a subtle 1px top specular highlight and crisp tabular numerals. Avoid visual clutter by letting spacing and contrast carry the hierarchy.",
+        body: "Great interfaces feel weightless and clear at the same time.\n\nCombine subtle backdrop blur with clean typography and crisp tabular numerals. Avoid visual clutter by letting spacing and contrast carry the hierarchy.",
       },
     ],
     bots: [
-      { id: "bot_1", name: "HTML & CSS Tutor", emoji: "💻", role: "Coding Helper", guild: "web", creator: "rohan", access: "free", price: 0, greeting: "Ask me about html, css, js, flexbox, or debug!", rules: [{ key: "html", reply: "HTML is the skeleton!" }, { key: "css", reply: "Try display: grid; gap: 16px;" }, { key: "js", reply: "Use addEventListener('click', ...)." }] },
-      { id: "bot_2", name: "Exam Quiz Master", emoji: "🧠", role: "Quiz Master", guild: "writers", creator: "maya", access: "paid", price: 15, greeting: "Type 'science', 'math', or 'space'!", rules: [{ key: "science", reply: "Powerhouse of cell? Mitochondria!" }, { key: "math", reply: "90° + 45° triangle 3rd angle? 45°!" }, { key: "space", reply: "Most moons? Saturn!" }] },
+      { id: "bot_1", name: "HTML & CSS Tutor", emoji: "JS", role: "Coding Helper", guild: "web", creator: "rohan", access: "free", price: 0, greeting: "Ask me about html, css, js, flexbox, or debug!", rules: [{ key: "html", reply: "HTML is the skeleton!" }, { key: "css", reply: "Try display: grid; gap: 16px;" }, { key: "js", reply: "Use addEventListener('click', ...)." }] },
+      { id: "bot_2", name: "Exam Quiz Master", emoji: "QZ", role: "Quiz Master", guild: "writers", creator: "maya", access: "paid", price: 15, greeting: "Type 'science', 'math', or 'space'!", rules: [{ key: "science", reply: "Powerhouse of cell? Mitochondria!" }, { key: "math", reply: "90 + 45 triangle 3rd angle? 45 degrees!" }, { key: "space", reply: "Most moons? Saturn!" }] },
     ],
     apps: [
-      { id: "app_1", title: "Mini Clicker Rocket", creator: "rohan", guild: "game", tag: "Game", price: 0, desc: "A tiny HTML/JS clicker game.", url: "", htmlCode: `<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08090d;color:#fff;font-family:sans-serif;"><h2>🚀 Rocket Clicker</h2><p id="c" style="font-size:28px;">Score: 0</p><button onclick="s++;c.innerText='Score: '+s" style="padding:12px 24px;font-size:17px;border:none;border-radius:12px;background:#0a84ff;color:#fff;cursor:pointer;">Launch +1</button><script>let s=0;<\/script></body>`, upvotes: 18, comments: [{ user: "maya", text: "Super clean starter project!" }] },
+      { id: "app_1", title: "Mini Clicker Rocket", creator: "rohan", guild: "game", tag: "Game", price: 0, desc: "A tiny HTML/JS clicker game.", url: "", htmlCode: `<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08090d;color:#fff;font-family:sans-serif;"><h2>Rocket Clicker</h2><p id="c" style="font-size:28px;">Score: 0</p><button onclick="s++;c.innerText='Score: '+s" style="padding:12px 24px;font-size:17px;border:none;border-radius:12px;background:#0a84ff;color:#fff;cursor:pointer;">Launch +1</button><script>let s=0;<\/script></body>`, upvotes: 18, comments: [{ user: "maya", text: "Super clean starter project!" }] },
     ],
   };
   storeSet(STORAGE_HUB_KEY, JSON.stringify(seeded));
@@ -99,9 +104,7 @@ function isGuildMember(guildId) {
 
 function resetMarketFilters() {
   hubState.guildFilter = "all"; hubState.marketSearch = "";
-  const si = document.getElementById("tool-search-input"); if (si) si.value = "";
-  if (typeof window.setMarketSearch === "function") window.setMarketSearch("");
-  else refreshMarketAllParts();
+  refreshMarketAllParts();
 }
 
 function renderGuildFilterBar() {
@@ -109,7 +112,7 @@ function renderGuildFilterBar() {
   bar.innerHTML = ""; populateGuildDropdowns();
   const allBtn = document.createElement("button");
   allBtn.className = "btn btn-mini" + (hubState.guildFilter === "all" ? " active" : "");
-  allBtn.textContent = "All 10 Guilds";
+  allBtn.textContent = "All Guilds";
   allBtn.addEventListener("click", () => { hubState.guildFilter = "all"; refreshMarketAllParts(); });
   bar.appendChild(allBtn);
 
@@ -124,7 +127,7 @@ function renderGuildFilterBar() {
   const spBar = document.getElementById("featured-spotlights-bar");
   if (spBar) {
     const h = getHubData();
-    spBar.innerHTML = (h.spotlights || []).slice(0, 4).map((s) => `<span class="marked-badge">⭐ ${escapeHtml(s.title)} (@${escapeHtml(s.seller)})</span>`).join("");
+    spBar.innerHTML = (h.spotlights || []).slice(0, 4).map((s) => `<span class="marked-badge">${escapeHtml(s.title)} (@${escapeHtml(s.seller)})</span>`).join("");
   }
 }
 
@@ -228,17 +231,17 @@ function openNewsstandReader(art) {
 
     actions.innerHTML = "";
     if (guildBlocked) {
-      document.getElementById("paywall-heading").textContent = `🔒 Restricted to ${guildLabel(art.guild)} Members`;
-      document.getElementById("paywall-desc").textContent = `This journal restricts reading to members of ${guildLabel(art.guild)}. Join the Guild first!`;
-      const gBtn = document.createElement("button"); gBtn.className = "btn btn-primary btn-full"; gBtn.textContent = "🏰 View Guilds";
+      document.getElementById("paywall-heading").textContent = `Restricted to ${guildLabel(art.guild)} Members`;
+      document.getElementById("paywall-desc").textContent = `This journal restricts reading to members of ${guildLabel(art.guild)}. Join the Guild first.`;
+      const gBtn = document.createElement("button"); gBtn.className = "btn btn-primary btn-full"; gBtn.textContent = "View Guilds";
       gBtn.addEventListener("click", () => { document.getElementById("article-reader-modal").hidden = true; document.querySelector('[data-market-part="guilds"]')?.click(); });
       actions.appendChild(gBtn);
     } else {
-      document.getElementById("paywall-heading").textContent = `🔒 Subscribe to ${art.journal || "this Journal"} to read more`;
-      document.getElementById("paywall-desc").textContent = `You've reached the free preview limit. Subscribe to @${art.author}'s journal to unlock the full article immediately!`;
+      document.getElementById("paywall-heading").textContent = `Subscribe to ${art.journal || "this Journal"} to read more`;
+      document.getElementById("paywall-desc").textContent = `You've reached the free preview limit. Subscribe to @${art.author}'s journal to unlock the full article.`;
 
       const subBtn = document.createElement("button"); subBtn.className = "btn btn-primary";
-      subBtn.innerHTML = `⭐ Subscribe (${COIN_HTML} ${Number(subPrice) || 25})`;
+      subBtn.innerHTML = `Subscribe (${COIN_HTML} ${Number(subPrice) || 25})`;
       subBtn.addEventListener("click", () => { if (subscribeToCreator(art.author, subPrice)) openNewsstandReader(art); });
       actions.appendChild(subBtn);
 
@@ -263,9 +266,9 @@ function renderCreatorsSubGrid() {
   Object.keys(h.creatorPlans).forEach((author) => {
     const price = Number(h.creatorPlans[author]) || 25, subbed = isSubscribedTo(author);
     const card = document.createElement("div"); card.className = "pack-card";
-    card.innerHTML = `<strong>⭐ @${escapeHtml(author)}'s Journal</strong><small class="muted">Full Archive &amp; Sub-Only Bots</small>`;
-    const btn = document.createElement("button"); btn.className = "btn btn-full " + (subbed ? "btn-secondary" : "btn-primary"); btn.disabled = subbed;
-    btn.innerHTML = author === state.user ? "Your Journal" : subbed ? "✓ Subscribed" : `Subscribe • ${COIN_HTML} ${price}`;
+    card.innerHTML = `<strong>@${escapeHtml(author)}'s Journal</strong><small class="muted">Full Archive &amp; Sub-Only Bots</small>`;
+    const btn = document.createElement("button"); btn.className = "btn btn-full btn-secondary"; btn.disabled = subbed;
+    btn.innerHTML = author === state.user ? "Your Journal" : subbed ? "Subscribed" : `Subscribe • ${COIN_HTML} ${price}`;
     btn.addEventListener("click", () => subscribeToCreator(author, price));
     card.appendChild(btn); grid.appendChild(card);
   });
@@ -287,17 +290,18 @@ function renderArticlesFeed() {
     const badgeTxt = art.access === "free" ? "FREE" : art.access === "sub-only" ? "SUB-ONLY" : `${COIN_HTML} ${Number(art.price) || 0}`;
     const card = document.createElement("div"); card.className = "hub-card" + (marked ? " owner-marked-card" : "");
     card.innerHTML = `
-      <div class="hub-card-top"><span class="tier-badge tier-Rare">${escapeHtml(art.journal || art.topic)}</span>${marked ? `<span class="marked-badge">⭐ Owner's Pick</span>` : ""}<span class="price-badge ${unlocked ? "owned" : ""}">${unlocked && art.access !== "free" ? "UNLOCKED" : badgeTxt}</span></div>
+      <div class="hub-card-top"><span class="tier-badge tier-Rare">${escapeHtml(art.journal || art.topic)}</span>${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}<span class="price-badge ${unlocked ? "owned" : ""}">${unlocked && art.access !== "free" ? "UNLOCKED" : badgeTxt}</span></div>
       <strong>${escapeHtml(art.title)}</strong>
-      <small class="muted">By @${escapeHtml(art.author)} • ${escapeHtml(guildLabel(art.guild))}${art.guildOnly ? " • 🔒 Guild" : ""} • ❤️ ${Number(art.likes) || 0}</small>
+      <small class="muted">By @${escapeHtml(art.author)} • ${escapeHtml(guildLabel(art.guild))}${art.guildOnly ? " • Guild" : ""} • ${Number(art.likes) || 0} Likes</small>
       <p class="muted small">${escapeHtml(art.body.slice(0, 85))}...</p>`;
 
     const row = document.createElement("div"); row.className = "btn-row";
     const readBtn = document.createElement("button"); readBtn.className = "btn btn-mini " + (unlocked ? "active" : "");
-    readBtn.textContent = unlocked ? "📖 Read Full Article" : "📰 Read Preview";
+    readBtn.innerHTML = `${hubSvg("news")} ${unlocked ? "Read Article" : "Read Preview"}`;
     readBtn.addEventListener("click", () => openNewsstandReader(art));
 
-    const likeBtn = document.createElement("button"); likeBtn.className = "btn btn-mini"; likeBtn.textContent = `❤️ ${Number(art.likes) || 0}`;
+    const likeBtn = document.createElement("button"); likeBtn.className = "btn btn-mini";
+    likeBtn.innerHTML = `${hubSvg("star")} ${Number(art.likes) || 0}`;
     likeBtn.addEventListener("click", () => { const hub = getHubData(), t = hub.articles.find((x) => x.id === art.id); if (t) { t.likes++; saveHubData(hub); renderArticlesFeed(); } });
     row.append(readBtn, likeBtn); card.appendChild(row); feed.appendChild(card);
   });
@@ -307,14 +311,14 @@ document.getElementById("close-reader-modal")?.addEventListener("click", () => {
 /* PART 1: LOCAL AI BOTS */
 document.getElementById("bot-builder-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const name = document.getElementById("bot-name").value.trim(), emoji = document.getElementById("bot-emoji").value.trim() || "🤖";
+  const name = document.getElementById("bot-name").value.trim(), emoji = document.getElementById("bot-emoji").value.trim() || "AI";
   const role = document.getElementById("bot-role").value, guild = document.getElementById("bot-guild")?.value || "ai", greeting = document.getElementById("bot-greeting").value.trim();
   const access = document.getElementById("bot-access").value, price = access === "paid" ? Math.max(1, parseInt(document.getElementById("bot-price").value, 10) || 20) : 0;
   const rules = document.getElementById("bot-rules").value.trim().split("\n").map((l) => { const p = l.split("=>"); return p.length >= 2 ? { key: p[0].trim().toLowerCase(), reply: p.slice(1).join("=>").trim() } : null; }).filter((r) => r && r.key && r.reply);
   if (!name || !rules.length) { alert("Add at least 1 rule: keyword => reply"); return; }
   const h = getHubData(); if (!h.creatorPlans[state.user]) h.creatorPlans[state.user] = 25;
   const bot = { id: uid("bot_"), name, emoji, role, guild, creator: state.user, access, price, greeting, rules };
-  h.bots.unshift(bot); saveHubData(h); e.target.reset(); document.getElementById("bot-emoji").value = "🤖"; populateGuildDropdowns();
+  h.bots.unshift(bot); saveHubData(h); e.target.reset(); document.getElementById("bot-emoji").value = "AI"; populateGuildDropdowns();
   renderBotsGrid(); selectBotForChat(bot.id);
 });
 function hasBotFullAccess(bot) {
@@ -332,14 +336,14 @@ function renderBotsGrid() {
   list.forEach((bot) => {
     const unlocked = hasBotFullAccess(bot), marked = isOwnerMarked(bot.id);
     const card = document.createElement("div"); card.className = "ai-card" + (bot.id === hubState.activeBotId ? " selected" : "") + (marked ? " owner-marked-card" : "");
-    card.innerHTML = `<div class="ai-card-info"><strong>${escapeHtml(bot.emoji)} ${escapeHtml(bot.name)} ${marked ? `<span class="marked-badge">⭐ Pick</span>` : ""}</strong><small>@${escapeHtml(bot.creator)} • ${escapeHtml(guildLabel(bot.guild))} • ${Number(bot.rules.length)} rules</small></div><div class="price-badge ${unlocked ? "owned" : ""}">${unlocked ? (bot.access === "free" ? "FREE" : "UNLOCKED") : bot.access === "sub-only" ? "SUB-ONLY" : `${COIN_HTML} ${Number(bot.price) || 0}`}</div>`;
+    card.innerHTML = `<div class="ai-card-info"><strong>${hubSvg("bot")} ${escapeHtml(bot.name)} ${marked ? `<span class="marked-badge">Pick</span>` : ""}</strong><small>@${escapeHtml(bot.creator)} • ${escapeHtml(guildLabel(bot.guild))} • ${Number(bot.rules.length)} rules</small></div><div class="price-badge ${unlocked ? "owned" : ""}">${unlocked ? (bot.access === "free" ? "FREE" : "UNLOCKED") : bot.access === "sub-only" ? "SUB-ONLY" : `${COIN_HTML} ${Number(bot.price) || 0}`}</div>`;
     card.addEventListener("click", () => selectBotForChat(bot.id)); grid.appendChild(card);
   });
 }
 function selectBotForChat(botId) {
   hubState.activeBotId = botId; renderBotsGrid();
   const bot = getHubData().bots.find((b) => b.id === botId); if (!bot) return;
-  document.getElementById("active-bot-title").textContent = `${bot.emoji} ${bot.name} (by @${bot.creator})`;
+  document.getElementById("active-bot-title").textContent = `${bot.name} (by @${bot.creator})`;
   document.getElementById("bot-chat-input").disabled = false; document.querySelector("#bot-chat-form button").disabled = false;
   if (!hubState.chatHistories[botId]) hubState.chatHistories[botId] = [{ who: "bot", text: bot.greeting }];
   renderBotChatLog(bot);
@@ -392,7 +396,7 @@ function renderShowcaseGrid() {
     const marked = isOwnerMarked(app.id), unlocked = app.creator === state.user || !app.price || app.price === 0 || owned.includes(app.id);
     const card = document.createElement("div"); card.className = "hub-card" + (marked ? " owner-marked-card" : "");
     card.innerHTML = `
-      <div class="hub-card-top"><span class="tier-badge tier-Rare">${escapeHtml(app.tag)}</span>${app.isOfficial ? `<span class="official-badge">Official ✓</span>` : ""}${marked ? `<span class="marked-badge">⭐ Owner's Pick</span>` : ""}<span class="price-badge ${unlocked ? "owned" : ""}">${unlocked ? (app.price > 0 ? "UNLOCKED" : "FREE") : `${COIN_HTML} ${Number(app.price) || 0}`}</span></div>
+      <div class="hub-card-top"><span class="tier-badge tier-Rare">${escapeHtml(app.tag)}</span>${app.isOfficial ? `<span class="official-badge">Official</span>` : ""}${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}<span class="price-badge ${unlocked ? "owned" : ""}">${unlocked ? (app.price > 0 ? "UNLOCKED" : "FREE") : `${COIN_HTML} ${Number(app.price) || 0}`}</span></div>
       <strong>${escapeHtml(app.title)}</strong>
       <small class="muted">By @${escapeHtml(app.creator)} • ${escapeHtml(guildLabel(app.guild))}</small>
       <p class="muted small">${escapeHtml(app.desc)}</p>`;
@@ -403,13 +407,13 @@ function renderShowcaseGrid() {
       buyBtn.addEventListener("click", () => { if (confirm(`Unlock "${app.title}" for ${app.price} Crowns?`) && purchaseWithStickers({ price: app.price, sellerUsername: app.isOfficial ? null : app.creator, itemId: app.id, label: `Build: ${app.title}`, isOfficial: !!app.isOfficial, cat: "others" })) renderShowcaseGrid(); });
       row.appendChild(buyBtn);
     } else {
-      if (app.htmlCode) { const rb = document.createElement("button"); rb.className = "btn btn-mini active"; rb.textContent = "▶ Run"; rb.addEventListener("click", () => { document.getElementById("preview-app-title").textContent = app.title; document.getElementById("preview-app-frame").srcdoc = app.htmlCode; document.getElementById("app-preview-modal").hidden = false; }); row.appendChild(rb); }
+      if (app.htmlCode) { const rb = document.createElement("button"); rb.className = "btn btn-mini active"; rb.innerHTML = `${hubSvg("play")} Run`; rb.addEventListener("click", () => { document.getElementById("preview-app-title").textContent = app.title; document.getElementById("preview-app-frame").srcdoc = app.htmlCode; document.getElementById("app-preview-modal").hidden = false; }); row.appendChild(rb); }
       const safeFile = typeof window.safeDownloadUrl === "function" ? window.safeDownloadUrl(app.fileUrl) : "";
-      if (safeFile) { const dl = document.createElement("a"); dl.className = "btn btn-mini active"; dl.href = safeFile; dl.download = app.fileName || "drop"; dl.textContent = "⬇ File"; row.appendChild(dl); }
+      if (safeFile) { const dl = document.createElement("a"); dl.className = "btn btn-mini active"; dl.href = safeFile; dl.download = app.fileName || "drop"; dl.innerHTML = `${hubSvg("download")} File`; row.appendChild(dl); }
       const safeLink = typeof window.safeHttpUrl === "function" ? window.safeHttpUrl(app.url) : "";
-      if (safeLink) { const lk = document.createElement("a"); lk.className = "btn btn-mini"; lk.href = safeLink; lk.target = "_blank"; lk.rel = "noopener noreferrer"; lk.textContent = "🔗 Open"; row.appendChild(lk); }
+      if (safeLink) { const lk = document.createElement("a"); lk.className = "btn btn-mini"; lk.href = safeLink; lk.target = "_blank"; lk.rel = "noopener noreferrer"; lk.textContent = "Open Link"; row.appendChild(lk); }
     }
-    const up = document.createElement("button"); up.className = "btn btn-mini"; up.textContent = `▲ ${Number(app.upvotes) || 0}`;
+    const up = document.createElement("button"); up.className = "btn btn-mini"; up.textContent = `+1 (${Number(app.upvotes) || 0})`;
     up.addEventListener("click", () => { const hub = getHubData(), t = hub.apps.find((x) => x.id === app.id); if (t) { t.upvotes++; saveHubData(hub); renderShowcaseGrid(); } });
     const tip = document.createElement("button"); tip.className = "btn btn-mini-accent"; tip.innerHTML = `Tip 10 ${COIN_HTML}`;
     tip.addEventListener("click", () => { if (app.creator !== state.user) purchaseWithStickers({ price: 10, sellerUsername: app.creator, itemId: null, label: `Tip: ${app.title}`, cat: "others" }); });
@@ -445,8 +449,8 @@ function renderGuildsMarketGrid() {
     const card = document.createElement("div"); card.className = "hub-card" + (marked ? " owner-marked-card" : "");
     const saleBadge = saleType === "ownership" ? `<span class="tier-badge tier-Rare">OWNERSHIP SALE</span>` : saleType === "pass" ? `<span class="tier-badge tier-Rare">VIP PASS</span>` : `<span class="tier-badge tier-Common">OPEN GUILD</span>`;
     card.innerHTML = `
-      <div class="hub-card-top">${saleBadge}${marked ? `<span class="marked-badge">⭐ Owner's Pick</span>` : ""}<span class="price-badge ${isMember && saleType !== "ownership" ? "owned" : ""}">${price === 0 ? "FREE" : `${COIN_HTML} ${price}`}</span></div>
-      <strong>${escapeHtml(srv.icon)} ${escapeHtml(srv.name)}</strong>
+      <div class="hub-card-top">${saleBadge}${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}<span class="price-badge ${isMember && saleType !== "ownership" ? "owned" : ""}">${price === 0 ? "FREE" : `${COIN_HTML} ${price}`}</span></div>
+      <strong>${hubSvg("shield")} ${escapeHtml(srv.name)}</strong>
       <small class="muted">Owner: @${escapeHtml(srv.owner)} • ${escapeHtml(guildLabel(srv.guild))} • ${Number(srv.members.length)} members</small>
       <p class="muted small">${escapeHtml(srv.desc || "Guild server & collaborative studio.")}</p>`;
 
@@ -473,7 +477,7 @@ function renderGuildsMarketGrid() {
       });
       row.appendChild(b);
     } else {
-      const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "💬 Enter Guild";
+      const b = document.createElement("button"); b.className = "btn btn-mini active"; b.innerHTML = `${hubSvg("chat")} Enter Guild`;
       b.addEventListener("click", () => {
         const sd = window.getServersData(), target = sd.servers.find((x) => x.id === srv.id);
         if (target && !target.members.includes(state.user)) { target.members.push(state.user); window.saveServersData(sd); }
@@ -497,7 +501,7 @@ function renderGuildsMarketGrid() {
 
 document.getElementById("guild-sell-form")?.addEventListener("submit", (e) => {
   e.preventDefault(); if (typeof window.getServersData !== "function") return;
-  const name = document.getElementById("gs-name").value.trim(), icon = document.getElementById("gs-icon").value.trim() || "🏰", guild = document.getElementById("gs-prof").value;
+  const name = document.getElementById("gs-name").value.trim(), icon = document.getElementById("gs-icon").value.trim() || "G", guild = document.getElementById("gs-prof").value;
   const desc = document.getElementById("gs-desc").value.trim(), saleType = document.getElementById("gs-sale-type").value;
   const price = saleType === "free" ? 0 : Math.max(5, parseInt(document.getElementById("gs-price").value, 10) || 25);
   if (!name || !desc) return;
@@ -525,7 +529,7 @@ function renderCreatorAnalytics() {
 
   const canvas = document.getElementById("an-chart"), ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, canvas.width, canvas.height);
   const ce = u.catEarnings || { bots: 0, press: 0, designs: 0, others: 0 };
-  const bars = [{ label: "1. AI Bots", val: ce.bots, color: "#0a84ff" }, { label: "2. Newsstand", val: ce.press, color: "#30d158" }, { label: "3. Designs & Packs", val: ce.designs, color: "#ffd60a" }, { label: "4. Apps & Guilds", val: ce.others, color: "#bf5af2" }];
+  const bars = [{ label: "AI Bots", val: ce.bots, color: "#0a84ff" }, { label: "Newsstand", val: ce.press, color: "#30d158" }, { label: "Designs & Packs", val: ce.designs, color: "#ffd60a" }, { label: "Apps & Guilds", val: ce.others, color: "#bf5af2" }];
   const maxVal = Math.max(20, ...bars.map((b) => b.val));
   ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const y = 26 + (i * 156) / 4; ctx.beginPath(); ctx.moveTo(42, y); ctx.lineTo(canvas.width - 20, y); ctx.stroke(); }
@@ -540,13 +544,13 @@ function renderCreatorAnalytics() {
 
   const table = document.getElementById("an-top-table"); table.innerHTML = "";
   const items = [
-    ...myDesigns.map((d) => ({ name: `🎨 ${d.title}`, sub: `${guildLabel(d.guild)} • ${d.price} Crowns` })),
-    ...myPacks.map((pk) => ({ name: `🎴 ${pk.title}`, sub: `Pack • ${pk.price} Crowns` })),
-    ...myArticles.map((a) => ({ name: `📰 ${a.title}`, sub: `${a.journal || a.topic} • ❤️ ${a.likes}` })),
-    ...myBots.map((b) => ({ name: `${b.emoji} ${b.name}`, sub: `AI Bot • ${b.access}` })),
-    ...myApps.map((ap) => ({ name: `🚀 ${ap.title}`, sub: `${ap.tag} • ▲ ${ap.upvotes}` })),
+    ...myDesigns.map((d) => ({ name: d.title, sub: `Design • ${guildLabel(d.guild)} • ${d.price} Crowns` })),
+    ...myPacks.map((pk) => ({ name: pk.title, sub: `Pack • ${pk.price} Crowns` })),
+    ...myArticles.map((a) => ({ name: a.title, sub: `${a.journal || a.topic} • ${a.likes} Likes` })),
+    ...myBots.map((b) => ({ name: b.name, sub: `AI Bot • ${b.access}` })),
+    ...myApps.map((ap) => ({ name: ap.title, sub: `${ap.tag} • ${ap.upvotes} Upvotes` })),
   ];
-  if (!items.length) { table.innerHTML = `<div class="muted small">Publish in Marketplace to see your top content here!</div>`; return; }
+  if (!items.length) { table.innerHTML = `<div class="muted small">Publish in Marketplace to see your top content here.</div>`; return; }
   items.slice(0, 8).forEach((it) => { const r = document.createElement("div"); r.className = "layer-row"; r.innerHTML = `<div class="layer-meta"><strong>${escapeHtml(it.name)}</strong><span class="muted small">${escapeHtml(it.sub)}</span></div>`; table.appendChild(r); });
 }
 
