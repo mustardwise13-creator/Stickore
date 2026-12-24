@@ -1,79 +1,96 @@
 /* =========================================================
-   tools.js — "My Space" 69 Compact Browser Micro-Tools
+   tools.js — "My Space" Collapsible 2-Column Micro-Tools
    ========================================================= */
 
 const STORAGE_FAV_TOOLS_KEY = "stickore_fav_tools_v1";
 
+function toolSvg(name) {
+  if (typeof window.uiIcon === "function") return window.uiIcon(name);
+  return `<svg class="ui-ico" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
+}
+
+const TOOL_CAT_LABELS = {
+  images: "Images & Scale",
+  text: "Text & Docs",
+  developer: "Developer",
+  design: "Design",
+  utilities: "Utilities",
+};
+
 const TOOLS_CATALOG = [
-  { id: "handscale", cat: "images", icon: "📏", featured: true, name: "HandScale Mapper & Real-Object Studio", desc: "Calibrate your hand with tilted lines, scan depth (LiDAR / 5-Chirp Sonar), measure real objects, draw figures, auto-fit stickers & export true 1cm gridded PNGs." },
-  { id: "compress",  cat: "images", icon: "🗜️", name: "Image Compressor", desc: "Shrink PNG/JPEG/WebP size locally." },
-  { id: "convert",   cat: "images", icon: "🔄", name: "Image Converter", desc: "Convert PNG ⇄ JPEG ⇄ WebP." },
-  { id: "resize",    cat: "images", icon: "📐", name: "Image Resizer", desc: "Resize by px with aspect lock." },
-  { id: "img2pdf",   cat: "images", icon: "📄", name: "Image to PDF", desc: "Print/save any image to PDF." },
-  { id: "crop",      cat: "images", icon: "✂️", name: "Square Cropper", desc: "Center-crop image to 1:1 PNG." },
-  { id: "grayscale", cat: "images", icon: "🖤", name: "Grayscale Filter", desc: "Convert photo to B&W locally." },
-  { id: "invert",    cat: "images", icon: "🌗", name: "Invert Colors", desc: "Create negative RGB filter." },
-  { id: "flip",      cat: "images", icon: "🔁", name: "Mirror / Flip", desc: "Flip image horizontal or vertical." },
-  { id: "rotate90",  cat: "images", icon: "↪️", name: "Rotate Image", desc: "Rotate photo 90°, 180°, or 270°." },
-  { id: "pixelate",  cat: "images", icon: "👾", name: "Pixel Art Filter", desc: "Turn any photo into 8-bit pixels." },
-  { id: "imginfo",   cat: "images", icon: "🔎", name: "Image Inspector", desc: "Check W×H, ratio, MP & KB." },
-  { id: "wordcount", cat: "text", icon: "📊", name: "Word Counter", desc: "Words, chars, sentences & read time." },
-  { id: "markdown",  cat: "text", icon: "📝", name: "Markdown Editor", desc: "Live preview & .md download." },
-  { id: "textclean", cat: "text", icon: "🧹", name: "Text Cleaner", desc: "Deduplicate, trim & sort A–Z." },
-  { id: "caseconv",  cat: "text", icon: "🔡", name: "Case Converter", desc: "UPPER, lower, Title, camelCase." },
-  { id: "slugify",   cat: "text", icon: "🔗", name: "URL Slug Maker", desc: "Turn titles into clean URL slugs." },
-  { id: "reverse",   cat: "text", icon: "🔄", name: "Text Reverser", desc: "Reverse characters or lines." },
-  { id: "lorem",     cat: "text", icon: "📄", name: "Lorem Ipsum Gen", desc: "Generate clean placeholder text." },
-  { id: "diff",      cat: "text", icon: "⚖️", name: "Line Diff Checker", desc: "Compare two texts line by line." },
-  { id: "extract",   cat: "text", icon: "📧", name: "Email/URL Extractor", desc: "Pull emails & links from text." },
-  { id: "findrep",   cat: "text", icon: "🔁", name: "Find & Replace", desc: "Bulk replace words in text." },
-  { id: "morse",     cat: "text", icon: "📡", name: "Morse Translator", desc: "Convert Text ⇄ Morse Code." },
-  { id: "binary",    cat: "text", icon: "0️⃣", name: "Text ⇄ Binary", desc: "Convert text to 8-bit binary." },
-  { id: "csvtable",  cat: "text", icon: "📋", name: "CSV → MD Table", desc: "Convert CSV into Markdown table." },
-  { id: "json",      cat: "developer", icon: "🔍", name: "JSON Formatter", desc: "Validate, format & minify JSON." },
-  { id: "regex",     cat: "developer", icon: "🧪", name: "Regex Tester", desc: "Test JS regex patterns live." },
-  { id: "base64",    cat: "developer", icon: "🔐", name: "Base64 & URL", desc: "Encode/decode Base64 & URLs." },
-  { id: "hash",      cat: "developer", icon: "#️⃣", name: "SHA-256 Hasher", desc: "Generate SHA-256 hashes." },
-  { id: "uuid",      cat: "developer", icon: "🆔", name: "UUID Generator", desc: "Generate v4 UUIDs in bulk." },
-  { id: "jwt",       cat: "developer", icon: "🪪", name: "JWT Decoder", desc: "Inspect JWT header & payload." },
-  { id: "timestamp", cat: "developer", icon: "⏱️", name: "Unix Timestamp", desc: "Convert Unix time ⇄ ISO date." },
-  { id: "htmlent",   cat: "developer", icon: "🏷️", name: "HTML Escaper", desc: "Escape/unescape HTML entities." },
-  { id: "cssmin",    cat: "developer", icon: "🗜️", name: "CSS Minifier", desc: "Strip CSS comments & spaces." },
-  { id: "sqlfmt",    cat: "developer", icon: "🗄️", name: "SQL Formatter", desc: "Format SQL clauses cleanly." },
-  { id: "numbase",   cat: "developer", icon: "🔢", name: "Base Converter", desc: "Dec ⇄ Hex ⇄ Bin ⇄ Octal." },
-  { id: "chmod",     cat: "developer", icon: "🛡️", name: "Chmod Calculator", desc: "Calculate Linux 755/644 codes." },
-  { id: "cron",      cat: "developer", icon: "⏰", name: "Cron Explainer", desc: "Decode common cron schedules." },
-  { id: "httpstat",  cat: "developer", icon: "🌐", name: "HTTP Statuses", desc: "Lookup 2xx/3xx/4xx/5xx codes." },
-  { id: "semver",    cat: "developer", icon: "🚀", name: "SemVer Bumper", desc: "Bump Major/Minor/Patch tags." },
-  { id: "gitignore", cat: "developer", icon: "🙈", name: ".gitignore Gen", desc: "Ready templates for GitHub." },
-  { id: "colors",    cat: "design", icon: "🎨", name: "Color Converter", desc: "HEX ⇄ RGB ⇄ HSL picker." },
-  { id: "gradient",  cat: "design", icon: "🌈", name: "Gradient Studio", desc: "Linear gradient CSS builder." },
-  { id: "badge",     cat: "design", icon: "🏷️", name: "SVG Badge Maker", desc: "Download GitHub status badges." },
-  { id: "palette",   cat: "design", icon: "🎭", name: "5-Color Harmony", desc: "Build matching color palettes." },
-  { id: "contrast",  cat: "design", icon: "👁️", name: "Contrast Checker", desc: "WCAG AA/AAA ratio checker." },
-  { id: "shadow",    cat: "design", icon: "🌫️", name: "Box-Shadow Studio", desc: "Visual CSS shadow generator." },
-  { id: "radius",    cat: "design", icon: "⬜", name: "Squircle Radius", desc: "4-corner border-radius builder." },
-  { id: "glassgen",  cat: "design", icon: "🪟", name: "Apple Glass CSS", desc: "Backdrop-blur glass generator." },
-  { id: "aspect",    cat: "design", icon: "📺", name: "Aspect Ratio Calc", desc: "Compute 16:9, 9:16, 4:3 sizes." },
-  { id: "pxrem",     cat: "design", icon: "📏", name: "PX ⇄ REM Calc", desc: "Convert CSS px and rem units." },
-  { id: "svgcircle", cat: "design", icon: "⭕", name: "SVG Avatar Maker", desc: "Export crisp SVG monogram icon." },
-  { id: "favicon",   cat: "design", icon: "🔖", name: "Emoji Favicon", desc: "Turn any emoji into PNG icon." },
-  { id: "typeclamp", cat: "design", icon: "🔤", name: "Fluid Clamp() Gen", desc: "Responsive CSS clamp() font." },
-  { id: "imgcolors", cat: "design", icon: "🖼️", name: "Image Palette", desc: "Extract top colors from photo." },
-  { id: "units",     cat: "utilities", icon: "📐", name: "Unit Converter", desc: "Length, weight & temperature." },
-  { id: "invoice",   cat: "utilities", icon: "🧾", name: "Invoice Maker", desc: "Create & print PDF receipts." },
-  { id: "password",  cat: "utilities", icon: "🔒", name: "Password Gen", desc: "Strong random password maker." },
-  { id: "age",       cat: "utilities", icon: "🎂", name: "Exact Age Calc", desc: "Years, days & next birthday." },
-  { id: "percent",   cat: "utilities", icon: "％", name: "Percentage Calc", desc: "X% of Y & % change math." },
-  { id: "bmi",       cat: "utilities", icon: "🏃", name: "BMI Calculator", desc: "Check BMI & healthy weight." },
-  { id: "discount",  cat: "utilities", icon: "🏷️", name: "Discount Calc", desc: "Final price & total saved." },
-  { id: "margin",    cat: "utilities", icon: "💰", name: "30% Tax Split Calc", desc: "Preview Creator 70% vs 30%." },
-  { id: "splitbill", cat: "utilities", icon: "🍕", name: "Bill Splitter", desc: "Split group total + tip %." },
-  { id: "pomodoro",  cat: "utilities", icon: "🍅", name: "Pomodoro Timer", desc: "25m focus / 5m break timer." },
-  { id: "stopwatch", cat: "utilities", icon: "⏱️", name: "Stopwatch & Laps", desc: "Live timer with lap log." },
-  { id: "dice",      cat: "utilities", icon: "🎲", name: "Dice & Coin Roller", desc: "Flip coin, roll D6/D20 or pick." },
-  { id: "roman",     cat: "utilities", icon: "🏛️", name: "Roman Numerals", desc: "Convert numbers ⇄ Roman." },
-  { id: "typing",    cat: "utilities", icon: "⌨️", name: "WPM Typing Test", desc: "30-sec speed & accuracy test." },
+  { id: "handscale", cat: "images", icon: "ruler", featured: true, name: "HandScale Mapper & Object Studio", desc: "Calibrate your hand, scan depth, measure real objects, draw figures, fit stickers & export true 1cm gridded PNGs." },
+  { id: "compress",  cat: "images", icon: "image", name: "Image Compressor", desc: "Shrink PNG/JPEG/WebP size locally." },
+  { id: "convert",   cat: "images", icon: "layers", name: "Image Converter", desc: "Convert PNG / JPEG / WebP." },
+  { id: "resize",    cat: "images", icon: "ruler", name: "Image Resizer", desc: "Resize by px with aspect lock." },
+  { id: "img2pdf",   cat: "images", icon: "file", name: "Image to PDF", desc: "Print/save any image to PDF." },
+  { id: "crop",      cat: "images", icon: "image", name: "Square Cropper", desc: "Center-crop image to 1:1 PNG." },
+  { id: "grayscale", cat: "images", icon: "palette", name: "Grayscale Filter", desc: "Convert photo to B&W locally." },
+  { id: "invert",    cat: "images", icon: "palette", name: "Invert Colors", desc: "Create negative RGB filter." },
+  { id: "flip",      cat: "images", icon: "layers", name: "Mirror / Flip", desc: "Flip image horizontal or vertical." },
+  { id: "rotate90",  cat: "images", icon: "layers", name: "Rotate Image", desc: "Rotate photo 90°, 180°, or 270°." },
+  { id: "pixelate",  cat: "images", icon: "image", name: "Pixel Art Filter", desc: "Turn any photo into 8-bit pixels." },
+  { id: "imginfo",   cat: "images", icon: "file", name: "Image Inspector", desc: "Check W×H, ratio, MP & KB." },
+
+  { id: "wordcount", cat: "text", icon: "chart", name: "Word Counter", desc: "Words, chars, sentences & read time." },
+  { id: "markdown",  cat: "text", icon: "pen", name: "Markdown Editor", desc: "Live preview & .md download." },
+  { id: "textclean", cat: "text", icon: "file", name: "Text Cleaner", desc: "Deduplicate, trim & sort A-Z." },
+  { id: "caseconv",  cat: "text", icon: "pen", name: "Case Converter", desc: "UPPER, lower, Title, camelCase." },
+  { id: "slugify",   cat: "text", icon: "code", name: "URL Slug Maker", desc: "Turn titles into clean URL slugs." },
+  { id: "reverse",   cat: "text", icon: "file", name: "Text Reverser", desc: "Reverse characters or lines." },
+  { id: "lorem",     cat: "text", icon: "file", name: "Lorem Ipsum Gen", desc: "Generate clean placeholder text." },
+  { id: "diff",      cat: "text", icon: "layers", name: "Line Diff Checker", desc: "Compare two texts line by line." },
+  { id: "extract",   cat: "text", icon: "news", name: "Email/URL Extractor", desc: "Pull emails & links from text." },
+  { id: "findrep",   cat: "text", icon: "pen", name: "Find & Replace", desc: "Bulk replace words in text." },
+  { id: "morse",     cat: "text", icon: "zap", name: "Morse Translator", desc: "Convert Text to Morse Code." },
+  { id: "binary",    cat: "text", icon: "code", name: "Text / Binary", desc: "Convert text to 8-bit binary." },
+  { id: "csvtable",  cat: "text", icon: "file", name: "CSV to MD Table", desc: "Convert CSV into Markdown table." },
+
+  { id: "json",      cat: "developer", icon: "code", name: "JSON Formatter", desc: "Validate, format & minify JSON." },
+  { id: "regex",     cat: "developer", icon: "code", name: "Regex Tester", desc: "Test JS regex patterns live." },
+  { id: "base64",    cat: "developer", icon: "lock", name: "Base64 & URL", desc: "Encode/decode Base64 & URLs." },
+  { id: "hash",      cat: "developer", icon: "shield", name: "SHA-256 Hasher", desc: "Generate SHA-256 hashes." },
+  { id: "uuid",      cat: "developer", icon: "code", name: "UUID Generator", desc: "Generate v4 UUIDs in bulk." },
+  { id: "jwt",       cat: "developer", icon: "lock", name: "JWT Decoder", desc: "Inspect JWT header & payload." },
+  { id: "timestamp", cat: "developer", icon: "chart", name: "Unix Timestamp", desc: "Convert Unix time & ISO date." },
+  { id: "htmlent",   cat: "developer", icon: "code", name: "HTML Escaper", desc: "Escape/unescape HTML entities." },
+  { id: "cssmin",    cat: "developer", icon: "code", name: "CSS Minifier", desc: "Strip CSS comments & spaces." },
+  { id: "sqlfmt",    cat: "developer", icon: "layers", name: "SQL Formatter", desc: "Format SQL clauses cleanly." },
+  { id: "numbase",   cat: "developer", icon: "code", name: "Base Converter", desc: "Dec / Hex / Bin / Octal." },
+  { id: "chmod",     cat: "developer", icon: "shield", name: "Chmod Calculator", desc: "Calculate Linux 755/644 codes." },
+  { id: "cron",      cat: "developer", icon: "zap", name: "Cron Explainer", desc: "Decode common cron schedules." },
+  { id: "httpstat",  cat: "developer", icon: "code", name: "HTTP Statuses", desc: "Lookup 2xx/3xx/4xx/5xx codes." },
+  { id: "semver",    cat: "developer", icon: "rocket", name: "SemVer Bumper", desc: "Bump Major/Minor/Patch tags." },
+  { id: "gitignore", cat: "developer", icon: "file", name: ".gitignore Gen", desc: "Ready templates for repos." },
+
+  { id: "colors",    cat: "design", icon: "palette", name: "Color Converter", desc: "HEX / RGB / HSL picker." },
+  { id: "gradient",  cat: "design", icon: "palette", name: "Gradient Studio", desc: "Linear gradient CSS builder." },
+  { id: "badge",     cat: "design", icon: "sparkle", name: "SVG Badge Maker", desc: "Download crisp status badges." },
+  { id: "palette",   cat: "design", icon: "palette", name: "5-Color Harmony", desc: "Build matching color palettes." },
+  { id: "contrast",  cat: "design", icon: "sparkle", name: "Contrast Checker", desc: "WCAG AA/AAA ratio checker." },
+  { id: "shadow",    cat: "design", icon: "layers", name: "Box-Shadow Studio", desc: "Visual CSS shadow generator." },
+  { id: "radius",    cat: "design", icon: "layers", name: "Squircle Radius", desc: "4-corner border-radius builder." },
+  { id: "glassgen",  cat: "design", icon: "layers", name: "Glass CSS", desc: "Backdrop-blur glass generator." },
+  { id: "aspect",    cat: "design", icon: "ruler", name: "Aspect Ratio Calc", desc: "Compute 16:9, 9:16, 4:3 sizes." },
+  { id: "pxrem",     cat: "design", icon: "ruler", name: "PX / REM Calc", desc: "Convert CSS px and rem units." },
+  { id: "svgcircle", cat: "design", icon: "sparkle", name: "SVG Avatar Maker", desc: "Export crisp SVG monogram icon." },
+  { id: "favicon",   cat: "design", icon: "star", name: "Badge Favicon", desc: "Turn a short tag into an icon." },
+  { id: "typeclamp", cat: "design", icon: "pen", name: "Fluid Clamp() Gen", desc: "Responsive CSS clamp() font." },
+  { id: "imgcolors", cat: "design", icon: "image", name: "Image Palette", desc: "Extract top colors from photo." },
+
+  { id: "units",     cat: "utilities", icon: "ruler", name: "Unit Converter", desc: "Length, weight & temperature." },
+  { id: "invoice",   cat: "utilities", icon: "file", name: "Invoice Maker", desc: "Create & print PDF receipts." },
+  { id: "password",  cat: "utilities", icon: "lock", name: "Password Gen", desc: "Strong random password maker." },
+  { id: "age",       cat: "utilities", icon: "chart", name: "Exact Age Calc", desc: "Years, days & next birthday." },
+  { id: "percent",   cat: "utilities", icon: "chart", name: "Percentage Calc", desc: "X% of Y & % change math." },
+  { id: "bmi",       cat: "utilities", icon: "chart", name: "BMI Calculator", desc: "Check BMI & healthy weight." },
+  { id: "discount",  cat: "utilities", icon: "bag", name: "Discount Calc", desc: "Final price & total saved." },
+  { id: "margin",    cat: "utilities", icon: "chart", name: "30% Tax Split Calc", desc: "Preview Creator 70% vs 30%." },
+  { id: "splitbill", cat: "utilities", icon: "chart", name: "Bill Splitter", desc: "Split group total + tip %." },
+  { id: "pomodoro",  cat: "utilities", icon: "zap", name: "Pomodoro Timer", desc: "25m focus / 5m break timer." },
+  { id: "stopwatch", cat: "utilities", icon: "zap", name: "Stopwatch & Laps", desc: "Live timer with lap log." },
+  { id: "dice",      cat: "utilities", icon: "sparkle", name: "Dice & Coin Roller", desc: "Flip coin, roll D6/D20 or pick." },
+  { id: "roman",     cat: "utilities", icon: "pen", name: "Roman Numerals", desc: "Convert numbers to Roman." },
+  { id: "typing",    cat: "utilities", icon: "code", name: "WPM Typing Test", desc: "30-sec speed & accuracy test." },
 ];
 
 let activeToolCat = "all", activeToolSearch = "", activeTimerInterval = null;
@@ -108,13 +125,13 @@ window.buildConfusedEmptyState = function (queryText, onReset) {
         </svg>
       </div>
     </div>
-    <strong>Hmm... we couldn't find anything!</strong>
-    <p class="muted small">No matches for <b>"${escToolHtml(queryText || "this filter")}"</b>. Try another keyword or Guild.</p>
+    <strong>No matching results</strong>
+    <p class="muted small">Nothing matched <b>"${escToolHtml(queryText || "this filter")}"</b>. Try another keyword or Guild.</p>
   `;
   if (onReset) {
     const btn = document.createElement("button");
     btn.className = "btn btn-secondary";
-    btn.textContent = "↻ Show All";
+    btn.textContent = "Show All";
     btn.addEventListener("click", onReset);
     wrap.appendChild(btn);
   }
@@ -132,10 +149,33 @@ function toggleFavTool(id) {
   renderToolsGrid();
 }
 
+function buildToolCard(tool, favs) {
+  const isFav = favs.includes(tool.id);
+  const card = document.createElement("div");
+  card.className = "jk-tool-card" + (tool.featured ? " jk-tool-featured" : "");
+  card.innerHTML = `
+    <div>
+      <div class="jk-tool-top">
+        <span class="jk-tool-ico">${toolSvg(tool.icon)}</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="jk-tool-cat">${tool.featured ? "Featured" : escToolHtml(tool.cat)}</span>
+          <button type="button" class="jk-fav-btn ${isFav ? "on" : ""}" title="Favorite">${toolSvg("star")}</button>
+        </div>
+      </div>
+      <h3 style="margin:8px 0 4px; font-size:0.9rem;">${escToolHtml(tool.name)}</h3>
+      <p class="muted small">${escToolHtml(tool.desc)}</p>
+    </div>
+    <button type="button" class="btn btn-secondary btn-full open-tool-btn">${tool.featured ? "Open Studio" : "Open"}</button>
+  `;
+  card.querySelector(".jk-fav-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleFavTool(tool.id); });
+  card.querySelector(".open-tool-btn").addEventListener("click", () => openMicroTool(tool.id));
+  return card;
+}
+
 function renderToolsGrid() {
-  const grid = document.getElementById("tools-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
+  const container = document.getElementById("tools-grid");
+  if (!container) return;
+  container.innerHTML = "";
   const favs = getFavTools(), q = activeToolSearch.trim().toLowerCase();
   const filtered = TOOLS_CATALOG.filter((t) => {
     const mc = activeToolCat === "all" || (activeToolCat === "favorites" ? favs.includes(t.id) : t.cat === activeToolCat);
@@ -144,37 +184,46 @@ function renderToolsGrid() {
   });
 
   if (!filtered.length) {
-    grid.appendChild(window.buildConfusedEmptyState(q || activeToolCat, () => {
+    const flat = document.createElement("div");
+    flat.className = "jk-tools-grid";
+    flat.appendChild(window.buildConfusedEmptyState(q || activeToolCat, () => {
       activeToolSearch = ""; activeToolCat = "all";
       if (toolSearchInput) toolSearchInput.value = "";
       document.querySelectorAll("[data-tool-cat]").forEach((b) => b.classList.toggle("active", b.dataset.toolCat === "all"));
       renderToolsGrid();
     }));
+    container.appendChild(flat);
     return;
   }
 
-  filtered.forEach((tool) => {
-    const isFav = favs.includes(tool.id);
-    const card = document.createElement("div");
-    card.className = "jk-tool-card" + (tool.featured ? " jk-tool-featured" : "");
-    card.innerHTML = `
-      <div>
-        <div class="jk-tool-top">
-          <span class="jk-tool-ico">${escToolHtml(tool.icon)}</span>
-          <div style="display:flex;align-items:center;gap:5px;">
-            <span class="jk-tool-cat">${tool.featured ? "Featured • Scale" : escToolHtml(tool.cat)}</span>
-            <button type="button" class="jk-fav-btn ${isFav ? "on" : ""}" title="Favorite">${isFav ? "⭐" : "☆"}</button>
-          </div>
-        </div>
-        <h3 style="margin:6px 0 3px; font-size:0.9rem;">${escToolHtml(tool.name)}</h3>
-        <p class="muted small">${escToolHtml(tool.desc)}</p>
-      </div>
-      <button type="button" class="btn btn-secondary btn-full open-tool-btn">${tool.featured ? "Launch HandScale & Studio →" : "Open"}</button>
-    `;
-    card.querySelector(".jk-fav-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleFavTool(tool.id); });
-    card.querySelector(".open-tool-btn").addEventListener("click", () => openMicroTool(tool.id));
-    grid.appendChild(card);
-  });
+  // When showing "All" without a search query, group into collapsible categories
+  if (activeToolCat === "all" && !q) {
+    const isPhone = window.innerWidth <= 768;
+    Object.keys(TOOL_CAT_LABELS).forEach((catKey, idx) => {
+      const groupItems = filtered.filter((t) => t.cat === catKey);
+      if (!groupItems.length) return;
+      const details = document.createElement("details");
+      details.className = "tool-cat-group";
+      if (!isPhone || idx === 0) details.open = true;
+
+      const summary = document.createElement("summary");
+      summary.className = "tool-cat-summary";
+      summary.innerHTML = `<span>${escToolHtml(TOOL_CAT_LABELS[catKey])} <small class="muted">(${groupItems.length})</small></span><span class="tool-cat-chevron">${toolSvg("chevron")}</span>`;
+
+      const grid = document.createElement("div");
+      grid.className = "jk-tools-grid";
+      groupItems.forEach((t) => grid.appendChild(buildToolCard(t, favs)));
+
+      details.append(summary, grid);
+      container.appendChild(details);
+    });
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "jk-tools-grid";
+  filtered.forEach((t) => grid.appendChild(buildToolCard(t, favs)));
+  container.appendChild(grid);
 }
 
 document.querySelectorAll("[data-tool-cat]").forEach((btn) => {
@@ -189,16 +238,13 @@ const toolSearchInput = document.getElementById("tool-search-input");
 if (toolSearchInput) {
   toolSearchInput.addEventListener("input", (e) => {
     activeToolSearch = e.target.value;
-    if (state.currentView === "sellers" && typeof window.setMarketSearch === "function") {
-      window.setMarketSearch(activeToolSearch);
-    } else {
-      if (state.currentView !== "myspace") showView("myspace");
-      renderToolsGrid();
-    }
+    if (state.currentView === "myspace") renderToolsGrid();
   });
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault(); if (state.user) toolSearchInput.focus();
+      if (state.user && state.currentView === "myspace") {
+        e.preventDefault(); toolSearchInput.focus();
+      }
     }
   });
 }
@@ -221,7 +267,7 @@ function openMicroTool(id) {
   if (id === "handscale") { showView(state.hand ? "measure" : "calibrate"); return; }
   const tool = TOOLS_CATALOG.find((t) => t.id === id);
   const modal = document.getElementById("tool-runner-modal"), body = document.getElementById("tool-modal-body");
-  document.getElementById("tool-modal-title").textContent = `${tool.icon} ${tool.name}`;
+  document.getElementById("tool-modal-title").innerHTML = `${toolSvg(tool.icon)} ${escToolHtml(tool.name)}`;
   body.innerHTML = ""; modal.hidden = false;
 
   if (["crop", "grayscale", "invert", "flip", "rotate90", "pixelate", "imginfo", "imgcolors"].includes(id)) {
@@ -263,7 +309,7 @@ function openMicroTool(id) {
   if (id === "compress") {
     body.innerHTML = `<input type="file" id="tl-comp-file" accept="image/*" /><label class="small">Quality (<span id="tl-comp-qval">75</span>%)<input type="range" id="tl-comp-q" min="10" max="100" value="75" /></label><div id="tl-comp-info" class="status-item">Pick an image.</div><button id="tl-comp-dl" class="btn btn-primary" disabled>Download JPEG</button>`;
     let im = null, sz = 0, url = "";
-    const run = () => { if (!im) return; const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); url = c.toDataURL("image/jpeg", document.getElementById("tl-comp-q").value / 100); document.getElementById("tl-comp-info").textContent = `${(sz / 1024).toFixed(1)} KB → ${(Math.round((url.length - 23) * 0.75) / 1024).toFixed(1)} KB`; document.getElementById("tl-comp-dl").disabled = false; };
+    const run = () => { if (!im) return; const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); url = c.toDataURL("image/jpeg", document.getElementById("tl-comp-q").value / 100); document.getElementById("tl-comp-info").textContent = `${(sz / 1024).toFixed(1)} KB -> ${(Math.round((url.length - 23) * 0.75) / 1024).toFixed(1)} KB`; document.getElementById("tl-comp-dl").disabled = false; };
     document.getElementById("tl-comp-file").addEventListener("change", (e) => loadImgFromFile(e.target.files[0], (i, s) => { im = i; sz = s; run(); }));
     document.getElementById("tl-comp-q").addEventListener("input", (e) => { document.getElementById("tl-comp-qval").textContent = e.target.value; run(); });
     document.getElementById("tl-comp-dl").addEventListener("click", () => dlUrl(url, "compressed.jpg"));
@@ -310,8 +356,8 @@ function openMicroTool(id) {
     else if (id === "htmlent") { addBtn("Escape", () => (out.textContent = escToolHtml(inp.value))); addBtn("Unescape", () => { const t = document.createElement("textarea"); t.innerHTML = inp.value; out.textContent = t.value; }); }
     else if (id === "cssmin") { inp.addEventListener("input", () => (out.textContent = inp.value.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;,])\s*/g, "$1").trim())); }
     else if (id === "sqlfmt") { inp.addEventListener("input", () => (out.textContent = inp.value.replace(/\b(SELECT|FROM|WHERE|ORDER BY|GROUP BY|INSERT INTO|VALUES|UPDATE|SET)\b/gi, (m) => "\n" + m.toUpperCase()).trim())); }
-    else if (id === "base64") { addBtn("B64 Encode", () => (out.textContent = btoa(unescape(encodeURIComponent(inp.value))))); addBtn("B64 Decode", () => { try { out.textContent = decodeURIComponent(escape(atob(inp.value))); } catch { out.textContent = "❌ Invalid"; } }); addBtn("URL Encode", () => (out.textContent = encodeURIComponent(inp.value))); }
-    else if (id === "hash") { addBtn("SHA-256", async () => { if (crypto?.subtle) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inp.value)); out.textContent = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""); } else out.textContent = "Use Live Server / HTTPS for Web Crypto."; }); }
+    else if (id === "base64") { addBtn("B64 Encode", () => (out.textContent = btoa(unescape(encodeURIComponent(inp.value))))); addBtn("B64 Decode", () => { try { out.textContent = decodeURIComponent(escape(atob(inp.value))); } catch { out.textContent = "Invalid Base64"; } }); addBtn("URL Encode", () => (out.textContent = encodeURIComponent(inp.value))); }
+    else if (id === "hash") { addBtn("SHA-256", async () => { if (crypto?.subtle) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inp.value)); out.textContent = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""); } else out.textContent = "Use HTTPS for Web Crypto."; }); }
     return;
   }
 
@@ -321,14 +367,14 @@ function openMicroTool(id) {
     document.getElementById("tl-md-in").addEventListener("input", up); up();
     document.getElementById("tl-md-dl").addEventListener("click", () => dlUrl("data:text/markdown;charset=utf-8," + encodeURIComponent(document.getElementById("tl-md-in").value), "notes.md"));
   } else if (id === "textclean") {
-    body.innerHTML = `<textarea id="tl-tc-in" rows="5"></textarea><div class="btn-row"><button class="btn btn-secondary" id="tc-d">Dedupe</button><button class="btn btn-secondary" id="tc-s">Sort A–Z</button><button class="btn btn-secondary" id="tc-t">Trim</button></div>`;
+    body.innerHTML = `<textarea id="tl-tc-in" rows="5"></textarea><div class="btn-row"><button class="btn btn-secondary" id="tc-d">Dedupe</button><button class="btn btn-secondary" id="tc-s">Sort A-Z</button><button class="btn btn-secondary" id="tc-t">Trim</button></div>`;
     const b = document.getElementById("tl-tc-in");
     document.getElementById("tc-d").onclick = () => (b.value = [...new Set(b.value.split("\n"))].join("\n"));
     document.getElementById("tc-s").onclick = () => (b.value = b.value.split("\n").sort().join("\n"));
     document.getElementById("tc-t").onclick = () => (b.value = b.value.split("\n").map((l) => l.trim()).filter(Boolean).join("\n"));
   } else if (id === "lorem") {
     body.innerHTML = `<div class="btn-row"><input type="number" id="lr-n" value="2" min="1" max="8"/><button class="btn btn-primary" id="lr-g">Generate</button></div><div id="lr-o" class="tool-out-box"></div>`;
-    const p = "Creative builders craft tools, share knowledge, and grow together inside open student guilds without risking real money.";
+    const p = "Creative builders craft tools, share knowledge, and grow together inside open guilds.";
     const g = () => (document.getElementById("lr-o").textContent = Array.from({ length: Math.min(8, +document.getElementById("lr-n").value || 2) }, () => p).join("\n\n"));
     document.getElementById("lr-g").onclick = g; g();
   } else if (id === "diff") {
@@ -342,11 +388,11 @@ function openMicroTool(id) {
     document.getElementById("fr-g").onclick = () => { const t = document.getElementById("fr-t"); t.value = t.value.split(document.getElementById("fr-f").value).join(document.getElementById("fr-r").value); };
   } else if (id === "json") {
     body.innerHTML = `<textarea id="js-i" rows="5">{"stickore":true}</textarea><div class="btn-row"><button class="btn btn-primary" id="js-f">Format</button><button class="btn btn-secondary" id="js-m">Minify</button></div><div id="js-o" class="tool-out-box"></div>`;
-    const r = (s) => { try { document.getElementById("js-o").textContent = JSON.stringify(JSON.parse(document.getElementById("js-i").value), null, s); } catch (e) { document.getElementById("js-o").textContent = "❌ " + e.message; } };
+    const r = (s) => { try { document.getElementById("js-o").textContent = JSON.stringify(JSON.parse(document.getElementById("js-i").value), null, s); } catch (e) { document.getElementById("js-o").textContent = "Error: " + e.message; } };
     document.getElementById("js-f").onclick = () => r(2); document.getElementById("js-m").onclick = () => r(0); r(2);
   } else if (id === "regex") {
     body.innerHTML = `<div class="btn-row"><input id="rx-p" value="\\b\\w{5}\\b" style="flex:3;"/><input id="rx-f" value="g" style="flex:1;"/></div><textarea id="rx-t" rows="3">stickore tools work fast!</textarea><div id="rx-o" class="tool-out-box"></div>`;
-    const t = () => { try { const m = document.getElementById("rx-t").value.match(new RegExp(document.getElementById("rx-p").value, document.getElementById("rx-f").value)) || []; document.getElementById("rx-o").textContent = `Matches (${m.length}): ${m.join(", ")}`; } catch (e) { document.getElementById("rx-o").textContent = "❌ " + e.message; } };
+    const t = () => { try { const m = document.getElementById("rx-t").value.match(new RegExp(document.getElementById("rx-p").value, document.getElementById("rx-f").value)) || []; document.getElementById("rx-o").textContent = `Matches (${m.length}): ${m.join(", ")}`; } catch (e) { document.getElementById("rx-o").textContent = "Error: " + e.message; } };
     ["rx-p", "rx-f", "rx-t"].forEach((x) => document.getElementById(x).addEventListener("input", t)); t();
   } else if (id === "uuid") {
     body.innerHTML = `<button class="btn btn-primary" id="uu-g">Generate 5 UUIDs</button><div id="uu-o" class="tool-out-box"></div>`;
@@ -403,7 +449,7 @@ function openMicroTool(id) {
   } else if (id === "contrast") {
     body.innerHTML = `<div class="btn-row"><input type="color" id="ct-1" value="#ffffff"/><input type="color" id="ct-2" value="#0a84ff"/></div><div id="ct-o" class="tool-out-box"></div>`;
     const lum = (h) => { const a = [1, 3, 5].map((i) => { let v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
-    const u = () => { const l1 = lum(document.getElementById("ct-1").value), l2 = lum(document.getElementById("ct-2").value), r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); document.getElementById("ct-o").textContent = `Contrast Ratio: ${r.toFixed(2)}:1\nWCAG AA: ${r >= 4.5 ? "PASS ✓" : "FAIL"}\nWCAG AAA: ${r >= 7 ? "PASS ✓" : "FAIL"}`; };
+    const u = () => { const l1 = lum(document.getElementById("ct-1").value), l2 = lum(document.getElementById("ct-2").value), r = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); document.getElementById("ct-o").textContent = `Contrast Ratio: ${r.toFixed(2)}:1\nWCAG AA: ${r >= 4.5 ? "PASS" : "FAIL"}\nWCAG AAA: ${r >= 7 ? "PASS" : "FAIL"}`; };
     ["ct-1", "ct-2"].forEach((x) => document.getElementById(x).addEventListener("input", u)); u();
   } else if (id === "gradient" || id === "shadow" || id === "radius" || id === "glassgen") {
     body.innerHTML = `<div id="cs-prev" style="height:88px;border-radius:14px;background:#0a84ff;margin:6px 0;"></div><label class="small">Control<input type="range" id="cs-v" min="4" max="48" value="20"/></label><div id="cs-o" class="tool-out-box"></div>`;
@@ -416,7 +462,7 @@ function openMicroTool(id) {
     };
     document.getElementById("cs-v").addEventListener("input", u); u();
   } else if (id === "badge" || id === "svgcircle" || id === "favicon") {
-    body.innerHTML = `<div class="btn-row"><input id="sg-t" value="${id === "favicon" ? "👑" : id === "svgcircle" ? "SK" : "stickore"}"/><input type="color" id="sg-c" value="#0a84ff" style="max-width:70px;"/></div><div id="sg-p" style="text-align:center;padding:10px;"></div><button class="btn btn-primary" id="sg-dl">Download</button>`;
+    body.innerHTML = `<div class="btn-row"><input id="sg-t" value="${id === "favicon" ? "S" : id === "svgcircle" ? "SK" : "stickore"}"/><input type="color" id="sg-c" value="#0a84ff" style="max-width:70px;"/></div><div id="sg-p" style="text-align:center;padding:10px;"></div><button class="btn btn-primary" id="sg-dl">Download</button>`;
     let svg = "";
     const u = () => {
       const t = escToolHtml(document.getElementById("sg-t").value);
@@ -441,15 +487,15 @@ function openMicroTool(id) {
     const u = () => {
       const a = +i1.value || 0, b = +i2.value || 1;
       if (id === "aspect") o.textContent = `Height for 16:9 from ${a}px = ${Math.round((a * 9) / 16)}px`;
-      else if (id === "pxrem") o.textContent = `${a}px ÷ ${b}px base = ${(a / b).toFixed(3)} rem`;
+      else if (id === "pxrem") o.textContent = `${a}px / ${b}px base = ${(a / b).toFixed(3)} rem`;
       else if (id === "typeclamp") o.textContent = `font-size: clamp(1rem, 2.5vw, ${(a / 100).toFixed(2)}rem);`;
       else if (id === "units") o.textContent = `${a} cm = ${(a / 2.54).toFixed(2)} in | ${a} kg = ${(a * 2.205).toFixed(2)} lbs`;
       else if (id === "age") { const d = Math.floor((Date.now() - new Date(i1.value).getTime()) / 86400000); o.textContent = `Age: ~${Math.floor(d / 365.25)} years (${d} days)`; }
       else if (id === "percent") o.textContent = `${b}% of ${a} = ${((a * b) / 100).toFixed(2)}`;
-      else if (id === "bmi") { const m = a / 100, bmi = b / (m * m); o.textContent = `Height ${a}cm, ${b}kg → BMI: ${bmi.toFixed(1)}`; }
-      else if (id === "discount") o.textContent = `Original: ${a} | ${b}% off = -${((a * b) / 100).toFixed(2)} → Final: ${(a * (1 - b / 100)).toFixed(2)}`;
+      else if (id === "bmi") { const m = a / 100, bmi = b / (m * m); o.textContent = `Height ${a}cm, ${b}kg -> BMI: ${bmi.toFixed(1)}`; }
+      else if (id === "discount") o.textContent = `Original: ${a} | ${b}% off = -${((a * b) / 100).toFixed(2)} -> Final: ${(a * (1 - b / 100)).toFixed(2)}`;
       else if (id === "margin") o.textContent = `Sale: ${a} Crowns | ${b}% Tax: ${Math.round((a * b) / 100)} | Creator Earned: ${a - Math.round((a * b) / 100)} Crowns`;
-      else if (id === "splitbill") o.textContent = `Total ${a} ÷ ${b} people = ${(a / b).toFixed(2)} each`;
+      else if (id === "splitbill") o.textContent = `Total ${a} / ${b} people = ${(a / b).toFixed(2)} each`;
       else if (id === "roman") {
         let n = Math.min(3999, Math.max(1, Math.floor(a))), res = "";
         [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]].forEach(([v, s]) => { while (n >= v) { res += s; n -= v; } });
@@ -471,10 +517,10 @@ function openMicroTool(id) {
     document.getElementById("tm-st").onclick = () => { clearInterval(activeTimerInterval); activeTimerInterval = setInterval(() => { sec = id === "pomodoro" ? Math.max(0, sec - 1) : sec + 1; draw(); }, 1000); };
     document.getElementById("tm-rs").onclick = () => { clearInterval(activeTimerInterval); sec = id === "pomodoro" ? 1500 : 0; draw(); };
   } else if (id === "dice") {
-    body.innerHTML = `<div class="btn-row"><button class="btn btn-primary" id="dc-6">Roll D6</button><button class="btn btn-secondary" id="dc-20">Roll D20</button><button class="btn btn-secondary" id="dc-c">Flip Coin</button></div><div id="dc-o" class="tool-out-box" style="text-align:center;font-size:1.3rem;">Ready!</div>`;
-    document.getElementById("dc-6").onclick = () => (document.getElementById("dc-o").textContent = `🎲 D6: ${1 + Math.floor(Math.random() * 6)}`);
-    document.getElementById("dc-20").onclick = () => (document.getElementById("dc-o").textContent = `🎲 D20: ${1 + Math.floor(Math.random() * 20)}`);
-    document.getElementById("dc-c").onclick = () => (document.getElementById("dc-o").textContent = Math.random() < 0.5 ? "🪙 Heads" : "🪙 Tails");
+    body.innerHTML = `<div class="btn-row"><button class="btn btn-primary" id="dc-6">Roll D6</button><button class="btn btn-secondary" id="dc-20">Roll D20</button><button class="btn btn-secondary" id="dc-c">Flip Coin</button></div><div id="dc-o" class="tool-out-box" style="text-align:center;font-size:1.3rem;">Ready</div>`;
+    document.getElementById("dc-6").onclick = () => (document.getElementById("dc-o").textContent = `D6: ${1 + Math.floor(Math.random() * 6)}`);
+    document.getElementById("dc-20").onclick = () => (document.getElementById("dc-o").textContent = `D20: ${1 + Math.floor(Math.random() * 20)}`);
+    document.getElementById("dc-c").onclick = () => (document.getElementById("dc-o").textContent = Math.random() < 0.5 ? "Heads" : "Tails");
   } else if (id === "typing") {
     const sample = "creative builders turn wild ideas into real tools inside stickore";
     body.innerHTML = `<div class="status-item">${sample}</div><input id="ty-i" placeholder="Start typing the line above..."/><div id="ty-o" class="tool-out-box">WPM: 0</div>`;
@@ -482,7 +528,7 @@ function openMicroTool(id) {
     document.getElementById("ty-i").addEventListener("input", (e) => {
       if (!t0) t0 = Date.now();
       const mins = Math.max(0.05, (Date.now() - t0) / 60000), words = e.target.value.trim().split(/\s+/).filter(Boolean).length;
-      document.getElementById("ty-o").textContent = `Speed: ${Math.round(words / mins)} WPM${e.target.value === sample ? " • Completed ✓" : ""}`;
+      document.getElementById("ty-o").textContent = `Speed: ${Math.round(words / mins)} WPM${e.target.value === sample ? " • Complete" : ""}`;
     });
   }
 }
