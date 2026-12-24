@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>stickore — Creator Hub, Guilds &amp; Real-Object Studio</title>
+  <title>stickore</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -26,12 +26,13 @@
         </svg>
       </div>
       <div class="splash-title">s t i c k o r e</div>
-      <div class="splash-sub">Guilds • Servers • Local Tools • Market</div>
+      <div class="splash-sub">Guilds • Servers • Spaces • Market</div>
       <div class="splash-bar"><div class="splash-fill" id="splash-fill"></div></div>
       <div class="splash-pct" id="splash-pct">0%</div>
     </div>
   </div>
 
+  <!-- Crown Logo + Unified Vector Icon Sprite -->
   <svg width="0" height="0" style="position:absolute;visibility:hidden;" aria-hidden="true">
     <symbol id="sk-crown-svg" viewBox="0 0 100 100">
       <rect x="6" y="6" width="88" height="88" rx="22" fill="#ffffff" stroke="#0b0b0d" stroke-width="7"/>
@@ -45,68 +46,72 @@
       <polygon points="71,57 71,43 63,52" fill="#27272a"/>
       <polygon points="37,43 50,23 63,43 58,47 50,33 42,47" fill="#0b0b0d"/>
     </symbol>
+
+    <symbol id="ico-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="ico-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="ico-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+    <symbol id="ico-bag" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="ico-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6z"/></symbol>
+    <symbol id="ico-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="ico-crown" viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></symbol>
+    <symbol id="ico-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="ico-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="ico-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="ico-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="ico-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+    <symbol id="ico-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="ico-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    <symbol id="ico-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="ico-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></symbol>
+    <symbol id="ico-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></symbol>
+    <symbol id="ico-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></symbol>
+    <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="ico-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+    <symbol id="ico-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+    <symbol id="ico-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="ico-pin" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></symbol>
+    <symbol id="ico-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="ico-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="ico-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="ico-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
   </svg>
 
-  <!-- LOGIN (Google & OTP Only) -->
+  <!-- LOGIN (Google only if configured & working + Single Email or Phone field) -->
   <main id="login-view" class="view active centered-view">
     <div class="ambient-glow"></div>
     <div class="card auth-card apple-glass">
       <div class="auth-crown-wrap"><svg class="logo-svg-lg"><use href="#sk-crown-svg"></use></svg></div>
       <div class="auth-logo">stickore</div>
-      <p class="subtitle">Sign in with <strong>Google</strong> or a 6-digit <strong>Email / Phone OTP</strong> to get <strong>1,000 free Crowns</strong>.</p>
+      <p class="subtitle">Sign in to access your tools, guilds, spaces, and <strong>1,000 starter Crowns</strong>.</p>
 
-      <div class="social-auth-row">
-        <div id="google-gsi-btn" class="gsi-wrap" hidden></div>
-        <button type="button" id="google-auth-btn" class="btn social-btn google-btn">
-          <span class="g-dot">G</span> Continue with Google Account
-        </button>
-        <button type="button" id="apple-auth-btn" class="btn social-btn apple-btn"> &nbsp;Verify Apple / iCloud Email</button>
+      <div id="google-auth-wrap" class="social-auth-row" hidden>
+        <div id="google-gsi-btn" class="gsi-wrap"></div>
       </div>
 
-      <form id="social-prompt-box" class="social-prompt" hidden>
-        <strong id="social-prompt-title">Verify Account Email</strong>
-        <label><span id="social-email-label">Email Address</span><input type="email" id="social-account-input" placeholder="you@gmail.com" required /></label>
-        <label>Creator Name (optional)<input type="text" id="social-name-input" placeholder="e.g. alex" /></label>
-        <div class="btn-row"><button type="button" id="social-cancel-btn" class="btn btn-outline">Cancel</button><button type="submit" class="btn btn-primary">Send Verification Code</button></div>
-      </form>
-
-      <div class="or-divider"><span>or sign in with OTP</span></div>
-
-      <div class="tool-toggle segmented">
-        <button type="button" id="tab-email-btn" class="btn btn-toggle active">📧 Email Account</button>
-        <button type="button" id="tab-phone-btn" class="btn btn-toggle">📱 Phone Number</button>
-      </div>
+      <div id="login-or-divider" class="or-divider" hidden><span>or</span></div>
 
       <form id="login-form">
-        <div id="email-input-row">
-          <label><span id="login-contact-label">Email Address</span><input type="email" id="login-contact" placeholder="you@example.com" required /></label>
-        </div>
-        <div id="phone-input-row" hidden>
-          <label>Phone Number (SMS OTP)</label>
-          <div class="phone-split">
-            <select id="login-phone-code" aria-label="Country Code">
-              <option value="+91">🇮🇳 +91</option>
-              <option value="+1">🇺🇸 +1</option>
-              <option value="+44">🇬🇧 +44</option>
-              <option value="+61">🇦🇺 +61</option>
-              <option value="+65">🇸🇬 +65</option>
-              <option value="+971">🇦🇪 +971</option>
-              <option value="+49">🇩🇪 +49</option>
-              <option value="+81">🇯🇵 +81</option>
-            </select>
-            <input type="tel" id="login-phone-num" placeholder="98765 43210" inputmode="tel" />
-          </div>
-        </div>
-        <label>Creator Name <span class="muted small">(optional for returning users)</span><input type="text" id="login-name" placeholder="e.g. alex" /></label>
-        <button type="submit" class="btn btn-primary btn-full">🔐 Send 6-Digit Verification Code (+1,000 <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg> Free)</button>
+        <label>Email or phone number
+          <input type="text" id="login-contact" placeholder="you@example.com or +919876543210" autocomplete="username" required />
+        </label>
+        <label>Creator name <span class="muted small">(optional)</span>
+          <input type="text" id="login-name" placeholder="e.g. alex" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Send code</button>
       </form>
 
       <form id="otp-verify-box" class="social-prompt" hidden>
-        <strong id="otp-box-title">🔐 Enter 6-Digit Verification Code</strong>
+        <strong id="otp-box-title"><svg class="ui-ico"><use href="#ico-lock"></use></svg> Enter 6-digit code</strong>
         <p class="muted small" id="otp-sent-msg">Check your inbox or SMS for the code.</p>
-        <label>6-Digit OTP<input type="text" id="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" required /></label>
-        <button type="submit" class="btn btn-primary btn-full">Verify &amp; Enter stickore</button>
-        <div class="btn-row"><button type="button" id="otp-resend-btn" class="btn btn-secondary">↻ Resend (<span id="otp-timer">60</span>s)</button><button type="button" id="otp-back-btn" class="btn btn-outline">← Back</button></div>
+        <label>6-digit code<input type="text" id="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" required /></label>
+        <button type="submit" class="btn btn-primary btn-full">Verify &amp; sign in</button>
+        <div class="btn-row"><button type="button" id="otp-resend-btn" class="btn btn-secondary">Resend (<span id="otp-timer">60</span>s)</button><button type="button" id="otp-back-btn" class="btn btn-outline">Back</button></div>
       </form>
       <p class="hint" id="login-hint"></p>
     </div>
@@ -121,24 +126,24 @@
           <span class="brand-name">stickore</span>
         </div>
         <nav class="taskbar-nav" id="stepper">
-          <button class="step-pill task-item active" data-view="myspace"><span class="task-ico">🧰</span><span>My Space</span></button>
-          <button class="step-pill task-item" data-view="servers"><span class="task-ico">💬</span><span>Servers</span></button>
-          <button class="step-pill task-item" data-view="spaces"><span class="task-ico">💻</span><span>Guild Spaces</span></button>
-          <button class="step-pill task-item" data-view="sellers"><span class="task-ico">🛍️</span><span>Marketplace</span></button>
-          <button class="step-pill task-item" data-view="newsstand"><span class="task-ico">📰</span><span>Newsstand</span></button>
-          <button class="step-pill task-item" data-view="ads"><span class="task-ico">📣</span><span>Promote Ad</span></button>
-          <button class="step-pill task-item" data-view="analytics"><span class="task-ico">📊</span><span>Analytics</span></button>
-          <button id="nav-owner-btn" class="step-pill task-item owner-pill" data-view="owner" hidden><span class="task-ico">👑</span><span>Owner Vault</span></button>
+          <button class="step-pill task-item active" data-view="myspace"><span class="task-ico"><svg class="ui-ico"><use href="#ico-tools"></use></svg></span><span>My Space</span></button>
+          <button class="step-pill task-item" data-view="servers"><span class="task-ico"><svg class="ui-ico"><use href="#ico-chat"></use></svg></span><span>Servers</span></button>
+          <button class="step-pill task-item" data-view="spaces"><span class="task-ico"><svg class="ui-ico"><use href="#ico-code"></use></svg></span><span>Guild Spaces</span></button>
+          <button class="step-pill task-item" data-view="sellers"><span class="task-ico"><svg class="ui-ico"><use href="#ico-bag"></use></svg></span><span>Marketplace</span></button>
+          <button class="step-pill task-item" data-view="newsstand"><span class="task-ico"><svg class="ui-ico"><use href="#ico-news"></use></svg></span><span>Newsstand</span></button>
+          <button class="step-pill task-item" data-view="ads"><span class="task-ico"><svg class="ui-ico"><use href="#ico-mega"></use></svg></span><span>Promote Ad</span></button>
+          <button class="step-pill task-item" data-view="analytics"><span class="task-ico"><svg class="ui-ico"><use href="#ico-chart"></use></svg></span><span>Analytics</span></button>
+          <button id="nav-owner-btn" class="step-pill task-item owner-pill" data-view="owner" hidden><span class="task-ico"><svg class="ui-ico"><use href="#ico-crown"></use></svg></span><span>Owner Vault</span></button>
         </nav>
       </div>
       <div class="taskbar-bottom">
-        <button id="wallet-pill-btn" class="wallet-pill" title="Open Wallet &amp; DevEx Cash-Out">
+        <button id="wallet-pill-btn" class="wallet-pill" title="Wallet">
           <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg>
           <strong id="wallet-balance">1000</strong><small>Crowns</small>
         </button>
-        <div class="hand-badge" id="hand-badge" hidden><span>✋ <strong id="hand-badge-val">--</strong></span><button id="delete-hand-btn" class="btn-icon" title="Delete saved hand">🗑️</button></div>
-        <button type="button" id="edit-profile-btn" class="persona-sidebar-pill" title="Edit who you are &amp; your Guilds">
-          <span id="sidebar-persona-label">🎭 Set Your Persona</span>
+        <div class="hand-badge" id="hand-badge" hidden><span>Hand: <strong id="hand-badge-val">--</strong></span><button id="delete-hand-btn" class="btn-icon" title="Delete saved hand"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button></div>
+        <button type="button" id="edit-profile-btn" class="persona-sidebar-pill" title="Edit your profile">
+          <span id="sidebar-persona-label"><svg class="ui-ico"><use href="#ico-user"></use></svg> Set Persona</span>
           <small>Edit</small>
         </button>
         <div class="taskbar-user"><span class="user-pill" id="user-pill">@user</span><button id="logout-btn" class="btn btn-mini">Logout</button></div>
@@ -147,11 +152,11 @@
 
     <div class="app-main-area">
       <header class="topbar apple-glass" id="topbar">
-        <div class="topbar-left"><span class="topbar-title" id="topbar-title">My Space</span><span class="local-pill" id="cloud-sync-pill">● Local in Browser</span></div>
+        <div class="topbar-left"><span class="topbar-title" id="topbar-title">My Space</span><span class="local-pill" id="cloud-sync-pill">Local</span></div>
         <div class="topbar-right">
-          <div class="search-wrap"><input type="text" id="tool-search-input" placeholder="Search tools... (Ctrl K)" /></div>
+          <div class="search-wrap" id="tool-search-wrap"><input type="text" id="tool-search-input" placeholder="Search tools... (Ctrl K)" /></div>
           <div id="handscale-subnav" class="subnav-pills" hidden>
-            <button class="btn btn-mini" id="back-myspace-btn">← My Space</button>
+            <button class="btn btn-mini" id="back-myspace-btn">My Space</button>
             <button class="btn btn-mini" data-hs-step="calibrate">1. Calibrate</button>
             <button class="btn btn-mini" data-hs-step="measure">2. Measure</button>
             <button class="btn btn-mini" data-hs-step="studio">3. Object Studio</button>
@@ -163,104 +168,104 @@
       <main id="myspace-view" class="view">
         <div class="jk-hero apple-glass">
           <div>
-            <div class="jk-badge">100% Browser-Local • Zero Risk • Safe Copyright Rules</div>
-            <h1>My Space — Everything you need, right in your browser.</h1>
-            <p class="muted">Pick any micro-tool below (including <strong>HandScale &amp; Real-Object Studio</strong>, Image Compressor, Markdown, JSON, Color, Badge, Unit &amp; Invoice tools).</p>
+            <div class="jk-badge">Browser-Local Tools</div>
+            <h1>My Space</h1>
+            <p class="muted">Fast browser utilities, plus <strong>HandScale &amp; Real-Object Studio</strong>.</p>
           </div>
-          <div class="jk-drop-note"><strong>⚖️ Copyright Rule:</strong> Only process or export media you own or have permission to edit.</div>
+          <div class="jk-drop-note"><strong>Copyright:</strong> Only process or export media you own or have permission to edit.</div>
         </div>
         <div class="jk-cats" id="tool-cat-bar">
-          <button class="btn btn-mini active" data-tool-cat="all">All Tools</button>
-          <button class="btn btn-mini" data-tool-cat="favorites">⭐ Favorites</button>
+          <button class="btn btn-mini active" data-tool-cat="all">All</button>
+          <button class="btn btn-mini" data-tool-cat="favorites">Favorites</button>
           <button class="btn btn-mini" data-tool-cat="images">Images &amp; Scale</button>
           <button class="btn btn-mini" data-tool-cat="text">Text &amp; Docs</button>
           <button class="btn btn-mini" data-tool-cat="developer">Developer</button>
           <button class="btn btn-mini" data-tool-cat="design">Design</button>
-          <button class="btn btn-mini" data-tool-cat="utilities">Utilities &amp; Biz</button>
+          <button class="btn btn-mini" data-tool-cat="utilities">Utilities</button>
         </div>
-        <div id="tools-grid" class="jk-tools-grid"></div>
+        <div id="tools-grid"></div>
       </main>
 
-      <!-- HANDSCALE MICRO-TOOL VIEWS -->
+      <!-- HANDSCALE VIEWS -->
       <main id="calibrate-view" class="view" hidden>
         <div class="workspace-grid">
           <aside class="card panel apple-glass">
-            <h2>HandScale: Calibrate Hand</h2>
-            <p class="muted">Place your hand beside a reference item (like a <strong>pen</strong>), enter its length, then draw <strong>tilted straight lines</strong> along both.</p>
+            <h2>Calibrate Hand</h2>
+            <p class="muted">Place your hand beside a reference item (like a <strong>pen</strong>), enter its length, and draw lines along both.</p>
             <div class="control-group">
-              <span class="group-label">1. Capture or Load Photo</span>
-              <div class="btn-row"><button id="cal-cam-btn" class="btn btn-secondary">📷 Camera</button><label class="btn btn-secondary file-btn">📁 Upload<input type="file" id="cal-upload" accept="image/*" hidden /></label><button id="cal-demo-btn" class="btn btn-outline">✨ Demo</button></div>
+              <span class="group-label">1. Photo</span>
+              <div class="btn-row"><button id="cal-cam-btn" class="btn btn-secondary"><svg class="ui-ico"><use href="#ico-camera"></use></svg> Camera</button><label class="btn btn-secondary file-btn"><svg class="ui-ico"><use href="#ico-folder"></use></svg> Upload<input type="file" id="cal-upload" accept="image/*" hidden /></label><button id="cal-demo-btn" class="btn btn-outline"><svg class="ui-ico"><use href="#ico-sparkle"></use></svg> Demo</button></div>
               <div id="cal-cam-box" class="cam-box" hidden><video id="cal-video" autoplay playsinline></video><button id="cal-snap-btn" class="btn btn-primary btn-full">Capture Snapshot</button></div>
             </div>
             <div class="depth-card">
-              <div class="depth-head"><span class="group-label">📡 Depth Check</span><span class="depth-mode-pill" data-depth-mode-pill>Checking...</span></div>
-              <button class="btn btn-secondary btn-full depth-scan-btn">🔊 Scan Depth (LiDAR / 5 Chirps)</button>
+              <div class="depth-head"><span class="group-label">Depth Check</span><span class="depth-mode-pill" data-depth-mode-pill>Checking...</span></div>
+              <button class="btn btn-secondary btn-full depth-scan-btn">Scan Depth (LiDAR / 5 Chirps)</button>
               <div class="sonar-bars" hidden><span></span><span></span><span></span><span></span><span></span></div>
               <div class="depth-readout muted small" data-depth-readout>Tap to check camera-to-object distance.</div>
             </div>
             <div class="control-group"><span class="group-label">2. Reference Item</span><label>Object Name<input type="text" id="ref-name" value="Pen" /></label><label>Length (cm)<input type="number" id="ref-length" value="14.0" step="0.1" min="0.5" /></label></div>
             <div class="control-group">
-              <span class="group-label">3. Draw Tilted Straight Lines</span>
+              <span class="group-label">3. Draw Lines</span>
               <div class="tool-toggle segmented"><button id="mark-pen-btn" class="btn btn-toggle active">Reference Object</button><button id="mark-hand-cal-btn" class="btn btn-toggle">Hand Line(s)</button></div>
               <div class="status-list">
-                <div class="status-row"><div id="cal-pen-status" class="status-item">Reference lines: 0 drawn</div><button id="undo-cal-pen-btn" class="btn btn-mini" disabled>↩</button><button id="clear-cal-pen-btn" class="btn btn-mini" disabled>✕</button></div>
-                <div class="status-row"><div id="cal-hand-status" class="status-item">Hand lines: 0 drawn</div><button id="undo-cal-hand-btn" class="btn btn-mini" disabled>↩</button><button id="clear-cal-hand-btn" class="btn btn-mini" disabled>✕</button></div>
+                <div class="status-row"><div id="cal-pen-status" class="status-item">Reference lines: 0 drawn</div><button id="undo-cal-pen-btn" class="btn btn-mini" disabled>Undo</button><button id="clear-cal-pen-btn" class="btn btn-mini" disabled>Clear</button></div>
+                <div class="status-row"><div id="cal-hand-status" class="status-item">Hand lines: 0 drawn</div><button id="undo-cal-hand-btn" class="btn btn-mini" disabled>Undo</button><button id="clear-cal-hand-btn" class="btn btn-mini" disabled>Clear</button></div>
               </div>
             </div>
             <button id="calc-hand-btn" class="btn btn-primary btn-full" disabled>Calculate &amp; Save Hand Size</button>
-            <div id="cal-result" class="result-box" hidden><div><strong>Saved Hand Size:</strong></div><div id="cal-result-text" class="result-highlight"></div><button id="go-measure-btn" class="btn btn-success btn-full">Next: Measure an Object →</button></div>
+            <div id="cal-result" class="result-box" hidden><div><strong>Saved Hand Size:</strong></div><div id="cal-result-text" class="result-highlight"></div><button id="go-measure-btn" class="btn btn-success btn-full">Next: Measure an Object</button></div>
           </aside>
-          <section class="card canvas-stage apple-glass"><div class="stage-header"><span id="cal-instruction">Load a photo (or click Demo), then drag a <strong>tilted straight line</strong> along the <strong>Reference Object</strong>.</span></div><div class="canvas-wrap"><canvas id="cal-canvas" width="800" height="540"></canvas></div></section>
+          <section class="card canvas-stage apple-glass"><div class="stage-header"><span id="cal-instruction">Load a photo (or click Demo), then drag a straight line along the <strong>Reference Object</strong>.</span></div><div class="canvas-wrap"><canvas id="cal-canvas" width="800" height="540"></canvas></div></section>
         </div>
       </main>
 
       <main id="measure-view" class="view" hidden>
         <div class="workspace-grid">
           <aside class="card panel apple-glass">
-            <h2>HandScale: Measure Object</h2>
-            <p class="muted">Keep your hand beside a real object (like a <strong>school bag</strong>). Draw tilted lines along both!</p>
+            <h2>Measure Object</h2>
+            <p class="muted">Keep your hand beside a real object and draw lines along both.</p>
             <div class="saved-hand-card"><span>Saved Hand Unit</span><strong id="measure-hand-ref">--</strong></div>
             <div class="control-group">
-              <span class="group-label">1. Capture or Load Photo</span>
-              <div class="btn-row"><button id="meas-cam-btn" class="btn btn-secondary">📷 Camera</button><label class="btn btn-secondary file-btn">📁 Upload<input type="file" id="meas-upload" accept="image/*" hidden /></label><button id="meas-demo-btn" class="btn btn-outline">🎒 Demo</button></div>
+              <span class="group-label">1. Photo</span>
+              <div class="btn-row"><button id="meas-cam-btn" class="btn btn-secondary"><svg class="ui-ico"><use href="#ico-camera"></use></svg> Camera</button><label class="btn btn-secondary file-btn"><svg class="ui-ico"><use href="#ico-folder"></use></svg> Upload<input type="file" id="meas-upload" accept="image/*" hidden /></label><button id="meas-demo-btn" class="btn btn-outline"><svg class="ui-ico"><use href="#ico-sparkle"></use></svg> Demo</button></div>
               <div id="meas-cam-box" class="cam-box" hidden><video id="meas-video" autoplay playsinline></video><button id="meas-snap-btn" class="btn btn-primary btn-full">Capture Snapshot</button></div>
             </div>
             <div class="depth-card">
-              <div class="depth-head"><span class="group-label">📡 Depth Check</span><span class="depth-mode-pill" data-depth-mode-pill>Checking...</span></div>
-              <button class="btn btn-secondary btn-full depth-scan-btn">🔊 Scan Depth (LiDAR / 5 Chirps)</button>
+              <div class="depth-head"><span class="group-label">Depth Check</span><span class="depth-mode-pill" data-depth-mode-pill>Checking...</span></div>
+              <button class="btn btn-secondary btn-full depth-scan-btn">Scan Depth (LiDAR / 5 Chirps)</button>
               <div class="sonar-bars" hidden><span></span><span></span><span></span><span></span><span></span></div>
               <div class="depth-readout muted small" data-depth-readout>Tap to check camera-to-object distance.</div>
             </div>
             <div class="control-group">
-              <span class="group-label">2. Target Object &amp; Tilted Lines</span>
+              <span class="group-label">2. Target Object</span>
               <label>Object Name<input type="text" id="target-name" value="School Bag" /></label>
               <div class="tool-toggle segmented"><button id="mark-hand-meas-btn" class="btn btn-toggle active">Hand Line(s)</button><button id="mark-obj-meas-btn" class="btn btn-toggle">Object Line(s)</button></div>
               <div class="status-list">
-                <div class="status-row"><div id="meas-hand-status" class="status-item">Hand lines: 0 drawn</div><button id="undo-meas-hand-btn" class="btn btn-mini" disabled>↩</button><button id="clear-meas-hand-btn" class="btn btn-mini" disabled>✕</button></div>
-                <div class="status-row"><div id="meas-obj-status" class="status-item">Object lines: 0 drawn</div><button id="undo-meas-obj-btn" class="btn btn-mini" disabled>↩</button><button id="clear-meas-obj-btn" class="btn btn-mini" disabled>✕</button></div>
+                <div class="status-row"><div id="meas-hand-status" class="status-item">Hand lines: 0 drawn</div><button id="undo-meas-hand-btn" class="btn btn-mini" disabled>Undo</button><button id="clear-meas-hand-btn" class="btn btn-mini" disabled>Clear</button></div>
+                <div class="status-row"><div id="meas-obj-status" class="status-item">Object lines: 0 drawn</div><button id="undo-meas-obj-btn" class="btn btn-mini" disabled>Undo</button><button id="clear-meas-obj-btn" class="btn btn-mini" disabled>Clear</button></div>
               </div>
             </div>
-            <button id="calc-obj-btn" class="btn btn-primary btn-full" disabled>Calculate Object Dimensions</button>
-            <div id="meas-result" class="result-box" hidden><div><strong id="meas-obj-title">Object Dimensions:</strong></div><div id="meas-result-cm" class="result-highlight"></div><div id="meas-result-hands" class="muted"></div><button id="go-studio-btn" class="btn btn-success btn-full">Open Real-Object Studio →</button></div>
+            <button id="calc-obj-btn" class="btn btn-primary btn-full" disabled>Calculate Dimensions</button>
+            <div id="meas-result" class="result-box" hidden><div><strong id="meas-obj-title">Object Dimensions:</strong></div><div id="meas-result-cm" class="result-highlight"></div><div id="meas-result-hands" class="muted"></div><button id="go-studio-btn" class="btn btn-success btn-full">Open Object Studio</button></div>
           </aside>
-          <section class="card canvas-stage apple-glass"><div class="stage-header"><span id="meas-instruction">Load a photo of your hand beside the object, then draw <strong>tilted line(s)</strong> on your <strong>Hand</strong>.</span></div><div class="canvas-wrap"><canvas id="meas-canvas" width="800" height="540"></canvas></div></section>
+          <section class="card canvas-stage apple-glass"><div class="stage-header"><span id="meas-instruction">Load a photo of your hand beside the object, then draw line(s) on your <strong>Hand</strong>.</span></div><div class="canvas-wrap"><canvas id="meas-canvas" width="800" height="540"></canvas></div></section>
         </div>
       </main>
 
       <main id="studio-view" class="view studio-view-wrap" hidden>
         <div class="canva-shell">
           <aside class="canva-rail apple-glass">
-            <button class="rail-btn active" data-rail="elements"><span>✨</span><small>Originals</small></button>
-            <button class="rail-btn" data-rail="owned"><span>🎒</span><small>Collection</small></button>
-            <button class="rail-btn" data-rail="draw"><span>🎨</span><small>Draw</small></button>
-            <button class="rail-btn" data-rail="text"><span>𝐓</span><small>Text</small></button>
-            <button class="rail-btn" data-rail="uploads"><span>🖼️</span><small>Upload</small></button>
-            <button class="rail-btn" data-rail="layers"><span>📚</span><small>Layers</small></button>
+            <button class="rail-btn active" data-rail="elements"><svg class="ui-ico"><use href="#ico-sparkle"></use></svg><small>Originals</small></button>
+            <button class="rail-btn" data-rail="owned"><svg class="ui-ico"><use href="#ico-bag"></use></svg><small>Collection</small></button>
+            <button class="rail-btn" data-rail="draw"><svg class="ui-ico"><use href="#ico-palette"></use></svg><small>Draw</small></button>
+            <button class="rail-btn" data-rail="text"><svg class="ui-ico"><use href="#ico-pen"></use></svg><small>Text</small></button>
+            <button class="rail-btn" data-rail="uploads"><svg class="ui-ico"><use href="#ico-image"></use></svg><small>Upload</small></button>
+            <button class="rail-btn" data-rail="layers"><svg class="ui-ico"><use href="#ico-layers"></use></svg><small>Layers</small></button>
           </aside>
           <aside class="card canva-drawer apple-glass">
             <div class="saved-hand-card" id="studio-dims-banner">Object Size: <strong>--</strong></div>
-            <div class="drawer-tab active" id="tab-elements"><h3>Official stickore Originals</h3><div class="elements-grid" id="elements-grid"></div></div>
-            <div class="drawer-tab" id="tab-owned" hidden><h3>My Collection</h3><button type="button" id="studio-go-sellers-btn" class="btn btn-primary btn-full">🛍️ Browse Market →</button><div class="elements-grid" id="owned-collection-grid"></div></div>
+            <div class="drawer-tab active" id="tab-elements"><h3>stickore Originals</h3><div class="elements-grid" id="elements-grid"></div></div>
+            <div class="drawer-tab" id="tab-owned" hidden><h3>My Collection</h3><button type="button" id="studio-go-sellers-btn" class="btn btn-secondary btn-full">Browse Marketplace</button><div class="elements-grid" id="owned-collection-grid"></div></div>
             <div class="drawer-tab" id="tab-draw" hidden>
               <h3>Draw on Object</h3>
               <div class="control-group" style="border-top:none; padding-top:0;">
@@ -271,7 +276,7 @@
               </div>
               <div class="control-group">
                 <span class="group-label">Freehand Brush</span>
-                <button class="btn btn-toggle btn-full" data-studio-tool="paint">🖌️ Paint Brush</button>
+                <button class="btn btn-toggle btn-full" data-studio-tool="paint">Paint Brush</button>
                 <div class="btn-row"><label class="small" style="flex:1;">Color<input type="color" id="paint-color" value="#facc15" /></label><label class="small" style="flex:2;">Size (<span id="paint-size-val">8</span>px)<input type="range" id="paint-size" min="2" max="30" value="8" /></label></div>
               </div>
             </div>
@@ -280,34 +285,34 @@
               <label>Text<input type="text" id="new-text-input" value="stickore!" /></label>
               <div class="btn-row"><label>Fill<input type="color" id="new-text-color" value="#ffffff" /></label><label>Outline<input type="color" id="new-text-stroke" value="#0f172a" /></label></div>
               <label>Font<select id="new-text-font"><option value="-apple-system, BlinkMacSystemFont, sans-serif">Apple Sans</option><option value="Georgia, serif">Classic Serif</option><option value="'Courier New', monospace">Retro Mono</option><option value="Impact, sans-serif">Bold Poster</option></select></label>
-              <button id="add-text-btn" class="btn btn-primary btn-full">+ Add Text Layer</button>
+              <button id="add-text-btn" class="btn btn-secondary btn-full">+ Add Text Layer</button>
             </div>
-            <div class="drawer-tab" id="tab-uploads" hidden><h3>Your Drawings</h3><label class="btn btn-primary btn-full file-btn">📁 Upload Artwork<input type="file" id="custom-art-upload" accept="image/*" hidden /></label><div id="custom-art-gallery" class="elements-grid"></div></div>
+            <div class="drawer-tab" id="tab-uploads" hidden><h3>Your Artwork</h3><label class="btn btn-secondary btn-full file-btn"><svg class="ui-ico"><use href="#ico-folder"></use></svg> Upload Artwork<input type="file" id="custom-art-upload" accept="image/*" hidden /></label><div id="custom-art-gallery" class="elements-grid"></div></div>
             <div class="drawer-tab" id="tab-layers" hidden><h3>Layers &amp; Sizes</h3><div id="layers-list" class="layers-list"></div></div>
           </aside>
           <section class="card canva-stage apple-glass">
             <div class="canva-toolbar">
               <div class="toolbar-left">
-                <button id="tool-select-btn" class="btn btn-toggle active" data-studio-tool="select">↖ Select</button>
+                <button id="tool-select-btn" class="btn btn-toggle active" data-studio-tool="select">Select</button>
                 <span class="toolbar-divider"></span>
                 <div id="selected-props" class="selected-props" hidden>
                   <span class="prop-size-chip" id="prop-real-size">-- cm</span>
-                  <button id="prop-fit-figure-btn" class="btn btn-mini-accent" hidden>✨ Fit in Figure</button>
+                  <button id="prop-fit-figure-btn" class="btn btn-mini-accent" hidden>Fit in Figure</button>
                   <label class="inline-prop">Blend<select id="prop-blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option></select></label>
                   <label class="inline-prop">Opacity<input type="range" id="prop-opacity" min="15" max="100" value="100" /></label>
-                  <button id="prop-sticker-edge" class="btn btn-mini">🏷️ Edge</button>
-                  <button id="prop-dup-btn" class="btn btn-mini">⧉</button><button id="prop-up-btn" class="btn btn-mini">▲</button><button id="prop-down-btn" class="btn btn-mini">▼</button><button id="prop-del-btn" class="btn btn-mini btn-danger-mini">🗑️</button>
+                  <button id="prop-sticker-edge" class="btn btn-mini">Edge</button>
+                  <button id="prop-dup-btn" class="btn btn-mini">Dup</button><button id="prop-up-btn" class="btn btn-mini">Up</button><button id="prop-down-btn" class="btn btn-mini">Down</button><button id="prop-del-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
                 </div>
                 <span id="no-selection-hint" class="muted small">Click any sticker to move, resize, or rotate.</span>
               </div>
-              <button id="export-png-btn" class="btn btn-success">⬇ Export PNG</button>
+              <button id="export-png-btn" class="btn btn-primary"><svg class="ui-ico"><use href="#ico-download"></use></svg> Export PNG</button>
             </div>
             <div class="canvas-wrap studio-canvas-wrap"><canvas id="studio-canvas" width="840" height="560"></canvas></div>
           </section>
         </div>
       </main>
 
-      <!-- DISCORD-STYLE SERVERS -->
+      <!-- GUILD SERVERS -->
       <main id="servers-view" class="view studio-view-wrap" hidden>
         <div class="discord-shell">
           <aside class="srv-rail apple-glass" id="srv-icon-rail"></aside>
@@ -316,7 +321,7 @@
               <div><strong id="srv-header-name">Guild Server</strong><div class="muted small" id="srv-header-guild">All Guilds</div></div>
               <div style="display:flex;gap:4px;flex-direction:column;">
                 <button type="button" id="srv-join-btn" class="btn btn-mini active">Joined</button>
-                <button type="button" id="srv-boost-btn" class="btn btn-mini-accent" title="Boost Server (30 Crowns)">⚡ Boost</button>
+                <button type="button" id="srv-boost-btn" class="btn btn-mini-accent" title="Boost Server (30 Crowns)"><svg class="ui-ico"><use href="#ico-zap"></use></svg> Boost</button>
               </div>
             </div>
             <div class="srv-role-row"><span class="muted small">Role:</span><span id="srv-role-pill" class="official-badge">Builder</span></div>
@@ -326,17 +331,17 @@
           <section class="card srv-main apple-glass">
             <div class="stage-header">
               <div><strong id="srv-active-channel">#campfire</strong><span class="muted small" id="srv-channel-desc" style="margin-left:8px;"></span></div>
-              <button type="button" id="srv-toggle-pins-btn" class="btn btn-mini">📌 Pinned (<span id="srv-pin-count">0</span>)</button>
+              <button type="button" id="srv-toggle-pins-btn" class="btn btn-mini"><svg class="ui-ico"><use href="#ico-pin"></use></svg> Pinned (<span id="srv-pin-count">0</span>)</button>
             </div>
             <div id="srv-pinned-bar" class="srv-pinned-bar" hidden></div>
             <div id="srv-messages-feed" class="srv-feed"></div>
             <form id="srv-composer" class="srv-composer">
-              <div id="srv-fork-banner" class="srv-fork-banner" hidden><span id="srv-fork-text"></span><button type="button" id="srv-cancel-fork" class="btn btn-ghost">✕</button></div>
-              <div id="srv-paste-preview" class="srv-paste-preview" hidden><img id="srv-paste-img" alt="Preview" /><button type="button" id="srv-clear-img-btn" class="btn btn-mini btn-danger-mini">✕ Remove</button></div>
+              <div id="srv-fork-banner" class="srv-fork-banner" hidden><span id="srv-fork-text"></span><button type="button" id="srv-cancel-fork" class="btn btn-ghost">Close</button></div>
+              <div id="srv-paste-preview" class="srv-paste-preview" hidden><img id="srv-paste-img" alt="Preview" /><button type="button" id="srv-clear-img-btn" class="btn btn-mini btn-danger-mini">Remove</button></div>
               <div class="ai-gen-bar">
-                <label class="btn btn-secondary file-btn">📎 Image<input type="file" id="srv-img-input" accept="image/*" hidden /></label>
-                <input type="text" id="srv-msg-input" placeholder="Message #campfire (or Ctrl+V paste screenshot/idea)..." required />
-                <button type="submit" class="btn btn-primary">Send</button>
+                <label class="btn btn-secondary file-btn"><svg class="ui-ico"><use href="#ico-image"></use></svg> Image<input type="file" id="srv-img-input" accept="image/*" hidden /></label>
+                <input type="text" id="srv-msg-input" placeholder="Message #campfire (or Ctrl+V paste image)..." required />
+                <button type="submit" class="btn btn-primary"><svg class="ui-ico"><use href="#ico-send"></use></svg> Send</button>
               </div>
             </form>
           </section>
@@ -351,10 +356,10 @@
           <aside class="srv-sidebar apple-glass">
             <div class="srv-head">
               <div>
-                <strong id="sp-guild-badge">💻 Guild Space</strong>
+                <strong id="sp-guild-badge">Guild Space</strong>
                 <div class="muted small" id="sp-guild-subtitle">Isolated workspace</div>
               </div>
-              <button type="button" id="sp-open-server-btn" class="btn btn-mini" title="Open this Guild's Server">💬 Server</button>
+              <button type="button" id="sp-open-server-btn" class="btn btn-mini" title="Open this Guild's Server"><svg class="ui-ico"><use href="#ico-chat"></use></svg> Server</button>
             </div>
             <label class="small">Guild Project
               <select id="sp-project-select"></select>
@@ -370,10 +375,10 @@
           <section class="card sp-main apple-glass">
             <div class="sp-topbar">
               <div class="tool-toggle segmented" id="sp-mode-tabs">
-                <button type="button" class="btn btn-toggle active" data-sp-mode="code">💻 Code &amp; Build</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="write">✍️ Write Docs</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="draw">🎨 Draw &amp; Sketch</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="publish">🚀 Publish</button>
+                <button type="button" class="btn btn-toggle active" data-sp-mode="code"><svg class="ui-ico"><use href="#ico-code"></use></svg> Code</button>
+                <button type="button" class="btn btn-toggle" data-sp-mode="write"><svg class="ui-ico"><use href="#ico-pen"></use></svg> Write</button>
+                <button type="button" class="btn btn-toggle" data-sp-mode="draw"><svg class="ui-ico"><use href="#ico-palette"></use></svg> Draw</button>
+                <button type="button" class="btn btn-toggle" data-sp-mode="publish"><svg class="ui-ico"><use href="#ico-rocket"></use></svg> Publish</button>
               </div>
             </div>
 
@@ -383,9 +388,9 @@
                   <div class="sp-subbar">
                     <strong id="sp-active-filename">index.html</strong>
                     <div style="display:flex;gap:6px;align-items:center;">
-                      <span id="sp-save-status" class="muted small">Saved ✓</span>
-                      <button type="button" id="sp-del-file-btn" class="btn btn-mini btn-danger-mini">🗑️</button>
-                      <button type="button" id="sp-run-btn" class="btn btn-mini active">▶ Run</button>
+                      <span id="sp-save-status" class="muted small">Saved</span>
+                      <button type="button" id="sp-del-file-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
+                      <button type="button" id="sp-run-btn" class="btn btn-primary btn-mini"><svg class="ui-ico"><use href="#ico-play"></use></svg> Run</button>
                     </div>
                   </div>
                   <div class="sp-editor-wrap">
@@ -398,11 +403,11 @@
                   <div class="sp-subbar"><strong>Live Preview</strong><span class="muted small">Sandboxed</span></div>
                   <iframe id="sp-preview-frame" sandbox="allow-scripts" class="sp-preview-frame"></iframe>
                   <div class="sp-terminal-wrap">
-                    <div class="sp-subbar" style="padding:4px 8px;"><span class="small">Terminal / Console</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small">Clear</button></div>
+                    <div class="sp-terminal-head"><span>Terminal / Console</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small" style="padding:2px 6px;">Clear</button></div>
                     <div id="sp-terminal-out" class="sp-terminal-out"></div>
                     <form id="sp-terminal-form" class="sp-terminal-form">
                       <span>$</span>
-                      <input type="text" id="sp-terminal-input" placeholder="Type 'help', 'ls', 'run', 'touch app2.js'..." />
+                      <input type="text" id="sp-terminal-input" placeholder="help, ls, run, touch notes.md..." />
                     </form>
                   </div>
                 </div>
@@ -410,18 +415,18 @@
             </div>
 
             <div id="sp-pane-write" class="sp-pane" hidden>
-              <div class="sp-subbar">
-                <input type="text" id="sp-doc-title" placeholder="Document Title..." style="flex:2;font-weight:700;" />
+              <div class="sp-subbar" style="flex-wrap:wrap;">
+                <input type="text" id="sp-doc-title" placeholder="Document Title..." style="flex:2;min-width:160px;font-weight:700;" />
                 <div class="btn-row" style="flex:0;">
                   <button type="button" class="btn btn-mini" data-md-fmt="h1">H1</button>
                   <button type="button" class="btn btn-mini" data-md-fmt="h2">H2</button>
                   <button type="button" class="btn btn-mini" data-md-fmt="bold">B</button>
                   <button type="button" class="btn btn-mini" data-md-fmt="code">{ }</button>
-                  <button type="button" class="btn btn-mini" data-md-fmt="check">☑</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="check">Task</button>
                 </div>
-                <button type="button" id="sp-doc-template-btn" class="btn btn-mini">📋 Template</button>
-                <button type="button" id="sp-doc-save-file-btn" class="btn btn-mini active">💾 Save README.md</button>
-                <button type="button" id="sp-doc-dl-btn" class="btn btn-mini">⬇ .md</button>
+                <button type="button" id="sp-doc-template-btn" class="btn btn-mini">Template</button>
+                <button type="button" id="sp-doc-save-file-btn" class="btn btn-primary btn-mini">Save README.md</button>
+                <button type="button" id="sp-doc-dl-btn" class="btn btn-mini">.md</button>
               </div>
               <div id="sp-doc-stats" class="muted small">0 words</div>
               <div class="sp-write-split">
@@ -433,16 +438,16 @@
             <div id="sp-pane-draw" class="sp-pane" hidden>
               <div class="sp-subbar" style="flex-wrap:wrap;">
                 <div class="btn-row" style="flex:0;">
-                  <button type="button" class="btn btn-mini active" data-draw-tool="pen">✏️ Pen</button>
-                  <button type="button" class="btn btn-mini" data-draw-tool="line">📏 Line</button>
-                  <button type="button" class="btn btn-mini" data-draw-tool="rect">⬜ Box</button>
-                  <button type="button" class="btn btn-mini" data-draw-tool="circle">⭕ Circle</button>
-                  <button type="button" class="btn btn-mini" data-draw-tool="text">🔤 Stamp</button>
-                  <button type="button" class="btn btn-mini" data-draw-tool="eraser">🧽 Erase</button>
+                  <button type="button" class="btn btn-mini active" data-draw-tool="pen">Pen</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="line">Line</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="rect">Box</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="circle">Circle</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="text">Stamp</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="eraser">Erase</button>
                 </div>
                 <input type="color" id="sp-draw-color" value="#38bdf8" style="width:42px;height:30px;" />
                 <label class="inline-prop">Size (<span id="sp-draw-size-val">4</span>)<input type="range" id="sp-draw-size" min="2" max="26" value="4" /></label>
-                <select id="sp-draw-grid" style="padding:5px 8px;font-size:0.78rem;">
+                <select id="sp-draw-grid" style="width:auto;padding:5px 8px;font-size:0.78rem;">
                   <option value="dot">Dot Grid</option>
                   <option value="blueprint">Blueprint Grid</option>
                   <option value="storyboard">16:9 Storyboard</option>
@@ -451,10 +456,10 @@
                   <option value="dark">Solid Dark</option>
                 </select>
                 <input type="text" id="sp-draw-text-inp" placeholder="Stamp label" style="width:110px;padding:5px 8px;font-size:0.78rem;" />
-                <button type="button" id="sp-draw-undo-btn" class="btn btn-mini">↩</button>
-                <button type="button" id="sp-draw-clear-btn" class="btn btn-mini btn-danger-mini">✕</button>
-                <button type="button" id="sp-draw-save-file-btn" class="btn btn-mini active">💾 Save to Project</button>
-                <button type="button" id="sp-draw-dl-btn" class="btn btn-mini">⬇ PNG</button>
+                <button type="button" id="sp-draw-undo-btn" class="btn btn-mini">Undo</button>
+                <button type="button" id="sp-draw-clear-btn" class="btn btn-mini btn-danger-mini">Clear</button>
+                <button type="button" id="sp-draw-save-file-btn" class="btn btn-primary btn-mini">Save to Project</button>
+                <button type="button" id="sp-draw-dl-btn" class="btn btn-mini">PNG</button>
               </div>
               <div class="canvas-wrap"><canvas id="sp-draw-canvas" width="880" height="470"></canvas></div>
             </div>
@@ -467,14 +472,14 @@
                   <textarea id="sp-pub-desc" rows="3" placeholder="Describe what you built, wrote, or drew..."></textarea>
                   <label class="small">Price in Crowns (0 = Free)<input type="number" id="sp-pub-price" value="0" min="0" max="1000" /></label>
                   <div class="btn-row">
-                    <button type="button" id="sp-export-html-btn" class="btn btn-secondary">⬇ Export .html</button>
-                    <button type="button" id="sp-pub-app-btn" class="btn btn-primary">🚀 Publish App to Market</button>
+                    <button type="button" id="sp-export-html-btn" class="btn btn-secondary">Export .html</button>
+                    <button type="button" id="sp-pub-app-btn" class="btn btn-primary">Publish App to Market</button>
                   </div>
                   <div class="btn-row">
-                    <button type="button" id="sp-pub-doc-btn" class="btn btn-secondary">📰 Post Doc to Newsstand</button>
-                    <button type="button" id="sp-pub-art-btn" class="btn btn-secondary">🎨 Sell Sketch in Designs</button>
+                    <button type="button" id="sp-pub-doc-btn" class="btn btn-secondary">Post Doc to Newsstand</button>
+                    <button type="button" id="sp-pub-art-btn" class="btn btn-secondary">Sell Sketch in Designs</button>
                   </div>
-                  <button type="button" id="sp-share-srv-btn" class="btn btn-success btn-full">💬 Share WIP to Guild Server</button>
+                  <button type="button" id="sp-share-srv-btn" class="btn btn-secondary btn-full">Share WIP to Guild Server</button>
                 </div>
                 <div class="control-group" style="border-top:none;padding-top:0;">
                   <span class="group-label">Guild Space Summary</span>
@@ -486,42 +491,43 @@
         </div>
       </main>
 
-      <!-- MARKETPLACE (10 GUILDS + 5 PARTS) -->
+      <!-- MARKETPLACE (5 PARTS) -->
       <main id="sellers-view" class="view" hidden>
-        <div class="copyright-banner apple-glass">
-          <div class="copyright-icon">⚠️</div>
-          <div>
-            <strong>IMPORTANT SELLER COPYRIGHT &amp; ORIGINALITY RULES:</strong>
-            <strong>ONLY SELL DESIGNS, BOTS, ARTICLES, OR APPS YOU CREATED OR HAVE LEGAL RIGHTS TO SELL. NO STOLEN BRAND LOGOS OR COPYRIGHTED ART. BY PUBLISHING, YOU ACCEPT FULL LEGAL RESPONSIBILITY — stickore IS NOT LIABLE FOR SELLER COPYRIGHT INFRINGEMENTS OR FRAUD.</strong>
+        <div class="copyright-inline">
+          <div class="copyright-inline-left">
+            <svg class="ui-ico"><use href="#ico-alert"></use></svg>
+            <span>Only publish original work you own or have permission to sell.</span>
           </div>
+          <button type="button" id="open-copyright-rules-btn" class="btn btn-mini">Full rules</button>
         </div>
 
         <div class="guild-filter-wrap apple-glass"><span class="group-label" style="margin-right:8px;">Guilds:</span><div id="guild-filter-bar" class="guild-pills"></div></div>
         <div class="guild-filter-wrap apple-glass" style="justify-content:space-between;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="group-label">🌟 Spotlights:</span><div id="featured-spotlights-bar" class="guild-pills"></div></div>
-          <button type="button" id="buy-creator-pro-btn" class="btn btn-mini-accent">👑 Creator Pro (50 Crowns — 20% Tax)</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="group-label">Spotlights:</span><div id="featured-spotlights-bar" class="guild-pills"></div></div>
+          <button type="button" id="buy-creator-pro-btn" class="btn btn-mini-accent">Creator Pro (50 Crowns — 20% Tax)</button>
         </div>
 
         <div class="market-tabs segmented" id="market-parts-bar">
-          <button class="btn btn-toggle active" data-market-part="bots">🤖 1. Local AI Bots</button>
-          <button class="btn btn-toggle" data-market-part="press">📰 2. Newsstand</button>
-          <button class="btn btn-toggle" data-market-part="designs">🎨 3. Designs &amp; Packs</button>
-          <button class="btn btn-toggle" data-market-part="others">🚀 4. Others (Apps &amp; Sites)</button>
-          <button class="btn btn-toggle" data-market-part="guilds">🏰 5. Guilds</button>
+          <button class="btn btn-toggle active" data-market-part="bots"><svg class="ui-ico"><use href="#ico-bot"></use></svg> Local AI Bots</button>
+          <button class="btn btn-toggle" data-market-part="press"><svg class="ui-ico"><use href="#ico-news"></use></svg> Newsstand</button>
+          <button class="btn btn-toggle" data-market-part="designs"><svg class="ui-ico"><use href="#ico-palette"></use></svg> Designs &amp; Packs</button>
+          <button class="btn btn-toggle" data-market-part="others"><svg class="ui-ico"><use href="#ico-rocket"></use></svg> Apps &amp; Sites</button>
+          <button class="btn btn-toggle" data-market-part="guilds"><svg class="ui-ico"><use href="#ico-shield"></use></svg> Guilds</button>
         </div>
 
         <section class="market-part" id="part-bots">
           <div class="sellers-layout">
             <aside class="card panel apple-glass">
-              <h2>🤖 Build &amp; Sell Local AI Bot</h2>
+              <h2>Build &amp; Sell AI Bot</h2>
               <form id="bot-builder-form">
-                <div class="btn-row"><input type="text" id="bot-name" placeholder="Bot Name" style="flex:3;" required /><input type="text" id="bot-emoji" value="🤖" maxlength="4" style="flex:1; text-align:center;" required /></div>
+                <div class="btn-row"><input type="text" id="bot-name" placeholder="Bot Name" style="flex:3;" required /><input type="text" id="bot-emoji" value="AI" maxlength="4" style="flex:1; text-align:center;" required /></div>
                 <select id="bot-role"><option value="Study Tutor">Study Tutor</option><option value="Coding Helper">Coding Helper</option><option value="Quiz Master">Quiz Master</option><option value="Business Mentor">Business Mentor</option><option value="Fun / Meme Bot">Fun / Meme Bot</option></select>
                 <select id="bot-guild" class="guild-select"></select>
                 <input type="text" id="bot-greeting" value="Hey! Ask me anything." required />
                 <label class="small">Train Q&amp;A (<code>keyword =&gt; reply</code>)<textarea id="bot-rules" rows="5" placeholder="html => HTML builds structure!" required></textarea></label>
                 <div class="btn-row"><select id="bot-access"><option value="free">Free Bot</option><option value="paid">One-Time Unlock</option><option value="sub-only">Subscribers Only</option></select><input type="number" id="bot-price" value="20" min="0" max="300" /></div>
-                <button type="submit" class="btn btn-primary btn-full">Publish Local AI Bot</button>
+                <p class="muted small">Publishing confirms this bot uses original/permitted content (<button type="button" class="btn-ghost small open-rules-link" style="padding:0;text-decoration:underline;">View rules</button>).</p>
+                <button type="submit" class="btn btn-primary btn-full">Publish AI Bot</button>
               </form>
               <div class="control-group">
                 <span class="group-label">+ Launch Design-Style AI</span>
@@ -533,9 +539,9 @@
               </div>
             </aside>
             <section class="sellers-main">
-              <div class="card apple-glass"><h3>💬 Student AI Bots (2 Free Trial Msgs)</h3><div id="bots-grid" class="ai-shop-grid"></div></div>
-              <div class="card apple-glass" id="bot-chat-card"><div class="stage-header"><strong id="active-bot-title">🤖 Select a Bot above to Chat</strong><span class="prop-size-chip" id="bot-trial-info">Ready</span></div><div id="bot-chat-log" class="bot-chat-log"></div><form id="bot-chat-form" class="ai-gen-bar"><input type="text" id="bot-chat-input" placeholder="Ask this local bot..." disabled required /><button type="submit" class="btn btn-primary" disabled>Send</button></form></div>
-              <div class="card apple-glass"><h3>✨ Adaptive Design-Style AIs</h3><div id="ai-list" class="ai-shop-grid"></div><div class="ai-gen-bar"><input type="text" id="ai-prompt-input" value="cool cat" /><button id="ai-generate-btn" class="btn btn-primary">Generate Design</button></div><p class="hint" id="ai-status-msg"></p></div>
+              <div class="card apple-glass"><h3>AI Bots (2 Free Trial Messages)</h3><div id="bots-grid" class="ai-shop-grid"></div></div>
+              <div class="card apple-glass" id="bot-chat-card"><div class="stage-header"><strong id="active-bot-title">Select a Bot above to Chat</strong><span class="prop-size-chip" id="bot-trial-info">Ready</span></div><div id="bot-chat-log" class="bot-chat-log"></div><form id="bot-chat-form" class="ai-gen-bar"><input type="text" id="bot-chat-input" placeholder="Ask this local bot..." disabled required /><button type="submit" class="btn btn-primary" disabled>Send</button></form></div>
+              <div class="card apple-glass"><h3>Adaptive Design AIs</h3><div id="ai-list" class="ai-shop-grid"></div><div class="ai-gen-bar"><input type="text" id="ai-prompt-input" value="cool cat" /><button id="ai-generate-btn" class="btn btn-secondary">Generate Design</button></div><p class="hint" id="ai-status-msg"></p></div>
             </section>
           </div>
         </section>
@@ -543,16 +549,16 @@
         <section class="market-part" id="part-press" hidden>
           <div class="sellers-layout">
             <aside class="card panel apple-glass">
-              <h2>📰 Publish Issue &amp; Subs</h2>
+              <h2>Publish Issue &amp; Subs</h2>
               <div class="control-group" style="border-top:none; padding-top:0;">
-                <span class="group-label">My Creator Subscription Tier</span>
+                <span class="group-label">My Subscription Tier</span>
                 <div class="btn-row"><label class="small">Sub Price<input type="number" id="my-sub-price" value="25" min="5" max="500" /></label><button type="button" id="save-sub-plan-btn" class="btn btn-secondary" style="align-self:flex-end;">Save Plan</button></div>
                 <div id="my-sub-stats" class="status-item done">0 Subscribers</div>
               </div>
               <div class="control-group">
                 <span class="group-label">Write Newspaper / Magazine</span>
                 <form id="article-form">
-                  <input type="text" id="art-journal" placeholder="Journal / Newspaper Name (e.g. Economic Teen)" required />
+                  <input type="text" id="art-journal" placeholder="Journal Name (e.g. Student Press)" required />
                   <input type="text" id="art-title" placeholder="Article Headline" required />
                   <div class="btn-row">
                     <select id="art-topic"><option value="Journal">Journal</option><option value="Newspaper">Newspaper</option><option value="Magazine">Magazine</option><option value="Tech / Coding">Tech / Coding</option></select>
@@ -560,7 +566,7 @@
                   </div>
                   <div class="btn-row">
                     <select id="art-access">
-                      <option value="sub-only">Journal Subscribers Only (Paywall)</option>
+                      <option value="sub-only">Subscribers Only (Paywall)</option>
                       <option value="paid">Single Issue OR Subscription</option>
                       <option value="free">100% Free to Read</option>
                     </select>
@@ -573,13 +579,14 @@
                   <label class="small" id="art-price-wrap" hidden>Single Article Price<input type="number" id="art-price" value="12" min="1" max="300" /></label>
                   <label class="checkbox-row"><input type="checkbox" id="art-guild-only" /><span>Restrict to Guild Members only</span></label>
                   <textarea id="art-body" rows="6" placeholder="Write your full article here..." required></textarea>
-                  <button type="submit" class="btn btn-primary btn-full">📰 Publish to Newsstand</button>
+                  <p class="muted small">Publishing confirms you hold all rights to this text (<button type="button" class="btn-ghost small open-rules-link" style="padding:0;text-decoration:underline;">View rules</button>).</p>
+                  <button type="submit" class="btn btn-primary btn-full">Publish to Newsstand</button>
                 </form>
               </div>
             </aside>
             <section class="sellers-main">
-              <div class="card apple-glass"><h3>⭐ Creator Subscriptions</h3><div id="creators-sub-grid" class="packs-cards-grid"></div></div>
-              <div class="card apple-glass"><div class="stage-header"><h3>📚 Newspapers, Magazines &amp; Articles</h3><div class="tier-filters" id="articles-filter"><button class="btn btn-mini active" data-art-filter="all">All</button><button class="btn btn-mini" data-art-filter="free">Free</button><button class="btn btn-mini" data-art-filter="paid">Paid</button><button class="btn btn-mini" data-art-filter="sub-only">Sub-Only</button></div></div><div id="articles-feed" class="hub-feed-grid"></div></div>
+              <div class="card apple-glass"><h3>Creator Subscriptions</h3><div id="creators-sub-grid" class="packs-cards-grid"></div></div>
+              <div class="card apple-glass"><div class="stage-header"><h3>Newspapers, Magazines &amp; Articles</h3><div class="tier-filters" id="articles-filter"><button class="btn btn-mini active" data-art-filter="all">All</button><button class="btn btn-mini" data-art-filter="free">Free</button><button class="btn btn-mini" data-art-filter="paid">Paid</button><button class="btn btn-mini" data-art-filter="sub-only">Sub-Only</button></div></div><div id="articles-feed" class="hub-feed-grid"></div></div>
             </section>
           </div>
         </section>
@@ -587,7 +594,7 @@
         <section class="market-part" id="part-designs" hidden>
           <div class="sellers-layout">
             <aside class="card panel apple-glass">
-              <h2>🎨 Sell Designs &amp; Packs</h2>
+              <h2>Sell Designs &amp; Packs</h2>
               <form id="sell-design-form">
                 <input type="text" id="sell-title" placeholder="Design Title" required />
                 <select id="sell-cat"><option value="Design">Design</option><option value="Meme">Meme</option><option value="Picture">Picture</option></select>
@@ -596,9 +603,9 @@
                   <label class="small">Price (0=Free)<input type="number" id="sell-price" value="15" min="0" max="1000" required /></label>
                   <label class="small">Max Copies (0=Unlim)<input type="number" id="sell-copies" value="0" min="0" max="500" /></label>
                 </div>
-                <label class="btn btn-secondary file-btn small">📁 Pick PNG / Image<input type="file" id="sell-file" accept="image/*" required hidden /></label>
+                <label class="btn btn-secondary file-btn small"><svg class="ui-ico"><use href="#ico-folder"></use></svg> Pick PNG / Image<input type="file" id="sell-file" accept="image/*" required hidden /></label>
                 <div id="sell-judge-box" class="judge-box" hidden></div>
-                <label class="checkbox-row"><input type="checkbox" id="sell-copyright-chk" required /><span><strong>I confirm this is 100% original / legal work.</strong></span></label>
+                <label class="checkbox-row"><input type="checkbox" id="sell-copyright-chk" required /><span><strong>I confirm this is 100% original / legal work and accept full responsibility (<button type="button" class="btn-ghost small open-rules-link" style="padding:0;text-decoration:underline;">View rules</button>).</strong></span></label>
                 <span class="hint" id="sell-preview-split">Price 15 → You earn 70% • Platform 30%</span>
                 <button type="submit" class="btn btn-primary btn-full">Publish Design</button>
               </form>
@@ -609,16 +616,16 @@
                   <label class="small">Pack Price<input type="number" id="pack-price" value="45" min="5" max="1000" required /></label>
                   <span class="muted small">Pick <strong>3–5</strong> designs (<span id="pack-picker-count">0</span>/5):</span>
                   <div id="pack-design-picker" class="pack-picker"></div>
-                  <button type="submit" class="btn btn-success btn-full">Bundle &amp; Sell Pack</button>
+                  <button type="submit" class="btn btn-secondary btn-full">Bundle &amp; Sell Pack</button>
                 </form>
               </div>
             </aside>
             <section class="sellers-main">
               <div class="card apple-glass">
-                <div class="stage-header"><h3>Designs, Memes &amp; Official ✓ Drops</h3></div>
+                <div class="stage-header"><h3>Designs, Memes &amp; Official Drops</h3></div>
                 <div id="market-grid" class="market-cards-grid"></div>
               </div>
-              <div class="card apple-glass"><h3>🎴 Design Packs (3–5 Inside)</h3><div id="packs-grid" class="packs-cards-grid"></div></div>
+              <div class="card apple-glass"><h3>Design Packs (3–5 Inside)</h3><div id="packs-grid" class="packs-cards-grid"></div></div>
             </section>
           </div>
         </section>
@@ -626,30 +633,31 @@
         <section class="market-part" id="part-others" hidden>
           <div class="sellers-layout">
             <aside class="card panel apple-glass">
-              <h2>🚀 Publish App, Website or Tool</h2>
+              <h2>Publish App or Website</h2>
               <form id="showcase-form">
                 <input type="text" id="app-title" placeholder="Project Name" required />
                 <div class="btn-row"><select id="app-tag"><option value="Website">Website</option><option value="Web App">Web App</option><option value="Game">Game</option><option value="AI / Tool">AI / Tool</option><option value="Other">Other</option></select><input type="number" id="app-price" value="0" min="0" max="500" placeholder="Price (0=Free)" /></div>
                 <select id="app-guild" class="guild-select"></select>
-                <textarea id="app-desc" rows="3" placeholder="What does it do? What did you learn?" required></textarea>
+                <textarea id="app-desc" rows="3" placeholder="What does it do?" required></textarea>
                 <input type="url" id="app-url" placeholder="GitHub / Live URL (optional)" />
-                <label class="small">Mini HTML/JS Demo (safe sandbox!)<textarea id="app-html" rows="5" placeholder="<h1>Hello!</h1>"></textarea></label>
-                <button type="submit" class="btn btn-primary btn-full">Publish to Others</button>
+                <label class="small">Mini HTML/JS Demo (sandboxed)<textarea id="app-html" rows="5" placeholder="<h1>Hello!</h1>"></textarea></label>
+                <p class="muted small">Publishing confirms you own or have permission to share this project (<button type="button" class="btn-ghost small open-rules-link" style="padding:0;text-decoration:underline;">View rules</button>).</p>
+                <button type="submit" class="btn btn-primary btn-full">Publish App</button>
               </form>
             </aside>
-            <section class="sellers-main"><div class="card apple-glass"><h3>🌟 Apps, Websites &amp; Multi-Format Kits</h3><div id="showcase-grid" class="hub-feed-grid"></div></div></section>
+            <section class="sellers-main"><div class="card apple-glass"><h3>Apps, Websites &amp; Kits</h3><div id="showcase-grid" class="hub-feed-grid"></div></div></section>
           </div>
         </section>
 
         <section class="market-part" id="part-guilds" hidden>
           <div class="sellers-layout">
             <aside class="card panel apple-glass">
-              <h2>🏰 Launch &amp; Sell a Guild</h2>
-              <p class="muted small">Create a Guild &amp; Server. Sell <strong>Membership Passes</strong> or sell <strong>Full Guild Ownership</strong> (70% Creator • 30% Platform).</p>
+              <h2>Launch &amp; Sell a Guild</h2>
+              <p class="muted small">Create a Guild &amp; Server. Sell <strong>Membership Passes</strong> or <strong>Full Guild Ownership</strong> (70% Creator • 30% Platform).</p>
               <form id="guild-sell-form">
                 <div class="btn-row">
-                  <input type="text" id="gs-name" placeholder="Guild Name (e.g. Cyber Game Guild)" style="flex:3;" required />
-                  <input type="text" id="gs-icon" value="🏰" maxlength="3" style="flex:1; text-align:center;" required />
+                  <input type="text" id="gs-name" placeholder="Guild Name" style="flex:3;" required />
+                  <input type="text" id="gs-icon" value="G" maxlength="3" style="flex:1; text-align:center;" required />
                 </div>
                 <select id="gs-prof" class="guild-select"></select>
                 <textarea id="gs-desc" rows="3" placeholder="What perks, channels, or kits do buyers get?" required></textarea>
@@ -661,12 +669,12 @@
                   </select>
                   <input type="number" id="gs-price" value="25" min="0" max="2000" placeholder="Price" />
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">🚀 Publish Guild to Market</button>
+                <button type="submit" class="btn btn-primary btn-full">Publish Guild</button>
               </form>
             </aside>
             <section class="sellers-main">
               <div class="card apple-glass">
-                <h3>🏰 Buy &amp; Join Profession Guilds (Linked to Servers)</h3>
+                <h3>Buy &amp; Join Guilds</h3>
                 <div id="guilds-market-grid" class="hub-feed-grid"></div>
               </div>
             </section>
@@ -674,32 +682,32 @@
         </section>
       </main>
 
-      <!-- TARGETED ADS STUDIO -->
+      <!-- PROMOTE AD -->
       <main id="ads-view" class="view" hidden>
         <div class="sellers-layout">
           <aside class="card panel apple-glass">
-            <h2>📣 Launch Targeted Ad</h2>
-            <p class="muted small">Pay <strong>Crowns directly to the Owner</strong> to display a one-time pop-up ad when matching users log in (shown strictly <strong>once per person</strong>).</p>
+            <h2>Launch Targeted Ad</h2>
+            <p class="muted small">Pay <strong>Crowns directly to the Owner</strong> to show a one-time pop-up ad when matching users log in (shown once per person).</p>
             <form id="create-ad-form">
               <label>Ad Headline<input type="text" id="ad-title" placeholder="e.g. Join My Game Dev Jam!" required /></label>
               <label>Ad Message<textarea id="ad-body" rows="3" placeholder="Tell developers, students, or guild members why they should check this out..." required></textarea></label>
               <div class="btn-row">
-                <label>CTA Button<input type="text" id="ad-cta-label" value="Check It Out →" required /></label>
+                <label>Button Label<input type="text" id="ad-cta-label" value="Check It Out" required /></label>
                 <label>Destination<input type="text" id="ad-cta-link" placeholder="https://... or #sellers" /></label>
               </div>
-              <label class="btn btn-secondary file-btn small">🖼️ Optional Banner Image<input type="file" id="ad-image-file" accept="image/*" hidden /></label>
+              <label class="btn btn-secondary file-btn small"><svg class="ui-ico"><use href="#ico-image"></use></svg> Optional Banner Image<input type="file" id="ad-image-file" accept="image/*" hidden /></label>
               <div id="ad-img-preview-wrap" class="srv-paste-preview" hidden>
                 <img id="ad-img-preview" alt="Ad preview" />
-                <button type="button" id="ad-clear-img-btn" class="btn btn-mini btn-danger-mini">✕</button>
+                <button type="button" id="ad-clear-img-btn" class="btn btn-mini btn-danger-mini">Remove</button>
               </div>
 
               <div class="control-group">
-                <span class="group-label">🎯 Target Personas (Leave unchecked = All)</span>
+                <span class="group-label">Target Personas (Leave unchecked = All)</span>
                 <div id="ad-target-personas" class="chip-grid"></div>
               </div>
 
               <div class="control-group">
-                <span class="group-label">🏰 Target Guilds (Leave unchecked = All)</span>
+                <span class="group-label">Target Guilds (Leave unchecked = All)</span>
                 <div id="ad-target-guilds" class="chip-grid"></div>
               </div>
 
@@ -714,29 +722,29 @@
 
               <label>Reach Package (Paid 100% to Owner)
                 <select id="ad-tier-select">
-                  <option value="25|25">Starter — 25 Crowns (Up to 25 unique users)</option>
-                  <option value="75|100" selected>Standard — 75 Crowns (Up to 100 unique users)</option>
-                  <option value="200|350">Pro — 200 Crowns (Up to 350 unique users)</option>
-                  <option value="500|1000">Mega — 500 Crowns (Up to 1,000 unique users)</option>
+                  <option value="25|25">Starter — 25 Crowns (25 users)</option>
+                  <option value="75|100" selected>Standard — 75 Crowns (100 users)</option>
+                  <option value="200|350">Pro — 200 Crowns (350 users)</option>
+                  <option value="500|1000">Mega — 500 Crowns (1,000 users)</option>
                 </select>
               </label>
 
-              <div id="ad-target-summary" class="judge-box">🎯 Targeting: All Users • 100% of Crowns go to Owner</div>
-              <button type="submit" class="btn btn-primary btn-full">👑 Pay Owner &amp; Launch Ad</button>
+              <div id="ad-target-summary" class="judge-box">Target: All Users • 100% of Crowns go to Owner</div>
+              <button type="submit" class="btn btn-primary btn-full">Pay Owner &amp; Launch Ad</button>
             </form>
           </aside>
 
           <section class="sellers-main">
             <div class="card apple-glass">
               <div class="stage-header">
-                <h3>📡 Your Ad Campaigns</h3>
-                <span class="prop-size-chip">Shown Once Per Targeted Person</span>
+                <h3>Your Ad Campaigns</h3>
+                <span class="prop-size-chip">Once Per Person</span>
               </div>
               <div id="my-ads-list" class="hub-feed-grid"></div>
             </div>
             <div class="card apple-glass">
-              <h3>🌟 Live Active Network Campaigns</h3>
-              <p class="muted small">Ads currently targeting matching personas &amp; guilds across stickore.</p>
+              <h3>Active Campaigns</h3>
+              <p class="muted small">Ads targeting matching personas &amp; guilds across stickore.</p>
               <div id="all-ads-list" class="hub-feed-grid"></div>
             </div>
           </section>
@@ -746,8 +754,8 @@
       <!-- CREATOR ANALYTICS -->
       <main id="analytics-view" class="view" hidden>
         <div class="yt-header">
-          <div><h2>📊 Creator Studio Analytics</h2><p class="muted small">Track Earned Crowns, 30% platform tax, subscribers &amp; top items.</p></div>
-          <button type="button" id="an-go-sell-btn" class="btn btn-primary">+ Create / Sell Something</button>
+          <div><h2>Analytics</h2><p class="muted small">Track Earned Crowns, 30% platform tax, subscribers &amp; top items.</p></div>
+          <button type="button" id="an-go-sell-btn" class="btn btn-primary">+ Create / Sell</button>
         </div>
         <div class="yt-kpi-grid">
           <div class="card apple-glass yt-kpi"><small>Earned Crowns (70% Net)</small><strong id="an-net-earned">0</strong><span class="muted small" id="an-tax-paid">30% stickore tax: 0</span></div>
@@ -756,66 +764,66 @@
           <div class="card apple-glass yt-kpi"><small>Likes, Upvotes &amp; Reviews</small><strong id="an-engagement">0</strong><span class="muted small">Community engagement</span></div>
         </div>
         <div class="yt-body-grid">
-          <div class="card apple-glass"><div class="stage-header"><h3>📈 Earnings by Category</h3></div><canvas id="an-chart" width="680" height="240" style="width:100%; height:240px;"></canvas></div>
-          <div class="card apple-glass"><div class="stage-header"><h3>🏆 Your Top Content</h3></div><div id="an-top-table" class="layers-list"></div></div>
+          <div class="card apple-glass"><div class="stage-header"><h3>Earnings by Category</h3></div><canvas id="an-chart" width="680" height="240" style="width:100%; height:240px;"></canvas></div>
+          <div class="card apple-glass"><div class="stage-header"><h3>Top Content</h3></div><div id="an-top-table" class="layers-list"></div></div>
         </div>
       </main>
 
       <!-- OWNER VAULT -->
       <main id="owner-view" class="view" hidden>
         <div id="owner-denied-box" class="centered-view" style="min-height: 60vh;" hidden>
-          <div class="card auth-card apple-glass"><div class="auth-logo">⛔ Access Denied</div><p class="subtitle">Owner Vault is locked strictly to the configured Owner Email ID.</p></div>
+          <div class="card auth-card apple-glass"><div class="auth-logo">Access Denied</div><p class="subtitle">Owner Vault is locked strictly to the configured Owner Email ID.</p></div>
         </div>
         <div id="owner-lock-box" class="centered-view" style="min-height: 70vh;" hidden>
           <div class="card auth-card apple-glass">
             <div class="auth-crown-wrap"><svg class="logo-svg-lg"><use href="#sk-crown-svg"></use></svg></div>
             <div class="auth-logo">Owner Vault</div>
             <p class="subtitle" id="owner-lock-email-note">Sign in with your verified Owner Email ID and enter your secret passcode.</p>
-            <form id="owner-pass-form"><label>Owner Passcode<input type="password" id="owner-pass-input" placeholder="Enter Secret Passcode" required /></label><button type="submit" class="btn btn-primary btn-full">🔓 Unlock Owner Vault</button></form>
+            <form id="owner-pass-form"><label>Owner Passcode<input type="password" id="owner-pass-input" placeholder="Enter Secret Passcode" required /></label><button type="submit" class="btn btn-primary btn-full">Unlock Vault</button></form>
             <p class="hint" id="owner-lock-msg"></p>
           </div>
         </div>
         <div id="owner-dashboard" class="owner-grid" hidden>
           <div class="card panel apple-glass">
-            <div class="modal-header"><h2>👑 Owner Vault</h2><span class="official-badge" id="owner-role-badge">Owner ✓</span></div>
-            <button id="owner-lock-btn" class="btn btn-outline btn-full">🔒 Lock Vault</button>
+            <div class="modal-header"><h2>Owner Vault</h2><span class="official-badge" id="owner-role-badge">Owner ✓</span></div>
+            <button id="owner-lock-btn" class="btn btn-outline btn-full">Lock Vault</button>
 
             <div class="control-group">
-              <span class="group-label">0. Master Real-Money Lock</span>
-              <div class="saved-hand-card"><span>Website Status:</span><strong id="eco-stage-badge">🔒 Locked (1,000 Free Crowns Sandbox)</strong></div>
+              <span class="group-label">0. Real-Money Lock</span>
+              <div class="saved-hand-card"><span>Status:</span><strong id="eco-stage-badge">Locked (Sandbox)</strong></div>
               <p class="muted small">Real-money features stay locked until balances, atomic purchases, payment webhooks, and payouts move to the server.</p>
-              <button type="button" id="toggle-eco-stage-btn" class="btn btn-outline btn-full">🔒 Real-Money Locked (Server Ledger Required)</button>
+              <button type="button" id="toggle-eco-stage-btn" class="btn btn-outline btn-full">Real-Money Locked (Server Ledger Required)</button>
             </div>
 
             <div class="control-group">
-              <span class="group-label">📦 Sunday Drop Multi-Format Batch</span>
+              <span class="group-label">Sunday Drop Multi-Format Batch</span>
               <form id="sunday-drop-form">
                 <div class="btn-row"><select id="sd-license"><option value="Personal">Personal License</option><option value="Commercial">Commercial License</option><option value="MIT / Open">MIT / Open</option></select><input type="number" id="sd-countdown-hrs" value="48" min="0" max="720" title="Countdown hours" /></div>
                 <input type="number" id="sd-commission-slots" value="3" min="0" max="50" placeholder="Commission Slots" />
-                <label class="btn btn-secondary file-btn small">📄 Import drops.json<input type="file" id="sd-manifest-file" accept=".json" hidden /></label>
-                <label class="btn btn-secondary file-btn small">📦 Batch Files (PNG, JSON, CSS, HTML, SVG, MD, Audio)<input type="file" id="sd-batch-files" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.json,.css,.html,.md,.mp3,.wav" hidden /></label>
-                <div class="btn-row"><button type="button" id="sd-sample-manifest-btn" class="btn btn-outline">⬇ Sample drops.json</button><button type="submit" class="btn btn-success">🚀 Launch Drop</button></div>
+                <label class="btn btn-secondary file-btn small">Import drops.json<input type="file" id="sd-manifest-file" accept=".json" hidden /></label>
+                <label class="btn btn-secondary file-btn small">Batch Files (PNG, JSON, CSS, HTML, MD, Audio)<input type="file" id="sd-batch-files" multiple accept=".png,.jpg,.jpeg,.webp,.json,.css,.html,.md,.mp3,.wav" hidden /></label>
+                <div class="btn-row"><button type="button" id="sd-sample-manifest-btn" class="btn btn-outline">Sample drops.json</button><button type="submit" class="btn btn-primary">Launch Drop</button></div>
               </form>
             </div>
 
             <div class="control-group">
-              <span class="group-label">1. Publish Single Official ✓ PNG</span>
+              <span class="group-label">1. Publish Single Official PNG</span>
               <form id="owner-upload-form">
                 <input type="text" id="own-title" placeholder="Artwork Name" required />
                 <div class="btn-row"><input type="number" id="own-price" value="35" min="0" max="1000" required /></div>
                 <label class="small">Max Copies (0 = Unlimited)<input type="number" id="own-copies" value="0" min="0" max="500" /></label>
-                <label class="btn btn-secondary file-btn small">📁 Choose PNG<input type="file" id="own-file" accept="image/*" required hidden /></label>
-                <button type="submit" class="btn btn-success btn-full">+ Publish as Official ✓</button>
+                <label class="btn btn-secondary file-btn small">Choose PNG<input type="file" id="own-file" accept="image/*" required hidden /></label>
+                <button type="submit" class="btn btn-secondary btn-full">+ Publish as Official ✓</button>
               </form>
             </div>
 
             <div class="control-group">
-              <span class="group-label">2. 2-Account Split (Editable)</span>
+              <span class="group-label">2. 2-Account Split</span>
               <form id="split-config-form">
                 <label class="small">Account 1 (Tax Vault — default 30%)<input type="text" id="acc1-label" required /></label>
                 <label class="small">Account 2 (Business Payout — default 70%)<input type="text" id="acc2-label" required /></label>
                 <div class="btn-row"><label class="small">Acc 1 %<input type="number" id="split-acc1-pct" min="0" max="90" value="30" required /></label><label class="small">Acc 2 %<input type="number" id="split-acc2-pct" min="10" max="100" value="70" readonly /></label></div>
-                <button type="submit" class="btn btn-primary btn-full">Save 2-Account Split</button>
+                <button type="submit" class="btn btn-secondary btn-full">Save Split</button>
               </form>
               <div class="wallet-stats-grid"><div class="stat-box accent"><small id="acc1-stat-lbl">Acc 1 (30%)</small><strong id="acc1-bal">0</strong></div><div class="stat-box"><small id="acc2-stat-lbl">Acc 2 (70%)</small><strong id="acc2-bal">0</strong></div></div>
             </div>
@@ -824,37 +832,73 @@
           <div class="sellers-main">
             <div class="card apple-glass">
               <div class="stage-header">
-                <h3>📣 Targeted Ad Revenue &amp; Moderation</h3>
+                <h3>Targeted Ad Revenue &amp; Moderation</h3>
                 <span class="prop-size-chip" id="owner-ad-rev-badge">0 Crowns Earned</span>
               </div>
               <div id="owner-ads-list" class="owner-catalog-list"></div>
             </div>
             <div class="card apple-glass">
-              <div class="stage-header"><h3>💸 Creator DevEx Cash-Out Queue</h3><span id="stage-lock-payouts-badge" class="official-badge">🔒 Locked</span></div>
+              <div class="stage-header"><h3>Creator DevEx Cash-Out Queue</h3><span id="stage-lock-payouts-badge" class="official-badge">Locked</span></div>
               <div id="owner-payout-queue" class="owner-catalog-list"></div>
             </div>
             <div class="card apple-glass">
-              <h3>⭐ Owner's Pick — Mark Any Item for Top Visibility</h3>
-              <p class="muted small">Choose any Design, Pack, Bot, Issue, App, or Guild from anyone on stickore and put a visibility mark on it so it pins to the top for more people to see!</p>
+              <h3>Owner's Pick — Visibility Marks</h3>
+              <p class="muted small">Mark any Design, Pack, Bot, Issue, App, or Guild to pin it to the top.</p>
               <div id="owner-curator-list" class="owner-catalog-list"></div>
             </div>
-            <div class="card apple-glass"><h3>Official ✓ Store Prices &amp; Stock</h3><div id="owner-catalog-list" class="owner-catalog-list"></div></div>
-            <div class="card apple-glass"><h3>🛡️ Security Audit Log</h3><div id="owner-audit-log" class="tx-list"></div></div>
+            <div class="card apple-glass"><h3>Official Store Prices &amp; Stock</h3><div id="owner-catalog-list" class="owner-catalog-list"></div></div>
+            <div class="card apple-glass"><h3>Security Audit Log</h3><div id="owner-audit-log" class="tx-list"></div></div>
           </div>
         </div>
       </main>
     </div>
   </div>
 
+  <!-- MOBILE BOTTOM BAR (4 Main Items + More) -->
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar" hidden>
+    <button type="button" class="mob-nav-btn active" data-view="myspace"><svg class="ui-ico"><use href="#ico-tools"></use></svg><span>My Space</span></button>
+    <button type="button" class="mob-nav-btn" data-view="servers"><svg class="ui-ico"><use href="#ico-chat"></use></svg><span>Servers</span></button>
+    <button type="button" class="mob-nav-btn" data-view="spaces"><svg class="ui-ico"><use href="#ico-code"></use></svg><span>Spaces</span></button>
+    <button type="button" class="mob-nav-btn" data-view="sellers"><svg class="ui-ico"><use href="#ico-bag"></use></svg><span>Market</span></button>
+    <button type="button" id="mob-more-btn" class="mob-nav-btn"><svg class="ui-ico"><use href="#ico-more"></use></svg><span>More</span></button>
+  </nav>
+
+  <div id="mobile-more-sheet" class="mobile-more-sheet" hidden>
+    <div class="mobile-more-panel apple-glass">
+      <div class="modal-header"><strong>More</strong><button type="button" id="close-more-sheet" class="btn btn-ghost">Close</button></div>
+      <div class="mobile-more-grid">
+        <button type="button" class="btn btn-secondary mob-sheet-nav" data-view="newsstand"><svg class="ui-ico"><use href="#ico-news"></use></svg> Newsstand</button>
+        <button type="button" class="btn btn-secondary mob-sheet-nav" data-view="ads"><svg class="ui-ico"><use href="#ico-mega"></use></svg> Promote Ad</button>
+        <button type="button" class="btn btn-secondary mob-sheet-nav" data-view="analytics"><svg class="ui-ico"><use href="#ico-chart"></use></svg> Analytics</button>
+        <button type="button" id="mob-wallet-btn" class="btn btn-secondary"><svg class="sk-coin"><use href="#sk-crown-svg"></use></svg> <span id="mob-wallet-bal">1000</span> Crowns</button>
+        <button type="button" id="mob-profile-btn" class="btn btn-secondary"><svg class="ui-ico"><use href="#ico-user"></use></svg> My Persona</button>
+        <button type="button" id="mob-owner-btn" class="btn btn-secondary mob-sheet-nav" data-view="owner" hidden><svg class="ui-ico"><use href="#ico-crown"></use></svg> Owner Vault</button>
+      </div>
+      <button type="button" id="mob-logout-btn" class="btn btn-outline btn-full"><svg class="ui-ico"><use href="#ico-logout"></use></svg> Logout</button>
+    </div>
+  </div>
+
   <!-- MODALS -->
+  <div id="copyright-rules-modal" class="modal-backdrop" hidden>
+    <div class="card modal-card apple-glass">
+      <div class="modal-header"><h3>Seller Copyright &amp; Originality Rules</h3><button type="button" id="close-copyright-modal" class="btn btn-ghost">Close</button></div>
+      <p class="muted small" style="line-height:1.6;">
+        <strong>1. Original or Permitted Work Only:</strong> You may only publish or sell designs, bots, articles, apps, or guilds that you created yourself or have legal permission to distribute.<br/><br/>
+        <strong>2. No Stolen Logos or Infringement:</strong> Do not upload trademarked brand logos, copyrighted artwork, or stolen code.<br/><br/>
+        <strong>3. Seller Responsibility:</strong> By publishing on stickore, you accept full legal responsibility for your listings. stickore is not liable for seller copyright infringements or fraud.
+      </p>
+      <button type="button" id="ack-copyright-modal" class="btn btn-primary btn-full">Got it</button>
+    </div>
+  </div>
+
   <div id="persona-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass" style="max-width: 650px;">
       <div class="modal-header">
         <div>
-          <h3>🎭 Describe Yourself on stickore</h3>
-          <p class="muted small">Tell the community &amp; Guilds who you are so you get relevant tools, servers, and matching drops.</p>
+          <h3>Describe Yourself</h3>
+          <p class="muted small">Optional — share your roles and guilds to personalize your profile.</p>
         </div>
-        <button type="button" id="close-persona-modal" class="btn btn-ghost">✕</button>
+        <button type="button" id="close-persona-modal" class="btn btn-ghost">Close</button>
       </div>
       <form id="persona-form" style="max-height:74vh; overflow-y:auto; padding-right:4px;">
         <div>
@@ -868,16 +912,16 @@
         <div class="btn-row">
           <label>Experience Level
             <select id="persona-exp">
-              <option value="beginner">🌱 Beginner / Exploring</option>
-              <option value="intermediate">🛠️ Builder / Intermediate</option>
-              <option value="pro">🏆 Pro / Mentor</option>
+              <option value="beginner">Beginner / Exploring</option>
+              <option value="intermediate">Builder / Intermediate</option>
+              <option value="pro">Pro / Mentor</option>
             </select>
           </label>
-          <label>Short Headline / Bio
+          <label>Short Bio
             <input type="text" id="persona-bio" maxlength="120" placeholder="e.g. CS student building indie games &amp; UI packs" />
           </label>
         </div>
-        <button type="submit" class="btn btn-primary btn-full">Save My Profile &amp; Enter →</button>
+        <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
       </form>
     </div>
   </div>
@@ -885,8 +929,8 @@
   <div id="targeted-ad-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass targeted-ad-card" style="max-width: 480px;">
       <div class="modal-header">
-        <span class="marked-badge" id="popup-ad-badge">📣 Sponsored • Matched for You</span>
-        <button type="button" id="close-targeted-ad" class="btn btn-ghost">✕</button>
+        <span class="marked-badge" id="popup-ad-badge">Sponsored</span>
+        <button type="button" id="close-targeted-ad" class="btn btn-ghost">Close</button>
       </div>
       <img id="popup-ad-img" class="popup-ad-img" alt="Advertisement banner" hidden />
       <h2 id="popup-ad-title" style="font-size:1.35rem; line-height:1.25;">Ad Headline</h2>
@@ -895,16 +939,16 @@
       <div class="muted small" id="popup-ad-meta">Promoted by @creator • Shown once per user</div>
       <div class="btn-row">
         <button type="button" id="popup-ad-dismiss-btn" class="btn btn-outline">Dismiss</button>
-        <button type="button" id="popup-ad-cta-btn" class="btn btn-primary">Explore →</button>
+        <button type="button" id="popup-ad-cta-btn" class="btn btn-primary">Explore</button>
       </div>
     </div>
   </div>
 
   <div id="create-server-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass">
-      <div class="modal-header"><h3>Create Guild Server</h3><button id="close-server-modal" class="btn btn-ghost">✕</button></div>
+      <div class="modal-header"><h3>Create Guild Server</h3><button id="close-server-modal" class="btn btn-ghost">Close</button></div>
       <form id="create-server-form">
-        <div class="btn-row"><input type="text" id="new-srv-name" placeholder="Server Name" style="flex:3;" required /><input type="text" id="new-srv-icon" value="⚡" maxlength="3" style="flex:1;text-align:center;" required /></div>
+        <div class="btn-row"><input type="text" id="new-srv-name" placeholder="Server Name" style="flex:3;" required /><input type="text" id="new-srv-icon" value="S" maxlength="3" style="flex:1;text-align:center;" required /></div>
         <label>Profession / Guild<select id="new-srv-guild"></select></label>
         <button type="submit" class="btn btn-primary btn-full">Create Server</button>
       </form>
@@ -912,14 +956,14 @@
   </div>
 
   <div id="tool-runner-modal" class="modal-backdrop" hidden>
-    <div class="card modal-card apple-glass" style="max-width: 720px;"><div class="modal-header"><h3 id="tool-modal-title">Tool</h3><button id="close-tool-modal" class="btn btn-ghost">✕</button></div><div id="tool-modal-body" class="tool-modal-body"></div></div>
+    <div class="card modal-card apple-glass" style="max-width: 720px;"><div class="modal-header"><h3 id="tool-modal-title">Tool</h3><button id="close-tool-modal" class="btn btn-ghost">Close</button></div><div id="tool-modal-body" class="tool-modal-body"></div></div>
   </div>
 
   <div id="article-reader-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass" style="max-width: 680px;">
       <div class="et-masthead">
         <span id="reader-journal">JOURNAL</span>
-        <button id="close-reader-modal" class="btn btn-ghost">✕</button>
+        <button id="close-reader-modal" class="btn btn-ghost">Close</button>
       </div>
       <h2 id="reader-title" style="font-size:1.35rem;line-height:1.25;">Article</h2>
       <div id="reader-meta" class="muted small"></div>
@@ -928,7 +972,7 @@
         <div id="reader-blurred-tail" class="et-blurred-tail"></div>
         <div class="et-paywall-overlay">
           <div class="et-paywall-card">
-            <strong id="paywall-heading">🔒 Subscribe to keep reading</strong>
+            <strong id="paywall-heading">Subscribe to keep reading</strong>
             <p class="muted small" id="paywall-desc">Support this journal to unlock the full article and every subscriber-only issue.</p>
             <div class="btn-row" id="paywall-actions"></div>
           </div>
@@ -938,17 +982,17 @@
   </div>
 
   <div id="app-preview-modal" class="modal-backdrop" hidden>
-    <div class="card modal-card apple-glass" style="max-width: 760px;"><div class="modal-header"><h3 id="preview-app-title">Sandboxed Preview</h3><button id="close-app-preview" class="btn btn-ghost">✕</button></div><iframe id="preview-app-frame" sandbox="allow-scripts" class="sandbox-frame"></iframe></div>
+    <div class="card modal-card apple-glass" style="max-width: 760px;"><div class="modal-header"><h3 id="preview-app-title">Sandboxed Preview</h3><button id="close-app-preview" class="btn btn-ghost">Close</button></div><iframe id="preview-app-frame" sandbox="allow-scripts" class="sandbox-frame"></iframe></div>
   </div>
 
   <div id="pack-reveal-modal" class="modal-backdrop" hidden>
-    <div class="card modal-card apple-glass" style="max-width: 600px;"><div class="modal-header"><h3 id="pack-reveal-title">🎴 Pack Opened!</h3><button id="close-pack-modal" class="btn btn-ghost">✕</button></div><div id="pack-reveal-cards" class="elements-grid" style="grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));"></div><button id="go-studio-from-pack" class="btn btn-success btn-full">Use in HandScale Studio →</button></div>
+    <div class="card modal-card apple-glass" style="max-width: 600px;"><div class="modal-header"><h3 id="pack-reveal-title">Pack Opened</h3><button id="close-pack-modal" class="btn btn-ghost">Close</button></div><div id="pack-reveal-cards" class="elements-grid" style="grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));"></div><button id="go-studio-from-pack" class="btn btn-primary btn-full">Use in Studio</button></div>
   </div>
 
   <div id="wallet-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass" style="max-width: 540px;">
-      <div class="modal-header"><h3 style="display:flex;align-items:center;gap:8px;"><svg class="sk-coin"><use href="#sk-crown-svg"></use></svg> stickore Wallet &amp; DevEx Cash-Out</h3><button id="close-wallet-modal" class="btn btn-ghost">✕</button></div>
-      <div id="wallet-stage-banner" class="judge-box warn">🔒 Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side ledger is implemented.</div>
+      <div class="modal-header"><h3 style="display:flex;align-items:center;gap:8px;"><svg class="sk-coin"><use href="#sk-crown-svg"></use></svg> Wallet &amp; Cash-Out</h3><button id="close-wallet-modal" class="btn btn-ghost">Close</button></div>
+      <div id="wallet-stage-banner" class="judge-box warn">Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side ledger is implemented.</div>
       <div class="wallet-stats-grid">
         <div class="stat-box"><small>Spendable Crowns (Free / Top-up)</small><strong id="wallet-modal-bal">1000</strong></div>
         <div class="stat-box accent"><small>Earned Crowns (Cash-Out Eligible)</small><strong id="wallet-earned-bal">0</strong></div>
@@ -956,33 +1000,33 @@
         <div class="stat-box"><small>Account Status</small><strong id="wallet-verify-status">Unverified</strong></div>
       </div>
       <div class="control-group">
-        <span class="group-label">Real-Money Crown Top-Ups <span id="stage-lock-topup-badge" class="official-badge">🔒 Locked</span></span>
+        <span class="group-label">Real-Money Crown Top-Ups <span id="stage-lock-topup-badge" class="official-badge">Locked</span></span>
         <div class="btn-row">
           <button class="btn btn-secondary topup-btn" data-topup="100">+100 <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg></button>
           <button class="btn btn-secondary topup-btn" data-topup="500">+500 <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg></button>
-          <button class="btn btn-primary topup-btn" data-topup="1200">+1,200 <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg></button>
+          <button class="btn btn-secondary topup-btn" data-topup="1200">+1,200 <svg class="sk-coin"><use href="#sk-crown-svg"></use></svg></button>
         </div>
       </div>
       <div class="control-group">
-        <span class="group-label">💸 Creator DevEx Cash-Out (Min 10 Earned) <span id="stage-lock-cashout-badge" class="official-badge">🔒 Locked</span></span>
+        <span class="group-label">Creator DevEx Cash-Out (Min 10 Earned) <span id="stage-lock-cashout-badge" class="official-badge">Locked</span></span>
         <p class="muted small" id="cashout-rate-note">Rate: ₹1.00 / Earned Crown • 2% fee. Only verified Earned Crowns qualify; subject to server verification and review.</p>
         <form id="cashout-form">
           <div class="btn-row"><input type="number" id="cashout-amount" min="10" placeholder="Earned Crowns (min 10)" required /><input type="text" id="cashout-dest" placeholder="UPI ID / PayPal / Bank Ref" required /></div>
           <label class="checkbox-row"><input type="checkbox" id="cashout-clean-chk" required /><span>I confirm all earnings are from original, non-fraudulent work.</span></label>
           <div id="cashout-preview" class="muted small">Enter 10+ Earned Crowns to preview net payout.</div>
-          <button type="submit" id="cashout-submit-btn" class="btn btn-success btn-full">Request DevEx Cash-Out</button>
+          <button type="submit" id="cashout-submit-btn" class="btn btn-primary btn-full">Request Cash-Out</button>
         </form>
       </div>
-      <div class="control-group"><span class="group-label">Transaction &amp; Cash-Out Ledger</span><div id="platform-tx-list" class="tx-list"></div></div>
+      <div class="control-group"><span class="group-label">Transaction Ledger</span><div id="platform-tx-list" class="tx-list"></div></div>
     </div>
   </div>
 
   <div id="export-modal" class="modal-backdrop" hidden>
     <div class="card modal-card apple-glass">
-      <div class="modal-header"><h3>Export PNG Design</h3><button id="close-export-modal" class="btn btn-ghost">✕</button></div>
+      <div class="modal-header"><h3>Export PNG Design</h3><button id="close-export-modal" class="btn btn-ghost">Close</button></div>
       <div class="export-options">
-        <button id="export-with-bg-btn" class="export-option-btn"><span class="export-icon">📷</span><div><strong>With Object Background</strong><small>Full mockup on real-life object.</small></div></button>
-        <button id="export-grid-btn" class="export-option-btn"><span class="export-icon">📐</span><div><strong>Without Object (1 cm Grid, True Real Size)</strong><small id="export-grid-desc">Exact measured cm grid sheet.</small></div></button>
+        <button id="export-with-bg-btn" class="export-option-btn"><span class="export-icon"><svg class="ui-ico ui-ico-lg"><use href="#ico-camera"></use></svg></span><div><strong>With Object Background</strong><small>Full mockup on real-life object.</small></div></button>
+        <button id="export-grid-btn" class="export-option-btn"><span class="export-icon"><svg class="ui-ico ui-ico-lg"><use href="#ico-ruler"></use></svg></span><div><strong>Without Object (1 cm Grid, True Real Size)</strong><small id="export-grid-desc">Exact measured cm grid sheet.</small></div></button>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="export-include-fig" /><span>Include drawn figure outline on gridded export</span></label>
     </div>
