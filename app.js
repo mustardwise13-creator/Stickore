@@ -27,32 +27,36 @@
   const COIN_HTML = '<svg class="sk-coin" aria-hidden="true"><use href="#sk-crown-svg"></use></svg>';
   const memStore = {};
 
+  function uiIcon(name, cls = "") {
+    return `<svg class="ui-ico ${cls}" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
+  }
+
   const PERSONA_ROLES = [
-    { id: "dev",        icon: "💻", label: "Developer / Coder" },
-    { id: "student",    icon: "🎓", label: "Student / Learner" },
-    { id: "game_dev",   icon: "🎮", label: "Game Creator" },
-    { id: "architect",  icon: "🏛️", label: "Architect / 3D Maker" },
-    { id: "ai_builder", icon: "🤖", label: "AI & Bot Builder" },
-    { id: "artist",     icon: "🎨", label: "Artist / Sticker Maker" },
-    { id: "writer",     icon: "📰", label: "Writer / Educator" },
-    { id: "musician",   icon: "🎵", label: "Musician / Audio Producer" },
-    { id: "filmmaker",  icon: "🎬", label: "Filmmaker / Motion" },
-    { id: "hardware",   icon: "🦾", label: "Hardware / Robotics" },
-    { id: "brand",      icon: "✨", label: "Brand / UI-UX / Growth" },
-    { id: "founder",    icon: "🚀", label: "Indie Founder / Seller" },
+    { id: "dev",        icon: "code",    label: "Developer / Coder" },
+    { id: "student",    icon: "news",    label: "Student / Learner" },
+    { id: "game_dev",   icon: "play",    label: "Game Creator" },
+    { id: "architect",  icon: "ruler",   label: "Architect / 3D Maker" },
+    { id: "ai_builder", icon: "bot",     label: "AI & Bot Builder" },
+    { id: "artist",     icon: "palette", label: "Artist / Sticker Maker" },
+    { id: "writer",     icon: "pen",     label: "Writer / Educator" },
+    { id: "musician",   icon: "zap",     label: "Musician / Audio Producer" },
+    { id: "filmmaker",  icon: "camera",  label: "Filmmaker / Motion" },
+    { id: "hardware",   icon: "tools",   label: "Hardware / Robotics" },
+    { id: "brand",      icon: "sparkle", label: "Brand / UI-UX / Growth" },
+    { id: "founder",    icon: "rocket",  label: "Indie Founder / Seller" },
   ];
 
   const ALL_GUILDS = [
-    { id: "game",     name: "🎮 Game Devs & Interactive" },
-    { id: "arch",     name: "🏛️ Architects & Spatial" },
-    { id: "ai",       name: "🤖 AI Bot & Agent Builders" },
-    { id: "art",      name: "🎨 2D/3D, Stickers & Merch" },
-    { id: "writers",  name: "📰 Writers & Educators" },
-    { id: "web",      name: "💻 Web, App & Tool Makers" },
-    { id: "audio",    name: "🎵 Audio, Music & Voice" },
-    { id: "film",     name: "🎬 Filmmakers & Motion" },
-    { id: "hardware", name: "🦾 Hardware, Robotics & Rescue" },
-    { id: "brand",    name: "✨ Brand, UI/UX & Growth" },
+    { id: "game",     icon: "play",    name: "Game Devs & Interactive" },
+    { id: "arch",     icon: "ruler",   name: "Architects & Spatial" },
+    { id: "ai",       icon: "bot",     name: "AI Bot & Agent Builders" },
+    { id: "art",      icon: "palette", name: "2D/3D, Stickers & Merch" },
+    { id: "writers",  icon: "pen",     name: "Writers & Educators" },
+    { id: "web",      icon: "code",    name: "Web, App & Tool Makers" },
+    { id: "audio",    icon: "zap",     name: "Audio, Music & Voice" },
+    { id: "film",     icon: "camera",  name: "Filmmakers & Motion" },
+    { id: "hardware", icon: "tools",   name: "Hardware, Robotics & Rescue" },
+    { id: "brand",    icon: "sparkle", name: "Brand, UI/UX & Growth" },
   ];
 
   let _ownerUnlocked = false, _ownerToken = null, _ownerAttempts = 0, _ownerLockUntil = 0;
@@ -190,12 +194,12 @@
     return u;
   }
 
-  function makePresetMemeDataUrl(title, emoji, bg, fg) {
+  function makePresetMemeDataUrl(title, badgeText, bg, fg) {
     const c = document.createElement("canvas"); c.width = 240; c.height = 240; const ctx = c.getContext("2d");
     ctx.fillStyle = bg; ctx.roundRect(12, 12, 216, 216, 32); ctx.fill();
     ctx.lineWidth = 6; ctx.strokeStyle = fg; ctx.stroke();
-    ctx.font = "76px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(emoji, 120, 98);
-    ctx.fillStyle = fg; ctx.font = "900 24px Impact, system-ui, sans-serif"; ctx.fillText(title.toUpperCase(), 120, 178, 190);
+    ctx.fillStyle = fg; ctx.font = "900 42px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(badgeText, 120, 98);
+    ctx.font = "900 22px Impact, system-ui, sans-serif"; ctx.fillText(title.toUpperCase(), 120, 178, 190);
     return c.toDataURL("image/png");
   }
 
@@ -227,16 +231,16 @@
       transactions: ["stickore Sandbox active (1,000 free Crowns). Real-money features remain locked."],
       officialCatalog: JSON.parse(JSON.stringify(DEFAULT_OFFICIAL)),
       marketItems: [
-        { id: "mkt_frog",  title: "No Homework Frog", category: "Meme", guild: "art", seller: "maya", price: 0, maxCopies: 0, remaining: 0, hash: "p1", imgSrc: makePresetMemeDataUrl("NO HOMEWORK", "🐸", "#166534", "#dcfce7") },
-        { id: "mkt_alert", title: "Hands Off Bag",    category: "Meme", guild: "art", seller: "rohan", price: 10, maxCopies: 0, remaining: 0, hash: "p2", imgSrc: makePresetMemeDataUrl("HANDS OFF", "🚨", "#991b1b", "#fef08a") },
-        { id: "mkt_cat",   title: "Astro Cat Patch",  category: "Design", guild: "game", seller: "zara", price: 35, maxCopies: 0, remaining: 0, hash: "p3", imgSrc: makePresetMemeDataUrl("SPACE CAT", "🐱", "#312e81", "#e0e7ff") },
-        { id: "mkt_drag",  title: "Gold Dragon Art",  category: "Design", guild: "art", seller: "kuro", price: 60, maxCopies: 20, remaining: 20, hash: "p4", imgSrc: makePresetMemeDataUrl("DRAGON ART", "🐉", "#451a03", "#fde047") },
+        { id: "mkt_frog",  title: "No Homework",     category: "Meme",   guild: "art",  seller: "maya",  price: 0,  maxCopies: 0,  remaining: 0,  hash: "p1", imgSrc: makePresetMemeDataUrl("NO HOMEWORK", "CHILL", "#166534", "#dcfce7") },
+        { id: "mkt_alert", title: "Hands Off Bag",   category: "Meme",   guild: "art",  seller: "rohan", price: 10, maxCopies: 0,  remaining: 0,  hash: "p2", imgSrc: makePresetMemeDataUrl("HANDS OFF", "ALERT", "#991b1b", "#fef08a") },
+        { id: "mkt_cat",   title: "Astro Patch",     category: "Design", guild: "game", seller: "zara",  price: 35, maxCopies: 0,  remaining: 0,  hash: "p3", imgSrc: makePresetMemeDataUrl("ASTRO", "ORBIT", "#312e81", "#e0e7ff") },
+        { id: "mkt_drag",  title: "Gold Crest Art",  category: "Design", guild: "art",  seller: "kuro",  price: 60, maxCopies: 20, remaining: 20, hash: "p4", imgSrc: makePresetMemeDataUrl("GOLD CREST", "APEX", "#451a03", "#fde047") },
       ],
       packs: [{ id: "pack_starter", title: "School Vibe Pack", seller: "rohan", price: 35, itemIds: ["mkt_frog", "mkt_alert", "mkt_cat"] }],
       customAIs: [
-        { id: "ai_cyber",  name: "Cyber Neon AI",   seller: "kuro", style: "cyber-neon", price: 25, desc: "Glowing circuits adapted to your object." },
-        { id: "ai_kawaii", name: "Kawaii Patch AI", seller: "maya", style: "kawaii-pastel", price: 20, desc: "Cute pastel badges fitted to your figure." },
-        { id: "ai_meme",   name: "Retro Meme AI",   seller: "memeking", style: "retro-meme", price: 15, desc: "Bold poster stickers with reactive meme icons." },
+        { id: "ai_cyber",  name: "Cyber Neon AI",   seller: "kuro",     style: "cyber-neon",    price: 25, desc: "Glowing circuits adapted to your object." },
+        { id: "ai_kawaii", name: "Kawaii Patch AI", seller: "maya",     style: "kawaii-pastel", price: 20, desc: "Pastel badges fitted to your figure." },
+        { id: "ai_meme",   name: "Retro Poster AI", seller: "memeking", style: "retro-meme",    price: 15, desc: "Bold poster stickers with reactive icons." },
       ],
     };
     storeSet(STORAGE_PLATFORM_KEY, JSON.stringify(seeded));
@@ -262,7 +266,7 @@
       if (res.status === 401) return { ok: false, unauthorized: true };
       const json = await res.json().catch(() => null);
       const pill = document.getElementById("cloud-sync-pill");
-      if (json?.mode === "cloudflare-kv" && pill) pill.textContent = "● Cloud KV Synced";
+      if (json?.mode === "cloudflare-kv" && pill) pill.textContent = "Cloud Synced";
 
       if (json?.ok && json.platform) {
         const localP = getPlatformData(), cp = json.platform;
@@ -360,17 +364,19 @@
   function syncWalletUI() {
     const u = getCurrentUserRecord(), p = getPlatformData(), isUnlocked = p.economyStage === 2;
     const spendable = u ? u.stickers : 0, earned = u ? u.earnedStickers : 0, pending = u ? u.pendingPayoutCrowns : 0;
-    const wb = document.getElementById("wallet-balance"), wmb = document.getElementById("wallet-modal-bal"), web = document.getElementById("wallet-earned-bal"), wpp = document.getElementById("wallet-pending-payout");
-    if (wb) wb.textContent = spendable + earned;
+    const total = spendable + earned;
+    const wb = document.getElementById("wallet-balance"), mwb = document.getElementById("mob-wallet-bal"), wmb = document.getElementById("wallet-modal-bal"), web = document.getElementById("wallet-earned-bal"), wpp = document.getElementById("wallet-pending-payout");
+    if (wb) wb.textContent = total;
+    if (mwb) mwb.textContent = total;
     if (wmb) wmb.innerHTML = `${spendable} ${COIN_HTML}`;
     if (web) web.innerHTML = `${earned} ${COIN_HTML}`;
     if (wpp) wpp.innerHTML = `${pending} ${COIN_HTML}`;
     const vEl = document.getElementById("wallet-verify-status");
-    if (vEl) vEl.textContent = u && u.verified ? (u.isCreatorPro ? "Verified • PRO 👑" : "Verified ✓") : "Local / Unverified";
+    if (vEl) vEl.textContent = u && u.verified ? (u.isCreatorPro ? "Verified • PRO" : "Verified") : "Local";
     const banner = document.getElementById("wallet-stage-banner");
     if (banner) {
       banner.className = isUnlocked ? "judge-box" : "judge-box warn";
-      banner.textContent = "🔒 Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side balances, purchases, and payouts are implemented.";
+      banner.textContent = "Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side balances, purchases, and payouts are implemented.";
     }
     const tb = document.getElementById("stage-lock-topup-badge"), cb = document.getElementById("stage-lock-cashout-badge");
     if (tb) tb.hidden = isUnlocked; if (cb) cb.hidden = isUnlocked;
@@ -378,7 +384,7 @@
     ["cashout-submit-btn", "cashout-amount", "cashout-dest", "cashout-clean-chk"].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = !isUnlocked; });
     const proBtn = document.getElementById("buy-creator-pro-btn");
     if (proBtn && u) {
-      proBtn.textContent = u.isCreatorPro ? "👑 Creator Pro Active (20% Tax)" : `👑 Creator Pro (${CREATOR_PRO_COST} Crowns — 20% Tax)`;
+      proBtn.textContent = u.isCreatorPro ? "Creator Pro Active (20% Tax)" : `Creator Pro (${CREATOR_PRO_COST} Crowns — 20% Tax)`;
       proBtn.disabled = u.isCreatorPro;
     }
     const txList = document.getElementById("platform-tx-list");
@@ -400,7 +406,7 @@
       const acc1Share = Math.round(price * taxRate), acc2Share = Math.max(0, price - acc1Share);
       if (isOfficial || !sellerUsername) {
         platform.totalOfficialRevenue += price; platform.acc1Balance += acc1Share; platform.acc2Balance += acc2Share;
-        txLine = `@${state.user} bought Official ✓ "${label}" (${price} • Sink)`;
+        txLine = `@${state.user} bought Official "${label}" (${price})`;
       } else if (sellerUsername === state.user || (buyer.contact && users[sellerUsername]?.contact === buyer.contact)) {
         buyer.stickers += price;
         txLine = `@${state.user} used own "${label}" (0 Earned)`;
@@ -410,7 +416,7 @@
         seller.earnedStickers += acc2Share; seller.salesCount += 1; seller.taxPaidTotal += acc1Share;
         if (seller.catEarnings[cat] !== undefined) seller.catEarnings[cat] += acc2Share;
         platform.totalTaxCollected += acc1Share; platform.acc1Balance += acc1Share; platform.acc2Balance += acc2Share;
-        txLine = `@${state.user} → @${sellerUsername} "${label}" (${price} • Earned +${acc2Share}, Tax +${acc1Share})`;
+        txLine = `@${state.user} -> @${sellerUsername} "${label}" (${price} • Earned +${acc2Share}, Tax +${acc1Share})`;
       }
     } else txLine = `@${state.user} claimed free "${label}"`;
     platform.transactions.unshift(txLine);
@@ -424,7 +430,7 @@
 
   document.getElementById("buy-creator-pro-btn")?.addEventListener("click", () => {
     const u = getCurrentUserRecord(); if (!u || u.isCreatorPro) return;
-    if (!confirm(`Unlock Creator Pro for ${CREATOR_PRO_COST} Crowns? Lowers tax from 30% to 20%!`)) return;
+    if (!confirm(`Unlock Creator Pro for ${CREATOR_PRO_COST} Crowns? Lowers tax from 30% to 20%.`)) return;
     if (!purchaseWithStickers({ price: CREATOR_PRO_COST, sellerUsername: null, itemId: null, label: "Creator Pro", isOfficial: true })) return;
     const users = getUsers(); users[state.user].isCreatorPro = true; saveUsers(users); syncWalletUI();
   });
@@ -433,17 +439,19 @@
     const amt = Math.max(0, parseInt(e.target.value || "0", 10)), gross = amt * PAYOUT_RATE_INR, fee = gross * CASHOUT_FEE_PCT;
     const pv = document.getElementById("cashout-preview");
     if (pv) pv.textContent = amt >= MIN_CASHOUT_CROWNS
-      ? `${amt} Earned Crowns → Gross ₹${gross.toFixed(2)} - 2% fee (₹${fee.toFixed(2)}) = Net ₹${(gross - fee).toFixed(2)}`
+      ? `${amt} Earned Crowns -> Gross ₹${gross.toFixed(2)} - 2% fee (₹${fee.toFixed(2)}) = Net ₹${(gross - fee).toFixed(2)}`
       : `Minimum cash-out is ${MIN_CASHOUT_CROWNS} Earned Crowns.`;
   });
 
   document.getElementById("cashout-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    alert("Cash-Out is locked in Stage 1 until payouts and user balances move to the server.");
+    alert("Cash-Out stays locked until payouts and user balances move to the server.");
   });
 
-  /* NAVIGATION */
+  /* NAVIGATION & MOBILE BOTTOM BAR */
   const appShell = document.getElementById("app-shell");
+  const mobileBar = document.getElementById("mobile-bottom-bar");
+  const mobileMoreSheet = document.getElementById("mobile-more-sheet");
   const views = {
     login: document.getElementById("login-view"), myspace: document.getElementById("myspace-view"),
     servers: document.getElementById("servers-view"), spaces: document.getElementById("spaces-view"),
@@ -453,11 +461,9 @@
     owner: document.getElementById("owner-view"),
   };
   const VIEW_TITLES = {
-    myspace: "My Space — Local Browser Tools", servers: "Guild Servers & Creative Brain Dump",
-    spaces: "Guild Spaces — Code, Write & Draw", calibrate: "HandScale • 1. Calibrate Hand",
-    measure: "HandScale • 2. Measure Object", studio: "HandScale • 3. Object Studio",
-    sellers: "Marketplace (5 Parts • 10 Guilds)", ads: "Targeted Ads Studio (Pay Owner in Crowns)",
-    analytics: "Creator Analytics (YouTube Studio)", owner: "Owner Control Vault",
+    myspace: "My Space", servers: "Servers", spaces: "Guild Spaces",
+    calibrate: "Calibrate Hand", measure: "Measure Object", studio: "Object Studio",
+    sellers: "Marketplace", ads: "Promote Ad", analytics: "Analytics", owner: "Owner Vault",
   };
   const stepPills = document.querySelectorAll(".step-pill"), handBadge = document.getElementById("hand-badge"), handBadgeVal = document.getElementById("hand-badge-val"), userPill = document.getElementById("user-pill");
 
@@ -467,26 +473,42 @@
     if (cb) cb.hidden = true; if (mb) mb.hidden = true;
   }
 
+  function syncMobileNavActive(viewName) {
+    const primaryViews = ["myspace", "servers", "spaces", "sellers"];
+    const effective = (viewName === "calibrate" || viewName === "measure" || viewName === "studio") ? "myspace" : viewName;
+    document.querySelectorAll(".mob-nav-btn[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === effective);
+    });
+    const moreBtn = document.getElementById("mob-more-btn");
+    if (moreBtn) moreBtn.classList.toggle("active", !primaryViews.includes(effective) && effective !== "login");
+  }
+
   function showView(viewName) {
     if (viewName === "newsstand") {
       showView("sellers");
       document.querySelector('[data-market-part="press"]')?.click();
       stepPills.forEach((p) => p.classList.toggle("active", p.dataset.view === "newsstand"));
+      const tt = document.getElementById("topbar-title"); if (tt) tt.textContent = "Newsstand";
+      syncMobileNavActive("newsstand");
       return;
     }
     stopActiveCamera(); state.currentView = viewName;
     const isLogin = viewName === "login";
     if (views.login) { views.login.hidden = !isLogin; views.login.classList.toggle("active", isLogin); }
     if (appShell) appShell.hidden = isLogin;
+    if (mobileBar) mobileBar.hidden = isLogin;
+    if (mobileMoreSheet) mobileMoreSheet.hidden = true;
 
     ["myspace", "servers", "spaces", "calibrate", "measure", "studio", "sellers", "ads", "analytics", "owner"].forEach((k) => {
       if (!views[k]) return; const a = k === viewName; views[k].hidden = !a; views[k].classList.toggle("active", a);
     });
-    const titleEl = document.getElementById("topbar-title"); if (titleEl) titleEl.textContent = VIEW_TITLES[viewName] || "Workspace";
+    const titleEl = document.getElementById("topbar-title"); if (titleEl) titleEl.textContent = VIEW_TITLES[viewName] || "stickore";
+    const searchWrap = document.getElementById("tool-search-wrap"); if (searchWrap) searchWrap.hidden = viewName !== "myspace";
     const isHS = viewName === "calibrate" || viewName === "measure" || viewName === "studio";
     const hsNav = document.getElementById("handscale-subnav"); if (hsNav) hsNav.hidden = !isHS;
 
     stepPills.forEach((pill) => { const v = pill.dataset.view; pill.classList.toggle("active", v === viewName || (isHS && v === "myspace")); });
+    syncMobileNavActive(viewName);
     document.querySelectorAll("[data-hs-step]").forEach((btn) => {
       const s = btn.dataset.hsStep; btn.classList.toggle("active", s === viewName);
       if (s === "measure") btn.disabled = !state.hand;
@@ -507,6 +529,16 @@
   document.getElementById("back-myspace-btn")?.addEventListener("click", () => showView("myspace"));
   document.querySelectorAll("[data-hs-step]").forEach((btn) => btn.addEventListener("click", () => { if (!btn.disabled) showView(btn.dataset.hsStep); }));
 
+  document.querySelectorAll(".mob-nav-btn[data-view], .mob-sheet-nav[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => showView(btn.dataset.view));
+  });
+  document.getElementById("mob-more-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = false; });
+  document.getElementById("close-more-sheet")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; });
+  mobileMoreSheet?.addEventListener("click", (e) => { if (e.target === mobileMoreSheet) mobileMoreSheet.hidden = true; });
+  document.getElementById("mob-wallet-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; syncWalletUI(); if (walletModal) walletModal.hidden = false; });
+  document.getElementById("mob-profile-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; openPersonaModal(false); });
+  document.getElementById("mob-logout-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; logoutClean(); });
+
   function formatHandSummary(h) { return !h ? "--" : h.widthCm > 0.5 ? `${h.widthCm.toFixed(1)} × ${h.heightCm.toFixed(1)} cm` : `${h.heightCm.toFixed(1)} cm`; }
   function syncHandUI() {
     if (state.hand) { if (handBadge) handBadge.hidden = false; const t = formatHandSummary(state.hand); if (handBadgeVal) handBadgeVal.textContent = t; const hr = document.getElementById("measure-hand-ref"); if (hr) hr.textContent = t; }
@@ -514,15 +546,14 @@
     document.querySelectorAll("[data-hs-step]").forEach((btn) => { if (btn.dataset.hsStep === "measure") btn.disabled = !state.hand; if (btn.dataset.hsStep === "studio") btn.disabled = !state.meas.objDims; });
   }
 
-  /* 1. REAL LOGIN: GOOGLE & OTP ONLY (NO PASSWORD LOGIN) */
-  let authMethod = "email", socialProvider = "apple";
+  /* 1. REAL LOGIN: WORKING GOOGLE BUTTON ONLY + SINGLE EMAIL-OR-PHONE INPUT */
   function decodeGoogleJwt(token) {
     const b = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(decodeURIComponent(atob(b).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
   }
   async function handleGoogleCredentialResponse(response) {
     const hint = document.getElementById("login-hint");
-    if (hint) { hint.textContent = "Verifying Google account..."; hint.style.color = "#a1a1aa"; }
+    if (hint) { hint.textContent = "Verifying Google account..."; hint.style.color = "#9ca3af"; }
     try {
       let email = "", verified = false, sessionToken = "";
       if (!isLocalhost()) {
@@ -548,28 +579,48 @@
       await loginSuccess(username);
     } catch (err) { if (hint) { hint.textContent = "Google sign-in failed: " + err.message; hint.style.color = "#ff453a"; } }
   }
+
   async function initGoogleSignIn(tries = 0) {
     if (!GOOGLE_CLIENT_ID && tries === 0 && !isLocalhost()) {
       try { const res = await fetch("/api/google-auth"); const cfg = await res.json().catch(() => ({})); if (cfg?.googleClientId) GOOGLE_CLIENT_ID = cfg.googleClientId; } catch {}
     }
-    if (!GOOGLE_CLIENT_ID) return;
+    if (!GOOGLE_CLIENT_ID) return; // Keep Google button hidden when not configured
     if (window.google?.accounts?.id) {
-      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
-      const wrap = document.getElementById("google-gsi-btn");
-      if (wrap) { wrap.hidden = false; google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", shape: "pill", width: 340, text: "continue_with" }); }
-      const gb = document.getElementById("google-auth-btn"); if (gb) gb.hidden = true;
-    } else if (tries < 15) setTimeout(() => initGoogleSignIn(tries + 1), 300);
+      try {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
+        const btnWrap = document.getElementById("google-gsi-btn");
+        const outer = document.getElementById("google-auth-wrap");
+        const div = document.getElementById("login-or-divider");
+        if (btnWrap) {
+          google.accounts.id.renderButton(btnWrap, { theme: "outline", size: "large", shape: "pill", width: 340, text: "continue_with" });
+          if (outer) outer.hidden = false;
+          if (div) div.hidden = false;
+        }
+      } catch {}
+    } else if (tries < 15) {
+      setTimeout(() => initGoogleSignIn(tries + 1), 300);
+    }
   }
+
   function setLoginFormsHidden(hide) {
-    const sr = document.querySelector(".social-auth-row"), od = document.querySelector(".or-divider"), sg = document.querySelector("#login-view .segmented"), lf = document.getElementById("login-form"), sp = document.getElementById("social-prompt-box"), ov = document.getElementById("otp-verify-box");
-    if (sr) sr.hidden = hide; if (od) od.hidden = hide; if (sg) sg.hidden = hide; if (lf) lf.hidden = hide;
-    if (hide && sp) sp.hidden = true; if (ov) ov.hidden = !hide;
+    const gWrap = document.getElementById("google-auth-wrap"), od = document.getElementById("login-or-divider"), lf = document.getElementById("login-form"), ov = document.getElementById("otp-verify-box");
+    if (hide) {
+      if (gWrap) gWrap.hidden = true;
+      if (od) od.hidden = true;
+    } else {
+      const hasGoogle = Boolean(GOOGLE_CLIENT_ID && document.getElementById("google-gsi-btn")?.children.length);
+      if (gWrap) gWrap.hidden = !hasGoogle;
+      if (od) od.hidden = !hasGoogle;
+    }
+    if (lf) lf.hidden = hide;
+    if (ov) ov.hidden = !hide;
   }
+
   function resetOtpBox() { clearInterval(_otpTimerInterval); _pendingOtp = null; _challengeToken = null; const i = document.getElementById("otp-input"); if (i) i.value = ""; setLoginFormsHidden(false); }
 
   async function startServerOtpChallenge({ channel = "email", username, provider, contact }) {
     const hint = document.getElementById("login-hint");
-    if (hint) { hint.textContent = `Sending 6-digit ${channel === "phone" ? "SMS" : "email"} code to ${contact}...`; hint.style.color = "#a1a1aa"; }
+    if (hint) { hint.textContent = `Sending 6-digit ${channel === "phone" ? "SMS" : "email"} code to ${contact}...`; hint.style.color = "#9ca3af"; }
     try {
       const res = await fetch("/api/send-otp", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -600,59 +651,21 @@
     const hint = document.getElementById("login-hint");
     setLoginFormsHidden(true);
     const t = document.getElementById("otp-box-title"), m = document.getElementById("otp-sent-msg"), oi = document.getElementById("otp-input");
-    if (t) t.textContent = channel === "phone" ? "📱 Enter 6-Digit SMS Code" : "📧 Enter 6-Digit Email Code";
-    if (m) m.textContent = channel === "phone" ? `6-digit SMS code sent to ${contact}.` : `6-digit code sent to ${contact}. Check your inbox!`;
+    if (t) t.innerHTML = `${uiIcon("lock")} Enter 6-digit code`;
+    if (m) m.textContent = channel === "phone" ? `Code sent via SMS to ${contact}.` : `Code sent to ${contact}. Check your inbox.`;
     if (oi) oi.value = "";
     if (hint) {
       if (devCode) { hint.textContent = `Localhost Test Mode — Your 6-digit OTP is: ${devCode}`; hint.style.color = "#ffd60a"; }
       else hint.textContent = "";
     }
     let sec = 60; const rb = document.getElementById("otp-resend-btn");
-    if (rb) { rb.disabled = true; rb.innerHTML = `↻ Resend (<span id="otp-timer">${sec}</span>s)`; }
+    if (rb) { rb.disabled = true; rb.innerHTML = `Resend (<span id="otp-timer">${sec}</span>s)`; }
     clearInterval(_otpTimerInterval);
     _otpTimerInterval = setInterval(() => {
       sec--; const tm = document.getElementById("otp-timer"); if (tm) tm.textContent = sec;
-      if (sec <= 0) { clearInterval(_otpTimerInterval); if (rb) { rb.disabled = false; rb.textContent = "↻ Resend OTP"; } }
+      if (sec <= 0) { clearInterval(_otpTimerInterval); if (rb) { rb.disabled = false; rb.textContent = "Resend"; } }
     }, 1000);
   }
-
-  function switchAuthTab(mode) {
-    authMethod = mode; const isPhone = mode === "phone";
-    document.getElementById("tab-email-btn")?.classList.toggle("active", !isPhone);
-    document.getElementById("tab-phone-btn")?.classList.toggle("active", isPhone);
-    const er = document.getElementById("email-input-row"), pr = document.getElementById("phone-input-row"), lc = document.getElementById("login-contact"), lpn = document.getElementById("login-phone-num"), lh = document.getElementById("login-hint");
-    if (er) er.hidden = isPhone; if (pr) pr.hidden = !isPhone;
-    if (lc) lc.required = !isPhone; if (lpn) lpn.required = isPhone;
-    if (lh) lh.textContent = "";
-  }
-  document.getElementById("tab-email-btn")?.addEventListener("click", () => switchAuthTab("email"));
-  document.getElementById("tab-phone-btn")?.addEventListener("click", () => switchAuthTab("phone"));
-
-  document.getElementById("google-auth-btn")?.addEventListener("click", () => {
-    const hint = document.getElementById("login-hint");
-    if (!GOOGLE_CLIENT_ID && !isLocalhost()) {
-      if (hint) { hint.textContent = "Google login is unavailable until GOOGLE_CLIENT_ID is configured on the server. Use Email OTP below."; hint.style.color = "#ffd60a"; }
-      return;
-    }
-    socialProvider = "google";
-    const t = document.getElementById("social-prompt-title"), l = document.getElementById("social-email-label"), i = document.getElementById("social-account-input"), b = document.getElementById("social-prompt-box");
-    if (t) t.textContent = "Sign in with Google Gmail (OTP Verified)";
-    if (l) l.textContent = "Gmail Address"; if (i) i.placeholder = "you@gmail.com"; if (b) b.hidden = false;
-  });
-  document.getElementById("apple-auth-btn")?.addEventListener("click", () => {
-    socialProvider = "apple";
-    const t = document.getElementById("social-prompt-title"), l = document.getElementById("social-email-label"), i = document.getElementById("social-account-input"), b = document.getElementById("social-prompt-box");
-    if (t) t.textContent = "Verify Apple / iCloud Email";
-    if (l) l.textContent = "Apple ID Email"; if (i) i.placeholder = "you@icloud.com"; if (b) b.hidden = false;
-  });
-  document.getElementById("social-cancel-btn")?.addEventListener("click", () => { const b = document.getElementById("social-prompt-box"); if (b) b.hidden = true; });
-  document.getElementById("social-prompt-box")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const email = document.getElementById("social-account-input").value.trim().toLowerCase();
-    const custom = document.getElementById("social-name-input").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-    if (!email) return;
-    startServerOtpChallenge({ channel: "email", username: custom || email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "creator", provider: socialProvider, contact: email });
-  });
 
   document.getElementById("otp-resend-btn")?.addEventListener("click", () => { if (_pendingOtp) startServerOtpChallenge(_pendingOtp); });
   document.getElementById("otp-back-btn")?.addEventListener("click", () => resetOtpBox());
@@ -699,25 +712,29 @@
     } catch (err) { if (hint) { hint.textContent = "Verification failed: " + err.message; hint.style.color = "#ff453a"; } }
   });
 
-  function readAuthFormInputs() {
+  function readSingleLoginInput() {
+    const raw = (document.getElementById("login-contact")?.value || "").trim();
     const dn = (document.getElementById("login-name")?.value || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-    if (authMethod === "phone") {
-      const code = document.getElementById("login-phone-code")?.value || "+91";
-      const digits = (document.getElementById("login-phone-num")?.value || "").replace(/\D/g, "");
-      if (digits.length < 7) return { error: "Enter a valid phone number." };
-      const fullPhone = `${code}${digits}`;
-      const existingKey = Object.keys(getUsers()).find((k) => getUsers()[k].contact === fullPhone || getUsers()[k].phone === fullPhone);
-      return { channel: "phone", contact: fullPhone, username: dn || existingKey || `u_${digits.slice(-6)}` };
+    if (!raw) return { error: "Enter your email address or phone number." };
+
+    if (raw.includes("@")) {
+      const email = raw.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+      const existingKey = Object.keys(getUsers()).find((k) => (getUsers()[k].contact || "").toLowerCase() === email);
+      return { channel: "email", contact: email, username: dn || existingKey || email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user" };
     }
-    const email = (document.getElementById("login-contact")?.value || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
-    const existingKey = Object.keys(getUsers()).find((k) => (getUsers()[k].contact || "").toLowerCase() === email);
-    return { channel: "email", contact: email, username: dn || existingKey || email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user" };
+
+    const cleanedPhone = raw.replace(/[\s\-().]/g, "");
+    if (!/^\+[1-9]\d{6,14}$/.test(cleanedPhone)) {
+      return { error: "For phone login, include country code (e.g. +919876543210)." };
+    }
+    const existingKey = Object.keys(getUsers()).find((k) => getUsers()[k].contact === cleanedPhone || getUsers()[k].phone === cleanedPhone);
+    return { channel: "phone", contact: cleanedPhone, username: dn || existingKey || `u_${cleanedPhone.replace(/\D/g, "").slice(-6)}` };
   }
 
   document.getElementById("login-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const hint = document.getElementById("login-hint"), parsed = readAuthFormInputs();
+    const hint = document.getElementById("login-hint"), parsed = readSingleLoginInput();
     if (parsed.error) { if (hint) { hint.textContent = parsed.error; hint.style.color = "#ff453a"; } return; }
     startServerOtpChallenge({ channel: parsed.channel, username: parsed.username, provider: parsed.channel, contact: parsed.contact });
   });
@@ -728,8 +745,10 @@
     if (u.personaRoles && u.personaRoles.length > 0) {
       const first = PERSONA_ROLES.find((r) => r.id === u.personaRoles[0]);
       const extra = u.personaRoles.length > 1 ? ` +${u.personaRoles.length - 1}` : "";
-      lbl.textContent = first ? `${first.icon} ${first.label.split("/")[0].trim()}${extra}` : "🎭 Persona Set";
-    } else lbl.textContent = "🎭 Describe Yourself";
+      lbl.innerHTML = `${uiIcon(first ? first.icon : "user")} ${escHtml(first ? first.label.split("/")[0].trim() : "Persona")}${escHtml(extra)}`;
+    } else {
+      lbl.innerHTML = `${uiIcon("user")} Set Persona`;
+    }
   }
 
   async function loginSuccess(username) {
@@ -753,9 +772,10 @@
     state.verified = !!u.verified; state.hand = u.hand || null; _ownerUnlocked = false; _ownerToken = null;
     storeSet(STORAGE_SESSION_KEY, finalUsername);
     if (userPill) userPill.textContent = `@${finalUsername}${u.verified ? " ✓" : ""}`;
-    syncHandUI(); syncWalletUI(); syncOwnerNavVisibility(); syncProfileBadgeUI(); showView("myspace");
-    if (!u.profileCompleted) setTimeout(() => openPersonaModal(true), 260);
-    else setTimeout(checkAndShowTargetedAd, 450);
+    syncHandUI(); syncWalletUI(); syncOwnerNavVisibility(); syncProfileBadgeUI();
+    showView("myspace");
+    // Stage 2: Do NOT auto-open persona form right after login; only check targeted ads
+    setTimeout(checkAndShowTargetedAd, 450);
   }
 
   function logoutClean(msg = "") {
@@ -777,14 +797,21 @@
   });
   stepPills.forEach((pill) => pill.addEventListener("click", () => { if (!pill.disabled) showView(pill.dataset.view); }));
 
-  /* 2. POST-LOGIN SELF-DESCRIPTION / PERSONA & GUILDS MODAL */
-  let _personaTriggerAdAfterSave = false;
+  /* COPYRIGHT RULES MODAL */
+  function openCopyrightModal() { const m = document.getElementById("copyright-rules-modal"); if (m) m.hidden = false; }
+  function closeCopyrightModal() { const m = document.getElementById("copyright-rules-modal"); if (m) m.hidden = true; }
+  document.getElementById("open-copyright-rules-btn")?.addEventListener("click", openCopyrightModal);
+  document.querySelectorAll(".open-rules-link").forEach((b) => b.addEventListener("click", openCopyrightModal));
+  document.getElementById("close-copyright-modal")?.addEventListener("click", closeCopyrightModal);
+  document.getElementById("ack-copyright-modal")?.addEventListener("click", closeCopyrightModal);
+
+  /* 2. SELF-DESCRIPTION / PERSONA & GUILDS MODAL (Opened on demand, never forced on login) */
   function renderChipGrid(containerId, items, selectedArr, labelKey = "label") {
     const box = document.getElementById(containerId); if (!box) return; box.innerHTML = "";
     items.forEach((it) => {
       const chip = document.createElement("button"); chip.type = "button";
       chip.className = "pick-chip" + (selectedArr.includes(it.id) ? " selected" : "");
-      chip.textContent = it.icon ? `${it.icon} ${it[labelKey]}` : it[labelKey];
+      chip.innerHTML = `${it.icon ? uiIcon(it.icon) + " " : ""}${escHtml(it[labelKey])}`;
       chip.addEventListener("click", () => {
         const idx = selectedArr.indexOf(it.id);
         if (idx >= 0) selectedArr.splice(idx, 1); else selectedArr.push(it.id);
@@ -793,10 +820,9 @@
       box.appendChild(chip);
     });
   }
-  function openPersonaModal(isOnboarding = false) {
+  function openPersonaModal() {
     const u = getCurrentUserRecord(), modal = document.getElementById("persona-modal");
     if (!u || !modal) return;
-    _personaTriggerAdAfterSave = isOnboarding;
     _selectedPersonaRoles = [...(u.personaRoles || [])]; _selectedPersonaGuilds = [...(u.guildTags || [])];
     renderChipGrid("persona-roles-grid", PERSONA_ROLES, _selectedPersonaRoles, "label");
     renderChipGrid("persona-guilds-grid", ALL_GUILDS, _selectedPersonaGuilds, "name");
@@ -805,13 +831,8 @@
     if (bio) bio.value = u.bio || "";
     modal.hidden = false;
   }
-  document.getElementById("edit-profile-btn")?.addEventListener("click", () => openPersonaModal(false));
-  document.getElementById("close-persona-modal")?.addEventListener("click", () => {
-    const users = getUsers();
-    if (state.user && users[state.user] && !users[state.user].profileCompleted) { users[state.user].profileCompleted = true; saveUsers(users); }
-    const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true;
-    if (_personaTriggerAdAfterSave) setTimeout(checkAndShowTargetedAd, 300);
-  });
+  document.getElementById("edit-profile-btn")?.addEventListener("click", openPersonaModal);
+  document.getElementById("close-persona-modal")?.addEventListener("click", () => { const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true; });
   document.getElementById("persona-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (_selectedPersonaRoles.length === 0) { alert("Please select at least 1 role that describes you."); return; }
@@ -821,7 +842,6 @@
     u.bio = document.getElementById("persona-bio")?.value.trim() || "";
     u.profileCompleted = true; saveUsers(users); syncProfileBadgeUI();
     const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true;
-    if (_personaTriggerAdAfterSave) { _personaTriggerAdAfterSave = false; setTimeout(checkAndShowTargetedAd, 320); }
   });
 
   /* 3. CROWN-PAID TARGETED ADS */
@@ -831,7 +851,7 @@
     const gNames = _adTargetGuilds.map((id) => escHtml(ALL_GUILDS.find((g) => g.id === id)?.name || id));
     const exp = escHtml(document.getElementById("ad-target-exp")?.value || "any");
     const [price, maxImp] = (document.getElementById("ad-tier-select")?.value || "75|100").split("|");
-    el.innerHTML = `🎯 <strong>Target:</strong> ${pNames.length ? pNames.join(", ") : "All Personas"} • ${gNames.length ? gNames.join(", ") : "All Guilds"} • Exp: ${exp.toUpperCase()}<br/>👑 <strong>${escHtml(price)} Crowns</strong> go directly to Owner (up to ${escHtml(maxImp)} unique pop-ups).`;
+    el.innerHTML = `<strong>Target:</strong> ${pNames.length ? pNames.join(", ") : "All Personas"} • ${gNames.length ? gNames.join(", ") : "All Guilds"} • Exp: ${exp.toUpperCase()}<br/><strong>${escHtml(price)} Crowns</strong> go directly to Owner (up to ${escHtml(maxImp)} unique pop-ups).`;
   }
   function renderAdsStudio() {
     const pBox = document.getElementById("ad-target-personas"), gBox = document.getElementById("ad-target-guilds");
@@ -849,16 +869,16 @@
   }
   function buildAdListCard(ad, isMine) {
     const card = document.createElement("div"); card.className = "hub-card";
-    const pTags = ad.targetPersonas?.length ? ad.targetPersonas.map((id) => PERSONA_ROLES.find((r) => r.id === id)?.icon || id).join(" ") : "All Roles";
-    const gTags = ad.targetGuilds?.length ? ad.targetGuilds.map((id) => ALL_GUILDS.find((g) => g.id === id)?.name.split(" ")[0] || id).join(" ") : "All Guilds";
+    const pTags = ad.targetPersonas?.length ? ad.targetPersonas.map((id) => PERSONA_ROLES.find((r) => r.id === id)?.label.split("/")[0].trim() || id).join(", ") : "All Roles";
+    const gTags = ad.targetGuilds?.length ? ad.targetGuilds.map((id) => ALL_GUILDS.find((g) => g.id === id)?.name.split(" ")[0] || id).join(", ") : "All Guilds";
     const safeImg = safeImgUrl(ad.imgSrc);
     card.innerHTML = `
       <div class="hub-card-top"><span class="tier-badge tier-Rare">${escHtml(ad.status).toUpperCase()}</span><span class="price-badge owned">${Number(ad.impressions) || 0}/${Number(ad.maxImpressions) || 0} Views • ${Number(ad.clicks) || 0} Clicks</span></div>
       ${safeImg ? `<img src="${escHtml(safeImg)}" style="width:100%;max-height:110px;object-fit:cover;border-radius:10px;"/>` : ""}
       <strong>${escHtml(ad.title)}</strong><small class="muted">By @${escHtml(ad.creator)} • Paid ${Number(ad.pricePaid) || 0} Crowns to Owner</small>
-      <div class="muted small">🎯 ${escHtml(pTags)} • ${escHtml(gTags)}</div><p class="muted small">${escHtml(ad.body)}</p>`;
+      <div class="muted small">Target: ${escHtml(pTags)} • ${escHtml(gTags)}</div><p class="muted small">${escHtml(ad.body)}</p>`;
     if (isMine) {
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-mini active"; btn.textContent = "👁️ Preview Pop-Up";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-mini active"; btn.textContent = "Preview Pop-Up";
       btn.addEventListener("click", () => showTargetedAdPopup(ad, true)); card.appendChild(btn);
     }
     return card;
@@ -879,7 +899,7 @@
   document.getElementById("create-ad-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("ad-title").value.trim(), body = document.getElementById("ad-body").value.trim();
-    const ctaLabel = document.getElementById("ad-cta-label").value.trim() || "Explore →";
+    const ctaLabel = document.getElementById("ad-cta-label").value.trim() || "Explore";
     const rawLink = document.getElementById("ad-cta-link").value.trim();
     const ctaLink = safeHttpUrl(rawLink);
     if (rawLink && !ctaLink) { alert("Destination link must start with https://, http://, or # (e.g. #sellers)."); return; }
@@ -903,14 +923,14 @@
       pricePaid: price, maxImpressions, impressions: 0, clicks: 0, seenByUsers: [], status: "active", createdAt: new Date().toLocaleDateString(),
     };
     p.ads.unshift(newAd);
-    p.transactions.unshift(`📣 @${state.user} paid ${price} Crowns to Owner for Targeted Ad "${title}"`);
+    p.transactions.unshift(`@${state.user} paid ${price} Crowns to Owner for Ad "${title}"`);
     p.transactions = p.transactions.slice(0, 35);
     saveUsers(users); savePlatformData(p);
     pushCommunityActionToCloud("launchAd", newAd);
     syncWalletUI();
     _pendingAdImgSrc = ""; _adTargetPersonas = []; _adTargetGuilds = [];
     const pw = document.getElementById("ad-img-preview-wrap"); if (pw) pw.hidden = true;
-    e.target.reset(); renderAdsStudio(); alert("📣 Targeted Ad launched! Matching users will see it once on login.");
+    e.target.reset(); renderAdsStudio(); alert("Targeted Ad launched! Matching users will see it once on login.");
   });
 
   function userMatchesAd(ad, u) {
@@ -939,15 +959,15 @@
   function showTargetedAdPopup(ad, isPreview = false) {
     const modal = document.getElementById("targeted-ad-modal"); if (!modal) return;
     _activePopupAd = { ad, isPreview };
-    document.getElementById("popup-ad-badge").textContent = isPreview ? "👁️ Ad Pop-Up Preview" : "📣 Sponsored • Tailored for Your Profile";
+    document.getElementById("popup-ad-badge").textContent = isPreview ? "Ad Pop-Up Preview" : "Sponsored";
     const imgEl = document.getElementById("popup-ad-img"), safeImg = safeImgUrl(ad.imgSrc);
     if (safeImg) { imgEl.src = safeImg; imgEl.hidden = false; } else imgEl.hidden = true;
     document.getElementById("popup-ad-title").textContent = ad.title;
     document.getElementById("popup-ad-body").textContent = ad.body;
-    document.getElementById("popup-ad-cta-btn").textContent = ad.ctaLabel || "Explore →";
-    document.getElementById("popup-ad-meta").textContent = `Promoted by @${ad.creator} • Shown strictly once per user`;
+    document.getElementById("popup-ad-cta-btn").textContent = ad.ctaLabel || "Explore";
+    document.getElementById("popup-ad-meta").textContent = `Promoted by @${ad.creator} • Shown once per user`;
     const tagsEl = document.getElementById("popup-ad-match-tags"); tagsEl.innerHTML = "";
-    (ad.targetPersonas || []).forEach((id) => { const r = PERSONA_ROLES.find((x) => x.id === id); if (r) tagsEl.innerHTML += `<span class="official-badge">${escHtml(r.icon)} ${escHtml(r.label)}</span>`; });
+    (ad.targetPersonas || []).forEach((id) => { const r = PERSONA_ROLES.find((x) => x.id === id); if (r) tagsEl.innerHTML += `<span class="official-badge">${uiIcon(r.icon)} ${escHtml(r.label)}</span>`; });
     (ad.targetGuilds || []).forEach((id) => { const g = ALL_GUILDS.find((x) => x.id === id); if (g) tagsEl.innerHTML += `<span class="tier-badge tier-Rare">${escHtml(g.name)}</span>`; });
     modal.hidden = false;
   }
@@ -1159,9 +1179,9 @@
       if (item.isBuiltin) { const c = document.createElement("canvas"); c.width = 72; c.height = 72; tile.appendChild(c); previewCanvases.push({ id: item.id, canvas: c, ctx: c.getContext("2d") }); }
       else { const im = document.createElement("img"); im.src = safeImgUrl(item.imgSrc); tile.appendChild(im); }
       const label = document.createElement("span"); label.textContent = item.name;
-      const offBadge = document.createElement("div"); offBadge.className = "official-badge"; offBadge.textContent = "Official ✓";
+      const offBadge = document.createElement("div"); offBadge.className = "official-badge"; offBadge.textContent = "Official";
       tile.append(label, offBadge);
-      if (marked) { const mb = document.createElement("div"); mb.className = "marked-badge"; mb.textContent = "⭐ Owner's Pick"; tile.appendChild(mb); }
+      if (marked) { const mb = document.createElement("div"); mb.className = "marked-badge"; mb.textContent = "Owner's Pick"; tile.appendChild(mb); }
       const badge = document.createElement("div"); badge.className = "price-badge" + (isOwned ? " owned" : "");
       badge.innerHTML = isOwned ? "OWNED" : isSoldOut ? "SOLD OUT" : item.price === 0 ? "FREE" : `${COIN_HTML} ${Number(item.price) || 0}`;
       tile.appendChild(badge);
@@ -1171,7 +1191,7 @@
       tile.addEventListener("click", () => {
         if (!isOwned) {
           if (isSoldOut) { alert("Sold out!"); return; }
-          if (!confirm(`Unlock Official ✓ "${item.name}" for ${item.price} Crowns?`)) return;
+          if (!confirm(`Unlock Official "${item.name}" for ${item.price} Crowns?`)) return;
           if (!purchaseWithStickers({ price: item.price, sellerUsername: null, itemId: item.id, label: item.name, isOfficial: true, extraImgObj: item.isBuiltin ? null : { id: item.id, title: item.name, imgSrc: safeImgUrl(item.imgSrc) } })) return;
           if (item.maxCopies > 0) { const p = getPlatformData(), target = p.officialCatalog.find((x) => x.id === item.id); if (target && target.remaining > 0) { target.remaining--; savePlatformData(p); pushCommunityActionToCloud("decrementStock", { isOfficial: true, itemId: item.id }); } }
           renderElementsGrid();
@@ -1210,7 +1230,7 @@
   function updateSellFormPreview() {
     const pEl = document.getElementById("sell-price"), sp = document.getElementById("sell-preview-split"); if (!pEl || !sp) return;
     const taxPct = getPlatformData().taxPercent ?? 30, p = Math.max(0, parseInt(pEl.value || "0", 10)), tax = p > 0 ? Math.max(1, Math.round(p * (taxPct / 100))) : 0;
-    sp.innerHTML = p === 0 ? "Free for everyone (0 Crowns)" : `Price ${p} ${COIN_HTML} → You earn ${p - tax} ${COIN_HTML} (70%) • Platform ${tax} ${COIN_HTML}`;
+    sp.innerHTML = p === 0 ? "Free for everyone (0 Crowns)" : `Price ${p} ${COIN_HTML} -> You earn ${p - tax} ${COIN_HTML} (70%) • Platform ${tax} ${COIN_HTML}`;
   }
   document.getElementById("sell-price")?.addEventListener("input", updateSellFormPreview);
 
@@ -1220,7 +1240,7 @@
       const p = getPlatformData(), hash = getSimpleImageHash(img), dup = p.marketItems.some((x) => x.hash === hash);
       state.pendingSellEval = { hash, dup, imgSrc: img.src };
       const box = document.getElementById("sell-judge-box");
-      if (box) { box.hidden = false; box.className = "judge-box" + (dup ? " warn" : ""); box.innerHTML = dup ? `<strong>⚠️ Duplicate Detected!</strong> Already listed.` : `<strong>✓ Ready to publish!</strong> (${img.width}×${img.height} px)`; }
+      if (box) { box.hidden = false; box.className = "judge-box" + (dup ? " warn" : ""); box.innerHTML = dup ? `<strong>Duplicate Detected:</strong> Already listed.` : `<strong>Ready to publish</strong> (${img.width}×${img.height} px)`; }
     });
   });
 
@@ -1268,10 +1288,10 @@
       const label = document.createElement("span"); label.textContent = item.title;
       const meta = document.createElement("small"); meta.className = "muted"; meta.style.fontSize = "0.66rem";
       meta.innerHTML = item.isOfficial
-        ? `<span class="official-badge">Official ✓</span>${item.maxCopies > 0 ? ` • ${Number(item.remaining)}/${Number(item.maxCopies)}` : ""}`
+        ? `<span class="official-badge">Official</span>${item.maxCopies > 0 ? ` • ${Number(item.remaining)}/${Number(item.maxCopies)}` : ""}`
         : `${escHtml(item.category)} • @${escHtml(item.seller)}${item.maxCopies > 0 ? ` • ${Number(item.remaining)}/${Number(item.maxCopies)}` : ""}`;
       card.append(imgEl, label);
-      if (marked) { const mb = document.createElement("div"); mb.className = "marked-badge"; mb.textContent = "⭐ Owner's Pick"; card.appendChild(mb); }
+      if (marked) { const mb = document.createElement("div"); mb.className = "marked-badge"; mb.textContent = "Owner's Pick"; card.appendChild(mb); }
       const badge = document.createElement("div"); badge.className = "price-badge" + (isOwned ? " owned" : "");
       badge.innerHTML = isCreator ? "YOURS" : isOwned ? "OWNED" : isSoldOut ? "SOLD OUT" : item.price === 0 ? "FREE" : `${COIN_HTML} ${Number(item.price) || 0}`;
       const actions = document.createElement("div"); actions.className = "btn-row"; actions.style.width = "100%";
@@ -1281,18 +1301,18 @@
       buyBtn.addEventListener("click", () => {
         if (!isOwned) {
           const taxPct = platform.taxPercent ?? 30, tax = item.price > 0 ? Math.max(1, Math.round(item.price * (taxPct / 100))) : 0;
-          const msg = item.isOfficial ? `Buy Official ✓ "${item.title}" for ${item.price} Crowns?` : `Buy "${item.title}" by @${item.seller} for ${item.price} Crowns?\n(Creator Earned: ${item.price - tax} • Tax: ${tax})`;
+          const msg = item.isOfficial ? `Buy Official "${item.title}" for ${item.price} Crowns?` : `Buy "${item.title}" by @${item.seller} for ${item.price} Crowns?\n(Creator Earned: ${item.price - tax} • Tax: ${tax})`;
           if (item.price > 0 && !confirm(msg)) return;
           if (!purchaseWithStickers({ price: item.price, sellerUsername: item.isOfficial ? null : item.seller, itemId: item.id, label: item.title, isOfficial: !!item.isOfficial, extraImgObj: { id: item.id, title: item.title, imgSrc: safe }, cat: "designs" })) return;
           if (item.maxCopies > 0) { const p = getPlatformData(), arr = item.isOfficial ? p.officialCatalog : p.marketItems, t = arr.find((x) => x.id === item.id); if (t && t.remaining > 0) { t.remaining--; savePlatformData(p); pushCommunityActionToCloud("decrementStock", { isOfficial: !!item.isOfficial, itemId: item.id }); } }
           renderMarketGrid(); return;
         }
-        if (!state.meas.objDims) { alert("Open My Space → HandScale to measure an object first!"); return; }
+        if (!state.meas.objDims) { alert("Open My Space -> HandScale to measure an object first."); return; }
         if (safe) { const img = new Image(); img.onload = () => { showView("studio"); addImageLayer(img, item.title, null, true); }; img.src = safe; }
       });
       actions.appendChild(buyBtn);
       if (isCreator && typeof window.getHubData === "function") {
-        const spotBtn = document.createElement("button"); spotBtn.className = "btn btn-mini-accent"; spotBtn.textContent = "⭐"; spotBtn.title = "Spotlight for 25 Crowns";
+        const spotBtn = document.createElement("button"); spotBtn.className = "btn btn-mini-accent"; spotBtn.innerHTML = uiIcon("star"); spotBtn.title = "Spotlight for 25 Crowns";
         spotBtn.addEventListener("click", () => {
           if (!confirm(`Feature "${item.title}" for 25 Crowns?`)) return;
           if (!purchaseWithStickers({ price: 25, sellerUsername: null, itemId: null, label: `Spotlight: ${item.title}`, isOfficial: true })) return;
@@ -1301,7 +1321,7 @@
         });
         actions.appendChild(spotBtn);
       } else if (!item.isOfficial) {
-        const repBtn = document.createElement("button"); repBtn.className = "btn btn-mini btn-danger-mini"; repBtn.textContent = "🚩";
+        const repBtn = document.createElement("button"); repBtn.className = "btn btn-mini btn-danger-mini"; repBtn.innerHTML = uiIcon("alert"); repBtn.title = "Report copyright";
         repBtn.addEventListener("click", () => alert(`Reported "${item.title}" for copyright review.`)); actions.appendChild(repBtn);
       }
       card.append(meta, badge, actions); grid.appendChild(card);
@@ -1311,11 +1331,11 @@
   function renderPackPicker() {
     const picker = document.getElementById("pack-design-picker"), p = getPlatformData(); if (!picker) return; picker.innerHTML = "";
     const mine = p.marketItems.filter((x) => x.seller === state.user);
-    if (!mine.length) { picker.innerHTML = `<span class="muted small">Publish 3+ designs first!</span>`; document.getElementById("pack-picker-count").textContent = "0"; return; }
+    if (!mine.length) { picker.innerHTML = `<span class="muted small">Publish 3+ designs first.</span>`; document.getElementById("pack-picker-count").textContent = "0"; return; }
     mine.forEach((it) => {
       const row = document.createElement("label"); row.className = "pack-pick-item";
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = it.id;
-      cb.addEventListener("change", () => { if (picker.querySelectorAll("input:checked").length > 5) { cb.checked = false; alert("Max 5 per Pack!"); } document.getElementById("pack-picker-count").textContent = picker.querySelectorAll("input:checked").length; });
+      cb.addEventListener("change", () => { if (picker.querySelectorAll("input:checked").length > 5) { cb.checked = false; alert("Max 5 per Pack."); } document.getElementById("pack-picker-count").textContent = picker.querySelectorAll("input:checked").length; });
       row.append(cb, document.createTextNode(`${it.title} (${it.price} Crowns)`)); picker.appendChild(row);
     });
     document.getElementById("pack-picker-count").textContent = "0";
@@ -1324,7 +1344,7 @@
     e.preventDefault();
     const title = document.getElementById("pack-title").value.trim(), price = Math.max(5, parseInt(document.getElementById("pack-price").value, 10) || 45);
     const picked = Array.from(document.querySelectorAll("#pack-design-picker input:checked")).map((i) => i.value);
-    if (picked.length < 3 || picked.length > 5) { alert("Pick 3 to 5 designs!"); return; }
+    if (picked.length < 3 || picked.length > 5) { alert("Pick 3 to 5 designs."); return; }
     const p = getPlatformData(), newPack = { id: uid("pack_"), title, seller: state.user, price, itemIds: picked };
     p.packs.unshift(newPack);
     p.transactions.unshift(`@${state.user} created Pack "${title}" (${price} Crowns)`);
@@ -1337,8 +1357,8 @@
     sorted.forEach((pack) => {
       const marked = isMarked(pack.id), items = pack.itemIds.map((id) => p.marketItems.find((m) => m.id === id)).filter(Boolean);
       const card = document.createElement("div"); card.className = "pack-card" + (marked ? " owner-marked-card" : "");
-      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>🎴 ${escHtml(pack.title)}</strong>${marked ? `<span class="marked-badge">⭐ Owner's Pick</span>` : ""}</div><small class="muted">By @${escHtml(pack.seller)} • ${items.length} Designs</small>`;
-      const btn = document.createElement("button"); btn.className = "btn btn-primary btn-full";
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>${escHtml(pack.title)}</strong>${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}</div><small class="muted">By @${escHtml(pack.seller)} • ${items.length} Designs</small>`;
+      const btn = document.createElement("button"); btn.className = "btn btn-secondary btn-full";
       btn.innerHTML = pack.seller === state.user ? `Preview (${items.length} Cards)` : `Open Pack • ${COIN_HTML} ${Number(pack.price) || 0}`;
       btn.addEventListener("click", () => {
         if (pack.seller !== state.user) {
@@ -1354,7 +1374,7 @@
     });
   }
   function showPackRevealModal(title, items) {
-    document.getElementById("pack-reveal-title").textContent = `🎴 Opened "${title}"!`;
+    document.getElementById("pack-reveal-title").textContent = `Opened "${title}"`;
     const box = document.getElementById("pack-reveal-cards"); box.innerHTML = "";
     items.forEach((it) => { const safe = safeImgUrl(it.imgSrc); const t = document.createElement("div"); t.className = "element-tile"; t.innerHTML = `<img src="${escHtml(safe)}" /><span>${escHtml(it.title)}</span>`; box.appendChild(t); });
     document.getElementById("pack-reveal-modal").hidden = false;
@@ -1362,7 +1382,7 @@
   document.getElementById("close-pack-modal")?.addEventListener("click", () => { document.getElementById("pack-reveal-modal").hidden = true; });
   document.getElementById("go-studio-from-pack")?.addEventListener("click", () => {
     document.getElementById("pack-reveal-modal").hidden = true;
-    if (!state.meas.objDims) { alert("Open My Space → HandScale to measure an object first!"); return; }
+    if (!state.meas.objDims) { alert("Open My Space -> HandScale to measure an object first."); return; }
     showView("studio");
   });
 
@@ -1390,16 +1410,16 @@
     ctx.fillStyle = pal.bg; ctx.strokeStyle = pal.border; ctx.lineWidth = 10;
     if (ai.style === "kawaii-pastel") { ctx.beginPath(); ctx.arc(180, 180, 152, 0, Math.PI * 2); } else ctx.roundRect(24, 24, 312, 312, 42);
     ctx.fill(); ctx.stroke(); ctx.strokeStyle = pal.accent; ctx.lineWidth = 3; ctx.setLineDash([10, 7]); ctx.beginPath(); ctx.arc(180, 165, 112, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-    const p = promptText.toLowerCase(); let icon = "✨";
-    if (p.includes("cat")) icon = "🐱"; else if (p.includes("dog")) icon = "🐶"; else if (p.includes("dragon")) icon = "🐉"; else if (p.includes("duck")) icon = "🦆"; else if (p.includes("fire")) icon = "🔥"; else if (p.includes("space")) icon = "🚀"; else if (p.includes("crown")) icon = "👑"; else if (p.includes("skull")) icon = "💀"; else if (p.includes("heart")) icon = "💖";
-    ctx.font = "110px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(icon, 180, 155);
-    ctx.fillStyle = pal.text; ctx.font = "900 26px Impact, system-ui"; ctx.fillText(promptText.toUpperCase().slice(0, 18), 180, 276, 260);
+    const p = promptText.toLowerCase(); let mark = "CREATE";
+    if (p.includes("cat")) mark = "CAT"; else if (p.includes("dog")) mark = "DOG"; else if (p.includes("dragon")) mark = "DRAGON"; else if (p.includes("duck")) mark = "DUCK"; else if (p.includes("fire")) mark = "BLAZE"; else if (p.includes("space")) mark = "ORBIT"; else if (p.includes("crown")) mark = "CROWN";
+    ctx.fillStyle = pal.accent; ctx.font = "900 44px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(mark, 180, 155);
+    ctx.fillStyle = pal.text; ctx.font = "900 24px Impact, system-ui"; ctx.fillText(promptText.toUpperCase().slice(0, 18), 180, 276, 260);
     ctx.fillStyle = pal.accent; ctx.font = "bold 12px system-ui"; ctx.fillText(`AI BY @${ai.seller.toUpperCase()}`, 180, 310);
     return c.toDataURL("image/png");
   }
   document.getElementById("ai-generate-btn")?.addEventListener("click", () => {
     const p = getPlatformData(), ai = p.customAIs.find((x) => x.id === state.studio.selectedAiId); if (!ai) return;
-    const promptText = document.getElementById("ai-prompt-input").value.trim() || "cool vibe", statusEl = document.getElementById("ai-status-msg");
+    const promptText = document.getElementById("ai-prompt-input").value.trim() || "cool cat", statusEl = document.getElementById("ai-status-msg");
     if (ai.seller !== state.user) {
       const tax = Math.max(1, Math.round(ai.price * ((p.taxPercent ?? 30) / 100)));
       if (!confirm(`Generate with "${ai.name}" by @${ai.seller} for ${ai.price} Crowns?\n(Creator: ${ai.price - tax} • Tax: ${tax})`)) return;
@@ -1407,7 +1427,7 @@
     }
     const url = generateAdaptiveAIArtwork(ai, promptText, sampleObjectSurfaceBrightness()), aiObj = { id: uid("aiart_"), title: `${ai.name}: ${promptText}`, imgSrc: url };
     const users = getUsers(), buyer = ensureUserFields(users[state.user]); buyer.ownedImages.push(aiObj); saveUsers(users);
-    if (statusEl) { statusEl.textContent = `✨ Generated & saved to your Collection!`; statusEl.style.color = "#4ade80"; }
+    if (statusEl) { statusEl.textContent = `Generated & saved to your Collection.`; statusEl.style.color = "#4ade80"; }
     if (state.meas.objDims) { const img = new Image(); img.onload = () => { showView("studio"); addImageLayer(img, aiObj.title, null, true); }; img.src = url; }
   });
   document.getElementById("publish-ai-form")?.addEventListener("submit", (e) => {
@@ -1428,7 +1448,12 @@
     const curEmail = (state.email || "").trim().toLowerCase();
     return curEmail === targetEmail;
   }
-  function syncOwnerNavVisibility() { const btn = document.getElementById("nav-owner-btn"); if (btn) btn.hidden = !isOwnerEmailMatch(); }
+  function syncOwnerNavVisibility() {
+    const isOwner = isOwnerEmailMatch();
+    const btn = document.getElementById("nav-owner-btn"), mobBtn = document.getElementById("mob-owner-btn");
+    if (btn) btn.hidden = !isOwner;
+    if (mobBtn) mobBtn.hidden = !isOwner;
+  }
   function triggerSecretOwnerEntry() {
     if (!state.user) return; const p = getPlatformData();
     if (OWNER_EMAIL && !isOwnerEmailMatch()) return;
@@ -1448,9 +1473,9 @@
     if (dashBox) dashBox.hidden = !_ownerUnlocked;
     if (!_ownerUnlocked) return;
 
-    document.getElementById("eco-stage-badge").textContent = "🔒 Locked (1,000 Free Crowns Sandbox)";
+    document.getElementById("eco-stage-badge").textContent = "Locked (Sandbox)";
     const finBtn = document.getElementById("toggle-eco-stage-btn");
-    finBtn.textContent = "🔒 Real-Money Locked (Server Ledger Required)";
+    finBtn.textContent = "Real-Money Locked (Server Ledger Required)";
     finBtn.className = "btn btn-full btn-outline";
     const payLockBadge = document.getElementById("stage-lock-payouts-badge"); if (payLockBadge) payLockBadge.hidden = false;
 
@@ -1477,7 +1502,7 @@
       const tog = document.createElement("button"); tog.className = "btn btn-mini active";
       tog.textContent = ad.status === "active" ? "Pause" : "Resume";
       tog.addEventListener("click", () => { const plat = getPlatformData(), t = plat.ads.find((x) => x.id === ad.id); if (t) { t.status = t.status === "active" ? "paused" : "active"; savePlatformData(plat); pushOwnerPlatformToCloud(plat); refreshOwnerView(); } });
-      const del = document.createElement("button"); del.className = "btn btn-mini btn-danger-mini"; del.textContent = "🗑️";
+      const del = document.createElement("button"); del.className = "btn btn-mini btn-danger-mini"; del.innerHTML = uiIcon("trash");
       del.addEventListener("click", () => { const plat = getPlatformData(); plat.ads = plat.ads.filter((x) => x.id !== ad.id); savePlatformData(plat); pushOwnerPlatformToCloud(plat); refreshOwnerView(); });
       ctrls.append(tog, del); row.appendChild(ctrls); list.appendChild(row);
     });
@@ -1488,20 +1513,20 @@
     const p = getPlatformData(), h = typeof window.getHubData === "function" ? window.getHubData() : { bots: [], articles: [], apps: [] };
     const s = typeof window.getServersData === "function" ? window.getServersData() : { servers: [] };
     const allItems = [
-      ...p.officialCatalog.map((x) => ({ id: x.id, label: `👑 ${x.name}`, sub: "Official ✓" })),
-      ...p.marketItems.map((x) => ({ id: x.id, label: `🎨 ${x.title}`, sub: `Design by @${x.seller}` })),
-      ...p.packs.map((x) => ({ id: x.id, label: `🎴 ${x.title}`, sub: `Pack by @${x.seller}` })),
-      ...h.bots.map((x) => ({ id: x.id, label: `${x.emoji} ${x.name}`, sub: `Bot by @${x.creator}` })),
-      ...h.articles.map((x) => ({ id: x.id, label: `📰 ${x.title}`, sub: `Issue by @${x.author}` })),
-      ...h.apps.map((x) => ({ id: x.id, label: `🚀 ${x.title}`, sub: `App by @${x.creator}` })),
-      ...s.servers.map((x) => ({ id: x.id, label: `${x.icon} ${x.name}`, sub: `Guild by @${x.owner}` })),
+      ...p.officialCatalog.map((x) => ({ id: x.id, label: x.name, sub: "Official" })),
+      ...p.marketItems.map((x) => ({ id: x.id, label: x.title, sub: `Design by @${x.seller}` })),
+      ...p.packs.map((x) => ({ id: x.id, label: x.title, sub: `Pack by @${x.seller}` })),
+      ...h.bots.map((x) => ({ id: x.id, label: x.name, sub: `Bot by @${x.creator}` })),
+      ...h.articles.map((x) => ({ id: x.id, label: x.title, sub: `Issue by @${x.author}` })),
+      ...h.apps.map((x) => ({ id: x.id, label: x.title, sub: `App by @${x.creator}` })),
+      ...s.servers.map((x) => ({ id: x.id, label: x.name, sub: `Guild by @${x.owner}` })),
     ];
     allItems.forEach((it) => {
       const marked = isMarked(it.id), row = document.createElement("div");
       row.className = "owner-item-row" + (marked ? " owner-marked-card" : "");
       row.innerHTML = `<div><strong>${escHtml(it.label)}</strong> <small class="muted">(${escHtml(it.sub)})</small></div>`;
       const btn = document.createElement("button"); btn.className = "btn btn-mini " + (marked ? "active" : "");
-      btn.textContent = marked ? "⭐ Marked Visible (Remove)" : "☆ Put Visibility Mark";
+      btn.textContent = marked ? "Marked (Remove)" : "Mark Visible";
       btn.addEventListener("click", () => {
         const plat = getPlatformData(); if (!Array.isArray(plat.markedItemIds)) plat.markedItemIds = [];
         if (plat.markedItemIds.includes(it.id)) plat.markedItemIds = plat.markedItemIds.filter((x) => x !== it.id);
@@ -1514,7 +1539,7 @@
   }
 
   document.getElementById("toggle-eco-stage-btn")?.addEventListener("click", () => {
-    alert("Real-money Top-Ups and DevEx Cash-Outs remain locked in Stage 1 until user balances, atomic purchases, payment webhooks, and payout processing move to the server.");
+    alert("Real-money Top-Ups and DevEx Cash-Outs remain locked until user balances, atomic purchases, payment webhooks, and payout processing are moved to the server.");
   });
 
   document.getElementById("owner-pass-form")?.addEventListener("submit", async (e) => {
@@ -1540,7 +1565,7 @@
       }
       if (isLocalhost() && (res.status === 404 || res.status === 405)) {
         if (!pass || pass.length < 4) { msg.textContent = "Enter passcode (4+ chars) for local preview."; msg.style.color = "#ff453a"; return; }
-        const p = getPlatformData(); if (OWNER_EMAIL && email !== OWNER_EMAIL.toLowerCase()) { msg.textContent = "⛔ Wrong Email ID."; msg.style.color = "#ff453a"; return; }
+        const p = getPlatformData(); if (OWNER_EMAIL && email !== OWNER_EMAIL.toLowerCase()) { msg.textContent = "Wrong Email ID."; msg.style.color = "#ff453a"; return; }
         p.mainOwnerEmail = OWNER_EMAIL ? OWNER_EMAIL.toLowerCase() : email; savePlatformData(p);
         _ownerUnlocked = true; _ownerToken = "LOCAL_OWNER"; _ownerAttempts = 0; _ownerSetupTriggered = false;
         document.getElementById("owner-pass-input").value = ""; msg.textContent = ""; syncOwnerNavVisibility(); refreshOwnerView(); return;
@@ -1589,7 +1614,7 @@
         if (safeDl) { h.apps.unshift({ id: uid("sd_"), title: base, creator: "Official", guild: "web", tag: ext.toUpperCase(), price: 25, desc: `Sunday Drop (${license}${countdown ? " • " + countdown : ""}${slots ? ` • ${slots} Commission Slots` : ""})`, fileUrl: safeDl, fileName: file.name, isOfficial: true, upvotes: 1, comments: [] }); added++; }
       }
     }
-    if (h) window.saveHubData(h); p.transactions.unshift(`📦 Sunday Drop (${added} Official ✓ items)`);
+    if (h) window.saveHubData(h); p.transactions.unshift(`Sunday Drop (${added} Official items)`);
     savePlatformData(p); pushOwnerPlatformToCloud(p); addAuditLog(`Sunday Drop (${added} items)`);
     e.target.reset(); refreshOwnerView(); syncWalletUI(); alert(`Launched Sunday Drop with ${added} items!`);
   });
@@ -1606,7 +1631,7 @@
         const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "Approve"; b.disabled = !isUnlocked; ctrls.appendChild(b);
       }
       if (req.status === "APPROVED") {
-        const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "Mark PAID ✓"; b.disabled = !isUnlocked; ctrls.appendChild(b);
+        const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "Mark PAID"; b.disabled = !isUnlocked; ctrls.appendChild(b);
       }
       if (req.status === "PENDING_REVIEW" || req.status === "Pending" || req.status === "APPROVED") {
         const b = document.createElement("button"); b.className = "btn btn-mini btn-danger-mini"; b.textContent = "Reject"; b.disabled = !isUnlocked; ctrls.appendChild(b);
@@ -1622,8 +1647,8 @@
     loadFileImage(file, (img) => {
       const safe = safeImgUrl(img.src); if (!safe) return;
       const p = getPlatformData(); p.officialCatalog.unshift({ id: uid("off_"), name: title, price, maxCopies: copies, remaining: copies, isBuiltin: false, isOfficial: true, imgSrc: safe });
-      p.transactions.unshift(`👑 Official ✓ "${title}" published (${price} Crowns)`); savePlatformData(p); pushOwnerPlatformToCloud(p);
-      addAuditLog(`Published Official ✓ "${title}"`); e.target.reset(); refreshOwnerView(); syncWalletUI();
+      p.transactions.unshift(`Official "${title}" published (${price} Crowns)`); savePlatformData(p); pushOwnerPlatformToCloud(p);
+      addAuditLog(`Published Official "${title}"`); e.target.reset(); refreshOwnerView(); syncWalletUI();
     });
   });
 
@@ -1631,7 +1656,7 @@
     const list = document.getElementById("owner-catalog-list"), p = getPlatformData(); if (!list) return; list.innerHTML = "";
     p.officialCatalog.forEach((item) => {
       const row = document.createElement("div"); row.className = "owner-item-row";
-      row.innerHTML = `<div><strong>${escHtml(item.name)}</strong> <span class="official-badge">Official ✓</span></div>`;
+      row.innerHTML = `<div><strong>${escHtml(item.name)}</strong> <span class="official-badge">Official</span></div>`;
       const ctrls = document.createElement("div"); ctrls.className = "owner-item-controls";
       const pInp = document.createElement("input"); pInp.type = "number"; pInp.min = 0; pInp.value = item.price;
       const cInp = document.createElement("input"); cInp.type = "number"; cInp.min = 0; cInp.value = item.remaining;
@@ -1643,7 +1668,7 @@
       const coinLbl = document.createElement("span"); coinLbl.innerHTML = COIN_HTML;
       ctrls.append(coinLbl, pInp, document.createTextNode("Stock:"), cInp, saveBtn);
       if (!item.isBuiltin) {
-        const delBtn = document.createElement("button"); delBtn.className = "btn btn-mini btn-danger-mini"; delBtn.textContent = "🗑️";
+        const delBtn = document.createElement("button"); delBtn.className = "btn btn-mini btn-danger-mini"; delBtn.innerHTML = uiIcon("trash");
         delBtn.addEventListener("click", () => { const plat = getPlatformData(); plat.officialCatalog = plat.officialCatalog.filter((x) => x.id !== item.id); savePlatformData(plat); pushOwnerPlatformToCloud(plat); refreshOwnerView(); });
         ctrls.appendChild(delBtn);
       }
@@ -1788,7 +1813,7 @@
     for (let i = state.studio.layers.length - 1; i >= 0; i--) {
       const l = state.studio.layers[i], row = document.createElement("div"); row.className = "layer-row" + (l.id === state.studio.selectedId ? " selected" : "");
       const meta = document.createElement("div"); meta.className = "layer-meta"; meta.innerHTML = `<strong>${escHtml(l.name)}</strong><span class="muted small">${l.type === "stroke" ? "Brush Doodle" : state.studio.cmPerPx ? `${(l.w * state.studio.cmPerPx).toFixed(1)} × ${(l.h * state.studio.cmPerPx).toFixed(1)} cm` : ""}</span>`;
-      const del = document.createElement("button"); del.className = "btn btn-mini btn-danger-mini"; del.textContent = "✕";
+      const del = document.createElement("button"); del.className = "btn btn-mini btn-danger-mini"; del.textContent = "Remove";
       del.addEventListener("click", (ev) => { ev.stopPropagation(); state.studio.layers = state.studio.layers.filter((x) => x.id !== l.id); if (state.studio.selectedId === l.id) state.studio.selectedId = null; refreshLayersUI(); refreshSelectedPropsUI(); });
       row.append(meta, del); row.addEventListener("click", () => { if (l.type !== "stroke") { state.studio.selectedId = l.id; setStudioTool("select"); } refreshLayersUI(); refreshSelectedPropsUI(); });
       list.appendChild(row);
@@ -1960,9 +1985,9 @@
   function setSonarBarsState(idx = -1, vis = false) { document.querySelectorAll(".sonar-bars").forEach((w) => { w.hidden = !vis; w.querySelectorAll("span").forEach((b, i) => b.classList.toggle("chirping", i === idx)); }); }
   async function detectLidarSupport() {
     if ("xr" in navigator && typeof navigator.xr.isSessionSupported === "function") {
-      try { if (await navigator.xr.isSessionSupported("immersive-ar")) { depthState.hasWebXRLidar = true; updateDepthModePills("LiDAR / WebXR Ready", true); return; } } catch {}
+      try { if (await navigator.xr.isSessionSupported("immersive-ar")) { depthState.hasWebXRLidar = true; updateDepthModePills("LiDAR Ready", true); return; } } catch {}
     }
-    depthState.hasWebXRLidar = false; updateDepthModePills("No LiDAR • 5-Chirp Sonar", false);
+    depthState.hasWebXRLidar = false; updateDepthModePills("5-Chirp Sonar", false);
   }
   async function tryLidarDepthScan() {
     const gl = document.getElementById("xr-depth-canvas").getContext("webgl", { xrCompatible: true }); if (!gl) throw new Error("No WebGL");
@@ -1999,11 +2024,11 @@
     setSonarBarsState(-1, true); const t0 = ctx.currentTime + 0.08;
     for (let k = 0; k < N; k++) {
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(t0 + k * GAP);
-      setTimeout(() => { setSonarBarsState(k, true); updateDepthReadouts(`Emitting low-frequency chirp <strong>${k + 1}/${N}</strong> (${F0}–${F1} Hz)...`); }, Math.round((0.08 + k * GAP) * 1000));
+      setTimeout(() => { setSonarBarsState(k, true); updateDepthReadouts(`Chirp <strong>${k + 1}/${N}</strong> (${F0}-${F1} Hz)...`); }, Math.round((0.08 + k * GAP) * 1000));
     }
     await new Promise((r) => setTimeout(r, Math.round((0.08 + N * GAP + 0.22) * 1000)));
     if (rec) rec.disconnect(); if (mic) mic.getTracks().forEach((t) => t.stop()); setSonarBarsState(-1, false);
-    if (!mic || !chunks.length) { await ctx.close(); return "🔊 Played 5 low-frequency chirps (allow mic for echo depth)."; }
+    if (!mic || !chunks.length) { await ctx.close(); return "Played 5 chirps (allow mic for echo depth)."; }
     const pcm = new Float32Array(chunks.reduce((s, a) => s + a.length, 0)); let off = 0; chunks.forEach((a) => { pcm.set(a, off); off += a.length; });
     const ws = Math.floor(GAP * sr), minL = Math.floor(0.0012 * sr), maxL = Math.floor(0.014 * sr), dists = []; let ratioSum = 0;
     for (let k = 0; k < N; k++) {
@@ -2014,14 +2039,14 @@
       const rat = ep / dp; ratioSum += rat; if (el > 0 && rat > 0.14) dists.push((((el / sr) * 343) / 2) * 100);
     }
     await ctx.close();
-    if (dists.length > 0) { dists.sort((a, b) => a - b); const med = dists[Math.floor(dists.length / 2)]; return `🔊 5-Chirp Depth Idea: <strong>~${med.toFixed(0)} cm</strong> (${med < 50 ? "Close" : med < 110 ? "Medium" : "Far"}).`; }
-    return `🔊 5 chirps complete • Proximity: <strong>${ratioSum / N > 0.25 ? "Close (~30–60 cm)" : "Open / Far (>80 cm)"}</strong>.`;
+    if (dists.length > 0) { dists.sort((a, b) => a - b); const med = dists[Math.floor(dists.length / 2)]; return `Depth: <strong>~${med.toFixed(0)} cm</strong> (${med < 50 ? "Close" : med < 110 ? "Medium" : "Far"}).`; }
+    return `5 chirps complete • Proximity: <strong>${ratioSum / N > 0.25 ? "Close (~30-60 cm)" : "Open / Far (>80 cm)"}</strong>.`;
   }
   document.querySelectorAll(".depth-scan-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       if (depthState.scanning) return; depthState.scanning = true; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = true));
       try {
-        if (depthState.hasWebXRLidar) { updateDepthReadouts("Starting LiDAR..."); try { const cm = await tryLidarDepthScan(); updateDepthReadouts(`🟢 LiDAR Depth: <strong>${cm.toFixed(1)} cm</strong>`); return; } catch { updateDepthModePills("No LiDAR • 5-Chirp Sonar", false); } }
+        if (depthState.hasWebXRLidar) { updateDepthReadouts("Starting LiDAR..."); try { const cm = await tryLidarDepthScan(); updateDepthReadouts(`LiDAR Depth: <strong>${cm.toFixed(1)} cm</strong>`); return; } catch { updateDepthModePills("5-Chirp Sonar", false); } }
         updateDepthReadouts(await runAcousticChirpScan());
       } finally { depthState.scanning = false; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = false)); }
     });
@@ -2045,6 +2070,7 @@
   }
 
   window.COIN_HTML = COIN_HTML;
+  window.uiIcon = uiIcon;
   window.state = state;
   window.uid = uid;
   window.storeGet = storeGet;
