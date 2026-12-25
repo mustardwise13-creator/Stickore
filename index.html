@@ -349,6 +349,7 @@
       </main>
 
       <!-- ISOLATED PER-GUILD CODESPACE, WRITER & WHITEBOARD -->
+      <!-- ISOLATED PER-GUILD CODESPACE, DOCS, TASKS & WHITEBOARD -->
       <main id="spaces-view" class="view studio-view-wrap" hidden>
         <div class="codespace-shell">
           <aside class="srv-rail apple-glass" id="sp-guild-rail"></aside>
@@ -365,88 +366,146 @@
               <select id="sp-project-select"></select>
             </label>
             <div class="btn-row">
-              <button type="button" id="sp-new-project-btn" class="btn btn-mini active">+ Project</button>
-              <button type="button" id="sp-new-file-btn" class="btn btn-mini">+ File</button>
+              <button type="button" id="sp-new-project-btn" class="btn btn-mini active">+ Proj</button>
+              <button type="button" id="sp-rename-project-btn" class="btn btn-mini">Rename</button>
+              <button type="button" id="sp-del-project-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
             </div>
-            <span class="group-label" style="margin-top:6px;">Files (This Guild Only)</span>
+            <div class="btn-row">
+              <button type="button" id="sp-new-file-btn" class="btn btn-mini">+ File</button>
+              <label class="btn btn-mini file-btn">Import<input type="file" id="sp-import-file-input" accept=".html,.css,.js,.json,.md,.txt,image/*" hidden /></label>
+            </div>
+            <input type="text" id="sp-file-filter" placeholder="Filter files..." style="padding:6px 9px;font-size:0.78rem;" />
+            <span class="group-label">Files</span>
             <div id="sp-file-list" class="srv-channels"></div>
+            <span class="group-label" style="margin-top:8px;">Guild Snippets</span>
+            <div id="sp-snippets-list" class="srv-channels"></div>
           </aside>
 
           <section class="card sp-main apple-glass">
             <div class="sp-topbar">
-              <div class="tool-toggle segmented" id="sp-mode-tabs">
+              <div class="tool-toggle segmented sp-tabs-5" id="sp-mode-tabs">
                 <button type="button" class="btn btn-toggle active" data-sp-mode="code"><svg class="ui-ico"><use href="#ico-code"></use></svg> Code</button>
                 <button type="button" class="btn btn-toggle" data-sp-mode="write"><svg class="ui-ico"><use href="#ico-pen"></use></svg> Write</button>
                 <button type="button" class="btn btn-toggle" data-sp-mode="draw"><svg class="ui-ico"><use href="#ico-palette"></use></svg> Draw</button>
+                <button type="button" class="btn btn-toggle" data-sp-mode="tasks"><svg class="ui-ico"><use href="#ico-layers"></use></svg> Tasks</button>
                 <button type="button" class="btn btn-toggle" data-sp-mode="publish"><svg class="ui-ico"><use href="#ico-rocket"></use></svg> Publish</button>
               </div>
             </div>
 
+            <!-- 1. CODE -->
             <div id="sp-pane-code" class="sp-pane">
               <div class="sp-code-split">
                 <div class="sp-editor-col">
-                  <div class="sp-subbar">
+                  <div class="sp-subbar" style="flex-wrap:wrap;">
                     <strong id="sp-active-filename">index.html</strong>
-                    <div style="display:flex;gap:6px;align-items:center;">
+                    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
                       <span id="sp-save-status" class="muted small">Saved</span>
+                      <button type="button" id="sp-find-toggle-btn" class="btn btn-mini">Find</button>
+                      <button type="button" id="sp-format-btn" class="btn btn-mini">Format</button>
+                      <button type="button" id="sp-rename-file-btn" class="btn btn-mini">Rename</button>
+                      <button type="button" id="sp-dup-file-btn" class="btn btn-mini">Dup</button>
                       <button type="button" id="sp-del-file-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
                       <button type="button" id="sp-run-btn" class="btn btn-primary btn-mini"><svg class="ui-ico"><use href="#ico-play"></use></svg> Run</button>
                     </div>
+                  </div>
+                  <div id="sp-find-bar" class="sp-subbar" style="gap:6px;" hidden>
+                    <input type="text" id="sp-find-inp" placeholder="Find..." style="padding:5px 8px;font-size:0.78rem;" />
+                    <input type="text" id="sp-replace-inp" placeholder="Replace..." style="padding:5px 8px;font-size:0.78rem;" />
+                    <button type="button" id="sp-find-next-btn" class="btn btn-mini">Next</button>
+                    <button type="button" id="sp-replace-all-btn" class="btn btn-mini">All</button>
                   </div>
                   <div class="sp-editor-wrap">
                     <pre id="sp-line-nums" class="sp-line-nums">1</pre>
                     <textarea id="sp-code-editor" class="sp-code-editor" spellcheck="false"></textarea>
                     <img id="sp-file-img-preview" class="sp-file-img-preview" alt="Saved sketch" hidden />
                   </div>
+                  <div class="sp-subbar" style="flex-wrap:wrap;gap:6px;">
+                    <select id="sp-snapshot-select" style="flex:1;min-width:140px;padding:5px 8px;font-size:0.78rem;"><option value="">No snapshots yet</option></select>
+                    <button type="button" id="sp-save-snap-btn" class="btn btn-mini">Snapshot</button>
+                    <button type="button" id="sp-restore-snap-btn" class="btn btn-mini">Restore</button>
+                  </div>
                 </div>
                 <div class="sp-preview-col">
-                  <div class="sp-subbar"><strong>Live Preview</strong><span class="muted small">Sandboxed</span></div>
-                  <iframe id="sp-preview-frame" sandbox="allow-scripts" class="sp-preview-frame"></iframe>
+                  <div class="sp-subbar" style="flex-wrap:wrap;">
+                    <strong>Live Preview</strong>
+                    <div style="display:flex;gap:5px;align-items:center;">
+                      <label class="checkbox-row small"><input type="checkbox" id="sp-autorun-chk" checked /><span>Auto</span></label>
+                      <button type="button" class="btn btn-mini active" data-sp-vp="desktop">Desk</button>
+                      <button type="button" class="btn btn-mini" data-sp-vp="tablet">Tab</button>
+                      <button type="button" class="btn btn-mini" data-sp-vp="phone">Phone</button>
+                    </div>
+                  </div>
+                  <div style="width:100%;height:100%;display:flex;overflow:auto;background:#0b0b0d;border-radius:12px;">
+                    <iframe id="sp-preview-frame" sandbox="allow-scripts" class="sp-preview-frame"></iframe>
+                  </div>
                   <div class="sp-terminal-wrap">
-                    <div class="sp-terminal-head"><span>Terminal / Console</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small" style="padding:2px 6px;">Clear</button></div>
+                    <div class="sp-terminal-head"><span>Terminal / Console (Arrow Up/Down history)</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small" style="padding:2px 6px;">Clear</button></div>
                     <div id="sp-terminal-out" class="sp-terminal-out"></div>
                     <form id="sp-terminal-form" class="sp-terminal-form">
                       <span>$</span>
-                      <input type="text" id="sp-terminal-input" placeholder="help, ls, run, touch notes.md..." />
+                      <input type="text" id="sp-terminal-input" placeholder="help, ls, grep, wc, snapshot, export..." />
                     </form>
                   </div>
                 </div>
               </div>
             </div>
 
+            <!-- 2. WRITE (Multi-Doc Notebook) -->
             <div id="sp-pane-write" class="sp-pane" hidden>
               <div class="sp-subbar" style="flex-wrap:wrap;">
-                <input type="text" id="sp-doc-title" placeholder="Document Title..." style="flex:2;min-width:160px;font-weight:700;" />
-                <div class="btn-row" style="flex:0;">
-                  <button type="button" class="btn btn-mini" data-md-fmt="h1">H1</button>
-                  <button type="button" class="btn btn-mini" data-md-fmt="h2">H2</button>
-                  <button type="button" class="btn btn-mini" data-md-fmt="bold">B</button>
-                  <button type="button" class="btn btn-mini" data-md-fmt="code">{ }</button>
-                  <button type="button" class="btn btn-mini" data-md-fmt="check">Task</button>
-                </div>
+                <select id="sp-doc-select" style="width:auto;max-width:170px;padding:6px 8px;font-size:0.78rem;"></select>
+                <button type="button" id="sp-new-doc-btn" class="btn btn-mini">+ Doc</button>
+                <button type="button" id="sp-del-doc-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
+                <input type="text" id="sp-doc-title" placeholder="Document Title..." style="flex:2;min-width:140px;font-weight:700;" />
                 <button type="button" id="sp-doc-template-btn" class="btn btn-mini">Template</button>
                 <button type="button" id="sp-doc-save-file-btn" class="btn btn-primary btn-mini">Save README.md</button>
                 <button type="button" id="sp-doc-dl-btn" class="btn btn-mini">.md</button>
               </div>
+              <div class="sp-subbar" style="flex-wrap:wrap;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-mini" data-md-fmt="h1">H1</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="h2">H2</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="bold">B</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="italic">I</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="quote">Quote</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="code">Code</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="check">Task</button>
+                  <button type="button" class="btn btn-mini" data-md-fmt="table">Table</button>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-mini" data-sp-wlayout="edit">Edit</button>
+                  <button type="button" class="btn btn-mini active" data-sp-wlayout="split">Split</button>
+                  <button type="button" class="btn btn-mini" data-sp-wlayout="preview">Read</button>
+                </div>
+              </div>
               <div id="sp-doc-stats" class="muted small">0 words</div>
-              <div class="sp-write-split">
+              <div id="sp-write-split" class="sp-write-split">
                 <textarea id="sp-doc-editor" class="sp-doc-editor" placeholder="Write specs, articles, scripts, or lyrics for this Guild..."></textarea>
                 <div id="sp-doc-preview" class="reader-body"></div>
               </div>
             </div>
 
+            <!-- 3. DRAW & WHITEBOARD -->
             <div id="sp-pane-draw" class="sp-pane" hidden>
               <div class="sp-subbar" style="flex-wrap:wrap;">
-                <div class="btn-row" style="flex:0;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-mini active" data-draw-tool="pen">Pen</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="highlighter">Mark</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="line">Line</button>
+                  <button type="button" class="btn btn-mini" data-draw-tool="arrow">Arrow</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="rect">Box</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="circle">Circle</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="text">Stamp</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="eraser">Erase</button>
+                  <button type="button" id="sp-draw-sym-btn" class="btn btn-mini" title="Mirror horizontally">Mirror</button>
                 </div>
-                <input type="color" id="sp-draw-color" value="#38bdf8" style="width:42px;height:30px;" />
-                <label class="inline-prop">Size (<span id="sp-draw-size-val">4</span>)<input type="range" id="sp-draw-size" min="2" max="26" value="4" /></label>
+                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                  <div id="sp-draw-swatches" style="display:flex;gap:4px;"></div>
+                  <input type="color" id="sp-draw-color" value="#38bdf8" style="width:36px;height:28px;" />
+                  <label class="inline-prop">Size (<span id="sp-draw-size-val">4</span>)<input type="range" id="sp-draw-size" min="2" max="26" value="4" /></label>
+                </div>
+              </div>
+              <div class="sp-subbar" style="flex-wrap:wrap;">
                 <select id="sp-draw-grid" style="width:auto;padding:5px 8px;font-size:0.78rem;">
                   <option value="dot">Dot Grid</option>
                   <option value="blueprint">Blueprint Grid</option>
@@ -456,14 +515,35 @@
                   <option value="dark">Solid Dark</option>
                 </select>
                 <input type="text" id="sp-draw-text-inp" placeholder="Stamp label" style="width:110px;padding:5px 8px;font-size:0.78rem;" />
+                <label class="btn btn-mini file-btn">Ref Image<input type="file" id="sp-draw-ref-input" accept="image/*" hidden /></label>
                 <button type="button" id="sp-draw-undo-btn" class="btn btn-mini">Undo</button>
+                <button type="button" id="sp-draw-redo-btn" class="btn btn-mini">Redo</button>
                 <button type="button" id="sp-draw-clear-btn" class="btn btn-mini btn-danger-mini">Clear</button>
                 <button type="button" id="sp-draw-save-file-btn" class="btn btn-primary btn-mini">Save to Project</button>
                 <button type="button" id="sp-draw-dl-btn" class="btn btn-mini">PNG</button>
               </div>
-              <div class="canvas-wrap"><canvas id="sp-draw-canvas" width="880" height="470"></canvas></div>
+              <div class="canvas-wrap"><canvas id="sp-draw-canvas" width="880" height="450"></canvas></div>
             </div>
 
+            <!-- 4. TASKS (Mini Kanban Board) -->
+            <div id="sp-pane-tasks" class="sp-pane" hidden>
+              <form id="sp-add-task-form" class="sp-subbar" style="flex-direction:row;flex-wrap:wrap;">
+                <input type="text" id="sp-task-input" placeholder="Add a task for this Guild project..." style="flex:3;min-width:180px;" required />
+                <select id="sp-task-prio" style="flex:0 0 110px;">
+                  <option value="low">Low</option>
+                  <option value="med" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-mini">+ Add Task</button>
+              </form>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="splash-bar" style="flex:1;height:6px;"><div id="sp-task-progress-fill" class="splash-fill" style="width:0%;"></div></div>
+                <span id="sp-task-progress-txt" class="muted small">0/0 complete</span>
+              </div>
+              <div id="sp-kanban-board" class="sp-kanban-board"></div>
+            </div>
+
+            <!-- 5. PUBLISH & BUNDLE -->
             <div id="sp-pane-publish" class="sp-pane" hidden>
               <div class="sp-write-split">
                 <div class="control-group" style="border-top:none;padding-top:0;">
@@ -473,16 +553,18 @@
                   <label class="small">Price in Crowns (0 = Free)<input type="number" id="sp-pub-price" value="0" min="0" max="1000" /></label>
                   <div class="btn-row">
                     <button type="button" id="sp-export-html-btn" class="btn btn-secondary">Export .html</button>
-                    <button type="button" id="sp-pub-app-btn" class="btn btn-primary">Publish App to Market</button>
+                    <button type="button" id="sp-export-bundle-btn" class="btn btn-secondary">Export .json</button>
+                    <label class="btn btn-secondary file-btn">Import .json<input type="file" id="sp-import-bundle-input" accept=".json" hidden /></label>
                   </div>
                   <div class="btn-row">
-                    <button type="button" id="sp-pub-doc-btn" class="btn btn-secondary">Post Doc to Newsstand</button>
-                    <button type="button" id="sp-pub-art-btn" class="btn btn-secondary">Sell Sketch in Designs</button>
+                    <button type="button" id="sp-pub-app-btn" class="btn btn-primary">Publish App</button>
+                    <button type="button" id="sp-pub-doc-btn" class="btn btn-secondary">Post Doc</button>
+                    <button type="button" id="sp-pub-art-btn" class="btn btn-secondary">Sell Sketch</button>
                   </div>
                   <button type="button" id="sp-share-srv-btn" class="btn btn-secondary btn-full">Share WIP to Guild Server</button>
                 </div>
                 <div class="control-group" style="border-top:none;padding-top:0;">
-                  <span class="group-label">Guild Space Summary</span>
+                  <span class="group-label">Project Readiness Summary</span>
                   <div id="sp-pub-assets-list" class="layers-list"></div>
                 </div>
               </div>
@@ -490,7 +572,6 @@
           </section>
         </div>
       </main>
-
       <!-- MARKETPLACE (5 PARTS) -->
       <main id="sellers-view" class="view" hidden>
         <div class="copyright-inline">
