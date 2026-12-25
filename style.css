@@ -529,3 +529,12 @@ canvas { display: block; max-width: 100%; height: auto; touch-action: none; curs
   }
   .mob-nav-btn.active { color: #ffffff; background: var(--surface-2); }
 }
+/* Guild Spaces v2 Extras */
+.sp-topbar .tool-toggle.sp-tabs-5 { grid-template-columns: repeat(5, 1fr); }
+.sp-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); cursor: pointer; padding: 0; }
+.sp-kanban-board { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 0; overflow-y: auto; }
+.sp-kanban-col { background: rgba(255,255,255,0.03); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1020px) {
+  .sp-topbar .tool-toggle.sp-tabs-5 { grid-template-columns: repeat(3, 1fr); }
+  .sp-kanban-board { grid-template-columns: minmax(0, 1fr); }
+}
