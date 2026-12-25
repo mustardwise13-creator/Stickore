@@ -387,7 +387,18 @@
     const tb = document.getElementById("stage-lock-topup-badge"), cb = document.getElementById("stage-lock-cashout-badge");
     if (tb) { tb.hidden = false; tb.textContent = "Test Mode"; }
     if (cb) { cb.hidden = false; cb.textContent = "Test Mode"; }
-    document.querySelectorAll(".topup-btn").forEach((b) => (b.disabled = false));
+   const TOPUP_PRODUCTS = {
+    100:  { kind: "topup", id: "topup_100",  label: "100 Spendable Crowns",   priceInr: 100, crowns: 100 },
+    500:  { kind: "topup", id: "topup_500",  label: "500 Spendable Crowns",   priceInr: 450, crowns: 500 },
+    1200: { kind: "topup", id: "topup_1200", label: "1,200 Spendable Crowns", priceInr: 999, crowns: 1200 },
+  };
+  document.querySelectorAll(".topup-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const amt = parseInt(btn.dataset.topup, 10);
+      const prod = TOPUP_PRODUCTS[amt];
+      if (prod) openRazorpayTestCheckout(prod);
+    });
+  });
     ["cashout-submit-btn", "cashout-amount", "cashout-dest", "cashout-clean-chk"].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = false; });
     const proBtn = document.getElementById("buy-creator-pro-btn");
     if (proBtn && u) {
