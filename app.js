@@ -461,7 +461,23 @@
       : `Minimum cash-out is ${MIN_CASHOUT_CROWNS} Earned Crowns.`;
   });
   document.getElementById("cashout-form")?.addEventListener("submit", (e) => {
-    e.preventDefault(); alert("Cash-Out stays locked until payouts and user balances move to the server.");
+    e.preventDefault();
+    const users = getUsers(), u = ensureUserFields(users[state.user]);
+    const amt = parseInt(document.getElementById("cashout-amount").value, 10) || 0;
+    const dest = document.getElementById("cashout-dest").value.trim();
+    if (amt < MIN_CASHOUT_CROWNS) { alert(`Minimum cash-out is ${MIN_CASHOUT_CROWNS} Earned Crowns.`); return; }
+    if (u.earnedStickers < amt) { alert(`Only ${u.earnedStickers} Earned Crowns are eligible.`); return; }
+    if (!dest) return;
+    const net = amt * PAYOUT_RATE_INR * (1 - CASHOUT_FEE_PCT);
+    u.earnedStickers -= amt; u.pendingPayoutCrowns += amt;
+    const p = getPlatformData();
+    p.payoutRequests.unshift({ id: uid("pay_"), username: state.user, crowns: amt, netInr: net.toFixed(2), dest, status: "TEST_PENDING", createdAt: new Date().toLocaleDateString() });
+    p.transactions.unshift(`[TEST] @${state.user} requested cash-out: ${amt} Crowns (Net ₹${net.toFixed(2)})`);
+    p.transactions = p.transactions.slice(0, 35);
+    saveUsers(users); savePlatformData(p); e.target.reset();
+    document.getElementById("cashout-preview").textContent = "Test cash-out submitted (no real payout sent).";
+    syncWalletUI();
+  });
   });
 
   /* NAVIGATION & MOBILE BOTTOM BAR */
