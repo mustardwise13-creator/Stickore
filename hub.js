@@ -1,5 +1,5 @@
 /* =========================================================
-   hub.js — Newsstand, 10 Guilds, Marketplace & Analytics
+   hub.js — Newsstand (1-Like-Per-User), Seller Gate & Credits
    ========================================================= */
 
 const STORAGE_HUB_KEY = "stickore_hub_v1";
@@ -25,7 +25,7 @@ window.STICKORE_PROFESSIONS = window.STICKORE_PROFESSIONS || [
 const hubState = { artFilter: "all", guildFilter: "all", marketSearch: "", activeBotId: null, botTrialsUsed: {}, chatHistories: {} };
 
 function escapeHtml(str) {
-  return String(str || "")
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -88,6 +88,66 @@ function getHubData() {
 }
 function saveHubData(d) { storeSet(STORAGE_HUB_KEY, JSON.stringify(d)); }
 window.getHubData = getHubData; window.saveHubData = saveHubData;
+
+/* =========================================================
+   ONE LIKE PER USER (Server-Enforced + Local Toggle Fallback)
+   ========================================================= */
+function getArticleLikeInfo(art) {
+  const plat = getPlatformData();
+  const u = getCurrentUserRecord();
+  const srv = plat.articleLikeState && plat.articleLikeState[art.id];
+  const localLiked = Boolean(u && Array.isArray(u.likedArticleIds) && u.likedArticleIds.includes(art.id));
+  if (srv && typeof srv.count === "number") {
+    return { count: Math.max(Number(art.likes) || 0, srv.count), likedByMe: Boolean(srv.likedByMe || localLiked) };
+  }
+  return { count: Number(art.likes) || 0, likedByMe: localLiked };
+}
+
+async function toggleArticleLikeOnce(artId) {
+  if (!state.user) return;
+  const users = getUsers(), u = ensureUserFields(users[state.user]);
+  const hub = getHubData(), art = hub.articles.find((x) => x.id === artId);
+  if (!art) return;
+
+  // Try server-authoritative toggle first when deployed on Cloudflare
+  if (typeof window.isLocalhost === "function" && !window.isLocalhost() && state.sessionToken && typeof window.authHeaders === "function") {
+    try {
+      const res = await fetch("/api/store?scope=community", {
+        method: "POST",
+        headers: window.authHeaders(false),
+        body: JSON.stringify({ action: "toggleArticleLike", payload: { articleId: artId } }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        const plat = getPlatformData();
+        if (!plat.articleLikeState) plat.articleLikeState = {};
+        plat.articleLikeState[artId] = { count: data.count, likedByMe: data.likedByMe };
+        savePlatformData(plat);
+        if (data.likedByMe) {
+          if (!u.likedArticleIds.includes(artId)) u.likedArticleIds.push(artId);
+        } else {
+          u.likedArticleIds = u.likedArticleIds.filter((id) => id !== artId);
+        }
+        saveUsers(users);
+        renderArticlesFeed();
+        return;
+      }
+    } catch {}
+  }
+
+  // Local toggle fallback (strictly max 1 like per user account)
+  const idx = u.likedArticleIds.indexOf(artId);
+  if (idx >= 0) {
+    u.likedArticleIds.splice(idx, 1);
+    art.likes = Math.max(0, (Number(art.likes) || 0) - 1);
+  } else {
+    u.likedArticleIds.push(artId);
+    art.likes = (Number(art.likes) || 0) + 1;
+  }
+  saveUsers(users);
+  saveHubData(hub);
+  renderArticlesFeed();
+}
 
 function isSubscribedTo(author) {
   if (!state.user || !author) return false;
@@ -164,16 +224,20 @@ function syncMySubPlanUI() {
   document.getElementById("my-sub-stats").textContent = `${subCount} Subscriber${subCount === 1 ? "" : "s"} • Journal Sub: ${price} Crowns`;
 }
 document.getElementById("save-sub-plan-btn")?.addEventListener("click", () => {
+  if (typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
   const price = Math.max(5, parseInt(document.getElementById("my-sub-price").value, 10) || 25);
   const h = getHubData(); h.creatorPlans[state.user] = price; saveHubData(h); syncMySubPlanUI(); renderCreatorsSubGrid();
 });
 document.getElementById("art-access")?.addEventListener("change", (e) => { document.getElementById("art-price-wrap").hidden = e.target.value !== "paid"; });
 
-document.getElementById("article-form")?.addEventListener("submit", (e) => {
+document.getElementById("article-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const access = document.getElementById("art-access").value;
+  if (access !== "free" && typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
+  if (typeof window.consumeDailyCredits === "function" && !(await window.consumeDailyCredits(1, "Publish Article"))) return;
   const journal = document.getElementById("art-journal")?.value.trim() || "stickore Journal";
   const title = document.getElementById("art-title").value.trim(), topic = document.getElementById("art-topic").value, guild = document.getElementById("art-guild")?.value || "writers";
-  const access = document.getElementById("art-access").value, previewPct = parseFloat(document.getElementById("art-preview-pct")?.value || "0.3");
+  const previewPct = parseFloat(document.getElementById("art-preview-pct")?.value || "0.3");
   const guildOnly = !!document.getElementById("art-guild-only")?.checked;
   const price = access === "paid" ? Math.max(1, parseInt(document.getElementById("art-price").value, 10) || 12) : 0;
   const body = document.getElementById("art-body").value.trim(); if (!title || !body) return;
@@ -190,7 +254,7 @@ document.querySelectorAll("[data-art-filter]").forEach((btn) => {
 function subscribeToCreator(author, subPrice) {
   if (isSubscribedTo(author)) return true;
   const taxPct = getPlatformData().taxPercent ?? 30, tax = Math.max(1, Math.round(subPrice * (taxPct / 100)));
-  if (!confirm(`Subscribe to @${author}'s Journal for ${subPrice} Crowns?\nUnlocks full articles & subscriber bots!\n(Creator: ${subPrice - tax} • Tax: ${tax})`)) return false;
+  if (!confirm(`Subscribe to @${author}'s Journal for ${subPrice} Crowns?\n(Creator: ${subPrice - tax} • Tax: ${tax})\n\nAll digital subscriptions are final once delivered.`)) return false;
   if (!purchaseWithStickers({ price: subPrice, sellerUsername: author, itemId: `sub_${author}`, label: `Journal Sub @${author}`, cat: "press" })) return false;
   const h = getHubData(); if (!Array.isArray(h.subscriptions[state.user])) h.subscriptions[state.user] = [];
   if (!h.subscriptions[state.user].includes(author)) h.subscriptions[state.user].push(author);
@@ -199,8 +263,7 @@ function subscribeToCreator(author, subPrice) {
 
 function openNewsstandReader(art) {
   const h = getHubData(), u = getCurrentUserRecord(), owned = u ? u.ownedItems : [];
-  const isAuthor = art.author === state.user;
-  const subPrice = h.creatorPlans[art.author] || 25;
+  const isAuthor = art.author === state.user, subPrice = h.creatorPlans[art.author] || 25;
   const guildBlocked = art.guildOnly && !isAuthor && !isGuildMember(art.guild);
   const paidUnlocked = isAuthor || art.access === "free" || isSubscribedTo(art.author) || (art.access === "paid" && owned.includes(art.id));
   const fullUnlocked = paidUnlocked && !guildBlocked;
@@ -209,47 +272,37 @@ function openNewsstandReader(art) {
   document.getElementById("reader-title").textContent = art.title;
   document.getElementById("reader-meta").textContent = `By @${art.author} • ${guildLabel(art.guild)} • ${Math.max(1, Math.ceil(art.body.split(/\s+/).length / 180))} min read`;
 
-  const bodyEl = document.getElementById("reader-body");
-  const pwWrap = document.getElementById("reader-paywall-wrap");
-  const blurTail = document.getElementById("reader-blurred-tail");
-  const actions = document.getElementById("paywall-actions");
+  const bodyEl = document.getElementById("reader-body"), pwWrap = document.getElementById("reader-paywall-wrap");
+  const blurTail = document.getElementById("reader-blurred-tail"), actions = document.getElementById("paywall-actions");
 
   if (fullUnlocked) {
-    bodyEl.hidden = false;
-    bodyEl.textContent = art.body;
-    pwWrap.hidden = true;
+    bodyEl.hidden = false; bodyEl.textContent = art.body; pwWrap.hidden = true;
   } else {
     const pct = typeof art.previewPct === "number" ? art.previewPct : 0.3;
     const cutIdx = pct <= 0 ? 0 : Math.max(40, Math.floor(art.body.length * pct));
     const freePart = art.body.slice(0, cutIdx);
-    const lockedPart = art.body.slice(cutIdx) || "Subscribe to read the rest of this investigative story and full journal archive.";
-
-    bodyEl.hidden = !freePart;
-    bodyEl.textContent = freePart ? freePart + "..." : "";
-    pwWrap.hidden = false;
-    blurTail.textContent = lockedPart + "\n\n" + lockedPart;
-
+    const lockedPart = art.body.slice(cutIdx) || "Subscribe to read the rest of this story and full journal archive.";
+    bodyEl.hidden = !freePart; bodyEl.textContent = freePart ? freePart + "..." : "";
+    pwWrap.hidden = false; blurTail.textContent = lockedPart + "\n\n" + lockedPart;
     actions.innerHTML = "";
     if (guildBlocked) {
       document.getElementById("paywall-heading").textContent = `Restricted to ${guildLabel(art.guild)} Members`;
-      document.getElementById("paywall-desc").textContent = `This journal restricts reading to members of ${guildLabel(art.guild)}. Join the Guild first.`;
+      document.getElementById("paywall-desc").textContent = `Join ${guildLabel(art.guild)} to read this issue.`;
       const gBtn = document.createElement("button"); gBtn.className = "btn btn-primary btn-full"; gBtn.textContent = "View Guilds";
       gBtn.addEventListener("click", () => { document.getElementById("article-reader-modal").hidden = true; document.querySelector('[data-market-part="guilds"]')?.click(); });
       actions.appendChild(gBtn);
     } else {
       document.getElementById("paywall-heading").textContent = `Subscribe to ${art.journal || "this Journal"} to read more`;
-      document.getElementById("paywall-desc").textContent = `You've reached the free preview limit. Subscribe to @${art.author}'s journal to unlock the full article.`;
-
+      document.getElementById("paywall-desc").textContent = `You reached the preview limit. Subscribe to @${art.author} to unlock.`;
       const subBtn = document.createElement("button"); subBtn.className = "btn btn-primary";
       subBtn.innerHTML = `Subscribe (${COIN_HTML} ${Number(subPrice) || 25})`;
       subBtn.addEventListener("click", () => { if (subscribeToCreator(art.author, subPrice)) openNewsstandReader(art); });
       actions.appendChild(subBtn);
-
       if (art.access === "paid" && art.price > 0) {
         const buyBtn = document.createElement("button"); buyBtn.className = "btn btn-secondary";
         buyBtn.innerHTML = `Buy Article (${COIN_HTML} ${Number(art.price) || 0})`;
         buyBtn.addEventListener("click", () => {
-          if (confirm(`Buy single issue "${art.title}" for ${art.price} Crowns?`) && purchaseWithStickers({ price: art.price, sellerUsername: art.author, itemId: art.id, label: `Issue: ${art.title}`, cat: "press" })) {
+          if (confirm(`Buy "${art.title}" for ${art.price} Crowns?\n\nAll digital purchases are final once delivered.`) && purchaseWithStickers({ price: art.price, sellerUsername: art.author, itemId: art.id, label: `Issue: ${art.title}`, cat: "press" })) {
             renderArticlesFeed(); openNewsstandReader(art);
           }
         });
@@ -288,11 +341,12 @@ function renderArticlesFeed() {
     const marked = isOwnerMarked(art.id), isAuthor = art.author === state.user;
     const unlocked = isAuthor || art.access === "free" || (art.access === "paid" && owned.includes(art.id)) || isSubscribedTo(art.author);
     const badgeTxt = art.access === "free" ? "FREE" : art.access === "sub-only" ? "SUB-ONLY" : `${COIN_HTML} ${Number(art.price) || 0}`;
+    const likeInfo = getArticleLikeInfo(art);
     const card = document.createElement("div"); card.className = "hub-card" + (marked ? " owner-marked-card" : "");
     card.innerHTML = `
       <div class="hub-card-top"><span class="tier-badge tier-Rare">${escapeHtml(art.journal || art.topic)}</span>${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}<span class="price-badge ${unlocked ? "owned" : ""}">${unlocked && art.access !== "free" ? "UNLOCKED" : badgeTxt}</span></div>
       <strong>${escapeHtml(art.title)}</strong>
-      <small class="muted">By @${escapeHtml(art.author)} • ${escapeHtml(guildLabel(art.guild))}${art.guildOnly ? " • Guild" : ""} • ${Number(art.likes) || 0} Likes</small>
+      <small class="muted">By @${escapeHtml(art.author)} • ${escapeHtml(guildLabel(art.guild))}${art.guildOnly ? " • Guild" : ""} • ${likeInfo.count} Likes</small>
       <p class="muted small">${escapeHtml(art.body.slice(0, 85))}...</p>`;
 
     const row = document.createElement("div"); row.className = "btn-row";
@@ -300,20 +354,26 @@ function renderArticlesFeed() {
     readBtn.innerHTML = `${hubSvg("news")} ${unlocked ? "Read Article" : "Read Preview"}`;
     readBtn.addEventListener("click", () => openNewsstandReader(art));
 
-    const likeBtn = document.createElement("button"); likeBtn.className = "btn btn-mini";
-    likeBtn.innerHTML = `${hubSvg("star")} ${Number(art.likes) || 0}`;
-    likeBtn.addEventListener("click", () => { const hub = getHubData(), t = hub.articles.find((x) => x.id === art.id); if (t) { t.likes++; saveHubData(hub); renderArticlesFeed(); } });
+    const likeBtn = document.createElement("button");
+    likeBtn.className = "btn btn-mini liked-btn" + (likeInfo.likedByMe ? " liked" : "");
+    likeBtn.title = likeInfo.likedByMe ? "Remove like (1 like per user)" : "Like article (1 like per user)";
+    likeBtn.innerHTML = `${hubSvg("star")} ${likeInfo.count}${likeInfo.likedByMe ? " Liked" : ""}`;
+    likeBtn.addEventListener("click", () => toggleArticleLikeOnce(art.id));
+
     row.append(readBtn, likeBtn); card.appendChild(row); feed.appendChild(card);
   });
 }
 document.getElementById("close-reader-modal")?.addEventListener("click", () => { document.getElementById("article-reader-modal").hidden = true; });
 
 /* PART 1: LOCAL AI BOTS */
-document.getElementById("bot-builder-form")?.addEventListener("submit", (e) => {
+document.getElementById("bot-builder-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const access = document.getElementById("bot-access").value;
+  if (access !== "free" && typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
+  if (typeof window.consumeDailyCredits === "function" && !(await window.consumeDailyCredits(1, "Publish Bot"))) return;
   const name = document.getElementById("bot-name").value.trim(), emoji = document.getElementById("bot-emoji").value.trim() || "AI";
   const role = document.getElementById("bot-role").value, guild = document.getElementById("bot-guild")?.value || "ai", greeting = document.getElementById("bot-greeting").value.trim();
-  const access = document.getElementById("bot-access").value, price = access === "paid" ? Math.max(1, parseInt(document.getElementById("bot-price").value, 10) || 20) : 0;
+  const price = access === "paid" ? Math.max(1, parseInt(document.getElementById("bot-price").value, 10) || 20) : 0;
   const rules = document.getElementById("bot-rules").value.trim().split("\n").map((l) => { const p = l.split("=>"); return p.length >= 2 ? { key: p[0].trim().toLowerCase(), reply: p.slice(1).join("=>").trim() } : null; }).filter((r) => r && r.key && r.reply);
   if (!name || !rules.length) { alert("Add at least 1 rule: keyword => reply"); return; }
   const h = getHubData(); if (!h.creatorPlans[state.user]) h.creatorPlans[state.user] = 25;
@@ -361,7 +421,7 @@ document.getElementById("bot-chat-form")?.addEventListener("submit", (e) => {
     const used = hubState.botTrialsUsed[bot.id] || 0;
     if (used >= 2) {
       if (bot.access === "sub-only") { if (!subscribeToCreator(bot.creator, getHubData().creatorPlans[bot.creator] || 25)) return; }
-      else { if (!confirm(`Unlock ${bot.name} for ${bot.price} Crowns?`) || !purchaseWithStickers({ price: bot.price, sellerUsername: bot.creator, itemId: bot.id, label: `Bot: ${bot.name}`, cat: "bots" })) return; }
+      else { if (!confirm(`Unlock ${bot.name} for ${bot.price} Crowns?\n\nAll digital purchases are final once delivered.`) || !purchaseWithStickers({ price: bot.price, sellerUsername: bot.creator, itemId: bot.id, label: `Bot: ${bot.name}`, cat: "bots" })) return; }
       renderBotsGrid();
     } else hubState.botTrialsUsed[bot.id] = used + 1;
   }
@@ -371,10 +431,13 @@ document.getElementById("bot-chat-form")?.addEventListener("submit", (e) => {
 });
 
 /* PART 4: OTHERS (APPS & WEBSITES) */
-document.getElementById("showcase-form")?.addEventListener("submit", (e) => {
+document.getElementById("showcase-form")?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const price = Math.max(0, parseInt(document.getElementById("app-price").value, 10) || 0);
+  if (price > 0 && typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
+  if (typeof window.consumeDailyCredits === "function" && !(await window.consumeDailyCredits(1, "Publish App"))) return;
   const title = document.getElementById("app-title").value.trim(), tag = document.getElementById("app-tag").value, guild = document.getElementById("app-guild")?.value || "web";
-  const price = Math.max(0, parseInt(document.getElementById("app-price").value, 10) || 0), desc = document.getElementById("app-desc").value.trim();
+  const desc = document.getElementById("app-desc").value.trim();
   const rawUrl = document.getElementById("app-url").value.trim(), htmlCode = document.getElementById("app-html").value.trim();
   const url = rawUrl && typeof window.safeHttpUrl === "function" ? window.safeHttpUrl(rawUrl) : "";
   if (rawUrl && !url) { alert("Please enter a valid http:// or https:// URL."); return; }
@@ -404,7 +467,7 @@ function renderShowcaseGrid() {
     const row = document.createElement("div"); row.className = "btn-row";
     if (!unlocked) {
       const buyBtn = document.createElement("button"); buyBtn.className = "btn btn-mini active"; buyBtn.innerHTML = `Unlock ${COIN_HTML} ${Number(app.price) || 0}`;
-      buyBtn.addEventListener("click", () => { if (confirm(`Unlock "${app.title}" for ${app.price} Crowns?`) && purchaseWithStickers({ price: app.price, sellerUsername: app.isOfficial ? null : app.creator, itemId: app.id, label: `Build: ${app.title}`, isOfficial: !!app.isOfficial, cat: "others" })) renderShowcaseGrid(); });
+      buyBtn.addEventListener("click", () => { if (confirm(`Unlock "${app.title}" for ${app.price} Crowns?\n\nAll digital purchases are final once delivered.`) && purchaseWithStickers({ price: app.price, sellerUsername: app.isOfficial ? null : app.creator, itemId: app.id, label: `Build: ${app.title}`, isOfficial: !!app.isOfficial, cat: "others" })) renderShowcaseGrid(); });
       row.appendChild(buyBtn);
     } else {
       if (app.htmlCode) { const rb = document.createElement("button"); rb.className = "btn btn-mini active"; rb.innerHTML = `${hubSvg("play")} Run`; rb.addEventListener("click", () => { document.getElementById("preview-app-title").textContent = app.title; document.getElementById("preview-app-frame").srcdoc = app.htmlCode; document.getElementById("app-preview-modal").hidden = false; }); row.appendChild(rb); }
@@ -452,14 +515,14 @@ function renderGuildsMarketGrid() {
       <div class="hub-card-top">${saleBadge}${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}<span class="price-badge ${isMember && saleType !== "ownership" ? "owned" : ""}">${price === 0 ? "FREE" : `${COIN_HTML} ${price}`}</span></div>
       <strong>${hubSvg("shield")} ${escapeHtml(srv.name)}</strong>
       <small class="muted">Owner: @${escapeHtml(srv.owner)} • ${escapeHtml(guildLabel(srv.guild))} • ${Number(srv.members.length)} members</small>
-      <p class="muted small">${escapeHtml(srv.desc || "Guild server & collaborative studio.")}</p>`;
+      <p class="muted small">${escapeHtml(srv.desc || "Guild server & workspace.")}</p>`;
 
     const row = document.createElement("div"); row.className = "btn-row";
     if (saleType === "ownership" && !isOwner) {
       const b = document.createElement("button"); b.className = "btn btn-mini active"; b.innerHTML = `Buy Ownership ${COIN_HTML} ${price}`;
       b.addEventListener("click", () => {
         const taxPct = getPlatformData().taxPercent ?? 30, tax = Math.max(1, Math.round(price * (taxPct / 100)));
-        if (!confirm(`Buy FULL OWNERSHIP of "${srv.name}" for ${price} Crowns?\n(Seller gets ${price - tax} • Tax ${tax})`)) return;
+        if (!confirm(`Buy FULL OWNERSHIP of "${srv.name}" for ${price} Crowns?\n(Seller gets ${price - tax} • Tax ${tax})\n\nAll digital purchases are final once delivered.`)) return;
         if (!purchaseWithStickers({ price, sellerUsername: srv.owner, itemId: srv.id, label: `Guild Ownership: ${srv.name}`, cat: "others" })) return;
         const sd = window.getServersData(), target = sd.servers.find((x) => x.id === srv.id);
         if (target) { target.owner = state.user; target.saleType = "pass"; if (!target.members.includes(state.user)) target.members.push(state.user); target.roles = target.roles || {}; target.roles[state.user] = "Guild Owner"; window.saveServersData(sd); }
@@ -469,7 +532,7 @@ function renderGuildsMarketGrid() {
     } else if (saleType === "pass" && !isMember) {
       const b = document.createElement("button"); b.className = "btn btn-mini active"; b.innerHTML = `Buy Pass ${COIN_HTML} ${price}`;
       b.addEventListener("click", () => {
-        if (!confirm(`Buy Pass for "${srv.name}" (${price} Crowns)?`)) return;
+        if (!confirm(`Buy Pass for "${srv.name}" (${price} Crowns)?\n\nAll digital purchases are final once delivered.`)) return;
         if (!purchaseWithStickers({ price, sellerUsername: srv.owner, itemId: srv.id, label: `Guild Pass: ${srv.name}`, cat: "press" })) return;
         const sd = window.getServersData(), target = sd.servers.find((x) => x.id === srv.id);
         if (target && !target.members.includes(state.user)) { target.members.push(state.user); window.saveServersData(sd); }
@@ -488,6 +551,7 @@ function renderGuildsMarketGrid() {
     if (isOwner) {
       const st = document.createElement("button"); st.className = "btn btn-mini-accent"; st.textContent = saleType === "ownership" ? "For Sale" : "Sell Guild";
       st.addEventListener("click", () => {
+        if (typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
         const ask = parseInt(prompt(`Set Full Ownership Sale Price in Crowns for "${srv.name}":`, price || 150) || "0", 10);
         if (!ask || ask < 10) return;
         const sd = window.getServersData(), t = sd.servers.find((x) => x.id === srv.id);
@@ -499,10 +563,13 @@ function renderGuildsMarketGrid() {
   });
 }
 
-document.getElementById("guild-sell-form")?.addEventListener("submit", (e) => {
+document.getElementById("guild-sell-form")?.addEventListener("submit", async (e) => {
   e.preventDefault(); if (typeof window.getServersData !== "function") return;
+  const saleType = document.getElementById("gs-sale-type").value;
+  if (saleType !== "free" && typeof window.requireSellerMembership === "function" && !window.requireSellerMembership()) return;
+  if (typeof window.consumeDailyCredits === "function" && !(await window.consumeDailyCredits(1, "Publish Guild"))) return;
   const name = document.getElementById("gs-name").value.trim(), icon = document.getElementById("gs-icon").value.trim() || "G", guild = document.getElementById("gs-prof").value;
-  const desc = document.getElementById("gs-desc").value.trim(), saleType = document.getElementById("gs-sale-type").value;
+  const desc = document.getElementById("gs-desc").value.trim();
   const price = saleType === "free" ? 0 : Math.max(5, parseInt(document.getElementById("gs-price").value, 10) || 25);
   if (!name || !desc) return;
   const d = window.getServersData();
@@ -519,7 +586,7 @@ function renderCreatorAnalytics() {
   const myDesigns = p.marketItems.filter((x) => x.seller === state.user), myPacks = p.packs.filter((x) => x.seller === state.user);
   const myArticles = h.articles.filter((x) => x.author === state.user), myBots = h.bots.filter((x) => x.creator === state.user), myApps = h.apps.filter((x) => x.creator === state.user);
 
-  let engagement = 0; myArticles.forEach((a) => (engagement += a.likes || 0)); myApps.forEach((a) => (engagement += (a.upvotes || 0) + (a.comments ? a.comments.length : 0)));
+  let engagement = 0; myArticles.forEach((a) => (engagement += getArticleLikeInfo(a).count)); myApps.forEach((a) => (engagement += (a.upvotes || 0) + (a.comments ? a.comments.length : 0)));
   document.getElementById("an-net-earned").innerHTML = `${net} ${COIN_HTML}`;
   document.getElementById("an-tax-paid").textContent = `${p.taxPercent ?? 30}% stickore tax: ${tax} • Sandbox`;
   document.getElementById("an-total-sales").textContent = sales;
@@ -537,8 +604,8 @@ function renderCreatorAnalytics() {
   bars.forEach((b, i) => {
     const bw = Math.min(72, slotW * 0.52), bh = Math.max(4, (b.val / maxVal) * 152), x = 52 + i * slotW + (slotW - bw) / 2, y = 182 - bh;
     ctx.fillStyle = b.color; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 8); ctx.fill();
-    ctx.fillStyle = "#f5f5f7"; ctx.font = "bold 12px -apple-system, system-ui"; ctx.textAlign = "center"; ctx.fillText(`${b.val}`, x + bw / 2, y - 8);
-    ctx.fillStyle = "#a1a1aa"; ctx.font = "12px -apple-system, system-ui"; ctx.fillText(b.label, x + bw / 2, 212);
+    ctx.fillStyle = "#f5f5f7"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText(`${b.val}`, x + bw / 2, y - 8);
+    ctx.fillStyle = "#a1a1aa"; ctx.font = "12px system-ui"; ctx.fillText(b.label, x + bw / 2, 212);
   });
   ctx.textAlign = "left";
 
@@ -546,7 +613,7 @@ function renderCreatorAnalytics() {
   const items = [
     ...myDesigns.map((d) => ({ name: d.title, sub: `Design • ${guildLabel(d.guild)} • ${d.price} Crowns` })),
     ...myPacks.map((pk) => ({ name: pk.title, sub: `Pack • ${pk.price} Crowns` })),
-    ...myArticles.map((a) => ({ name: a.title, sub: `${a.journal || a.topic} • ${a.likes} Likes` })),
+    ...myArticles.map((a) => ({ name: a.title, sub: `${a.journal || a.topic} • ${getArticleLikeInfo(a).count} Likes` })),
     ...myBots.map((b) => ({ name: b.name, sub: `AI Bot • ${b.access}` })),
     ...myApps.map((ap) => ({ name: ap.title, sub: `${ap.tag} • ${ap.upvotes} Upvotes` })),
   ];
