@@ -553,3 +553,57 @@ canvas { display: block; max-width: 100%; height: auto; touch-action: none; curs
 @media (max-width: 1020px) {
   .sp-apps-split { grid-template-columns: minmax(0, 1fr); }
 }
+/* Polished Servers */
+.srv-title-line { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; line-height: 1.25; }
+.srv-ch-btn { justify-content: space-between; }
+.srv-ch-count { font-size: 0.7rem; background: var(--surface-2); color: var(--muted); padding: 1px 6px; border-radius: 999px; }
+.srv-ch-btn.active .srv-ch-count { background: rgba(255,255,255,0.18); color: #fff; }
+.srv-topbar { gap: 10px; }
+.srv-topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.srv-topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.srv-mob-only { display: none; }
+.srv-search-bar { display: flex; gap: 8px; align-items: center; }
+.srv-search-bar input { padding: 7px 12px; font-size: 0.82rem; }
+.srv-pin-item { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.srv-content-split { flex: 1; display: flex; gap: 12px; min-height: 0; overflow: hidden; }
+.srv-members-drawer { width: 225px; flex-shrink: 0; background: rgba(0,0,0,0.28); border-radius: 13px; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.srv-members-list { display: flex; flex-direction: column; gap: 10px; }
+.srv-member-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; }
+
+.srv-empty-state { margin: auto; max-width: 340px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 18px; }
+.srv-empty-ico { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text); }
+
+.srv-msg-card { transition: background 0.14s ease; }
+.srv-msg-card:hover { background: rgba(255,255,255,0.06); }
+.srv-msg-card.is-pinned { box-shadow: inset 2px 0 0 rgba(255,214,10,0.7); }
+.srv-msg-card.is-bounty { box-shadow: inset 2px 0 0 rgba(48,209,88,0.65); }
+.srv-msg-layout { display: flex; align-items: flex-start; gap: 11px; }
+.srv-avatar { width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.88rem; color: #fff; flex-shrink: 0; }
+.srv-avatar.sm { width: 28px; height: 28px; border-radius: 9px; font-size: 0.78rem; }
+.srv-msg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.srv-msg-author-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.srv-msg-text { white-space: pre-wrap; word-break: break-word; font-size: 0.89rem; line-height: 1.5; color: #f4f4f5; }
+.srv-msg-img { cursor: zoom-in; }
+.srv-edit-form { display: flex; flex-direction: column; gap: 6px; }
+
+.srv-reactions-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.srv-react-pill { background: var(--surface-2); border: none; color: #e4e4e7; border-radius: 999px; padding: 3px 9px; font-size: 0.71rem; font-weight: 600; cursor: pointer; transition: 0.12s; }
+.srv-react-pill.subtle { opacity: 0.45; background: transparent; }
+.srv-react-pill:hover, .srv-react-pill.subtle:hover { opacity: 1; background: var(--surface-2); }
+.srv-react-pill.active { opacity: 1; background: var(--surface-3); color: #fff; box-shadow: inset 0 0 0 1px var(--border-hi); }
+
+.srv-composer-row { display: flex; align-items: flex-end; gap: 8px; }
+.srv-attach-btn { flex-shrink: 0; padding: 10px 12px; }
+.srv-composer-row textarea { flex: 1; resize: none; min-height: 40px; max-height: 120px; line-height: 1.4; }
+.srv-composer-row button[type="submit"] { flex-shrink: 0; }
+
+@media (max-width: 1020px) {
+  .discord-shell { height: calc(100vh - 150px); min-height: 480px; }
+  .srv-mob-only { display: inline-flex; }
+  .srv-ch-desc-inline { display: none; }
+  .srv-rail, .srv-sidebar { display: none; }
+  .discord-shell.srv-mobile-open .srv-rail { display: flex; flex-direction: row; overflow-x: auto; }
+  .discord-shell.srv-mobile-open .srv-sidebar { display: flex; max-height: 260px; }
+  .srv-content-split { flex-direction: column; }
+  .srv-members-drawer { width: 100%; max-height: 180px; }
+}
