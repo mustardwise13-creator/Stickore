@@ -312,42 +312,74 @@
         </div>
       </main>
 
-      <!-- GUILD SERVERS -->
+      <!-- GUILD SERVERS (Polished) -->
       <main id="servers-view" class="view studio-view-wrap" hidden>
-        <div class="discord-shell">
+        <div class="discord-shell" id="srv-shell">
           <aside class="srv-rail apple-glass" id="srv-icon-rail"></aside>
-          <aside class="srv-sidebar apple-glass">
+          <aside class="srv-sidebar apple-glass" id="srv-sidebar">
             <div class="srv-head">
-              <div><strong id="srv-header-name">Guild Server</strong><div class="muted small" id="srv-header-guild">All Guilds</div></div>
-              <div style="display:flex;gap:4px;flex-direction:column;">
-                <button type="button" id="srv-join-btn" class="btn btn-mini active">Joined</button>
-                <button type="button" id="srv-boost-btn" class="btn btn-mini-accent" title="Boost Server (30 Crowns)"><svg class="ui-ico"><use href="#ico-zap"></use></svg> Boost</button>
+              <div style="min-width:0;">
+                <strong id="srv-header-name" class="srv-title-line">Guild Server</strong>
+                <div class="muted small" id="srv-header-guild">All Guilds</div>
               </div>
+              <button type="button" id="srv-join-btn" class="btn btn-mini active">Joined</button>
             </div>
-            <div class="srv-role-row"><span class="muted small">Role:</span><span id="srv-role-pill" class="official-badge">Builder</span></div>
-            <span class="group-label" style="margin-top:6px;">Channels</span>
+            <div class="btn-row">
+              <button type="button" id="srv-open-space-btn" class="btn btn-secondary btn-mini"><svg class="ui-ico"><use href="#ico-code"></use></svg> Space</button>
+              <button type="button" id="srv-boost-btn" class="btn btn-mini-accent" title="Boost Server (30 Crowns)"><svg class="ui-ico"><use href="#ico-zap"></use></svg> Boost</button>
+            </div>
+            <div class="srv-role-row"><span class="muted small">Role</span><span id="srv-role-pill" class="official-badge">Builder</span></div>
+            <span class="group-label" style="margin-top:4px;">Channels</span>
             <div id="srv-channels-list" class="srv-channels"></div>
           </aside>
+
           <section class="card srv-main apple-glass">
-            <div class="stage-header">
-              <div><strong id="srv-active-channel">#campfire</strong><span class="muted small" id="srv-channel-desc" style="margin-left:8px;"></span></div>
-              <button type="button" id="srv-toggle-pins-btn" class="btn btn-mini"><svg class="ui-ico"><use href="#ico-pin"></use></svg> Pinned (<span id="srv-pin-count">0</span>)</button>
+            <div class="stage-header srv-topbar">
+              <div class="srv-topbar-left">
+                <button type="button" id="srv-toggle-mobile-nav-btn" class="btn btn-mini srv-mob-only">Channels</button>
+                <strong id="srv-active-channel">#campfire</strong>
+                <span class="muted small srv-ch-desc-inline" id="srv-channel-desc"></span>
+              </div>
+              <div class="srv-topbar-right">
+                <button type="button" id="srv-search-toggle-btn" class="btn btn-mini">Search</button>
+                <button type="button" id="srv-toggle-pins-btn" class="btn btn-mini"><svg class="ui-ico"><use href="#ico-pin"></use></svg> <span id="srv-pin-count">0</span></button>
+                <button type="button" id="srv-toggle-members-btn" class="btn btn-mini"><svg class="ui-ico"><use href="#ico-user"></use></svg> <span id="srv-member-count">1</span></button>
+              </div>
+            </div>
+
+            <div id="srv-search-bar" class="srv-search-bar" hidden>
+              <input type="text" id="srv-search-input" placeholder="Search messages or @creators in this channel..." />
+              <button type="button" id="srv-search-clear-btn" class="btn btn-mini">Clear</button>
             </div>
             <div id="srv-pinned-bar" class="srv-pinned-bar" hidden></div>
-            <div id="srv-messages-feed" class="srv-feed"></div>
+
+            <div class="srv-content-split">
+              <div id="srv-messages-feed" class="srv-feed"></div>
+              <aside id="srv-members-drawer" class="srv-members-drawer" hidden>
+                <span class="group-label">Members &amp; Roles</span>
+                <div id="srv-members-list" class="srv-members-list"></div>
+              </aside>
+            </div>
+
             <form id="srv-composer" class="srv-composer">
               <div id="srv-fork-banner" class="srv-fork-banner" hidden><span id="srv-fork-text"></span><button type="button" id="srv-cancel-fork" class="btn btn-ghost">Close</button></div>
               <div id="srv-paste-preview" class="srv-paste-preview" hidden><img id="srv-paste-img" alt="Preview" /><button type="button" id="srv-clear-img-btn" class="btn btn-mini btn-danger-mini">Remove</button></div>
-              <div class="ai-gen-bar">
-                <label class="btn btn-secondary file-btn"><svg class="ui-ico"><use href="#ico-image"></use></svg> Image<input type="file" id="srv-img-input" accept="image/*" hidden /></label>
-                <input type="text" id="srv-msg-input" placeholder="Message #campfire (or Ctrl+V paste image)..." required />
+              <div class="srv-composer-row">
+                <label class="btn btn-secondary file-btn srv-attach-btn" title="Attach image"><svg class="ui-ico"><use href="#ico-image"></use></svg><input type="file" id="srv-img-input" accept="image/*" hidden /></label>
+                <textarea id="srv-msg-input" rows="1" placeholder="Message #campfire (Enter to send, Shift+Enter newline)"></textarea>
                 <button type="submit" class="btn btn-primary"><svg class="ui-ico"><use href="#ico-send"></use></svg> Send</button>
               </div>
             </form>
           </section>
         </div>
-      </main>
 
+        <div id="srv-lightbox-modal" class="modal-backdrop" hidden>
+          <div class="card modal-card apple-glass" style="max-width:860px;align-items:center;">
+            <div class="modal-header" style="width:100%;"><strong>Image Preview</strong><button type="button" id="srv-lightbox-close" class="btn btn-ghost">Close</button></div>
+            <img id="srv-lightbox-img" alt="Enlarged post image" style="max-width:100%;max-height:74vh;border-radius:12px;object-fit:contain;" />
+          </div>
+        </div>
+      </main>
       <!-- ISOLATED PER-GUILD CODESPACE, DOCS, TASKS & WHITEBOARD -->
      <!-- ADAPTIVE PER-GUILD SPACES (Code only where needed + Upload Work + Connect Apps) -->
       <main id="spaces-view" class="view studio-view-wrap" hidden>
@@ -1058,7 +1090,8 @@
       <div class="modal-header"><h3>Create Guild Server</h3><button id="close-server-modal" class="btn btn-ghost">Close</button></div>
       <form id="create-server-form">
         <div class="btn-row"><input type="text" id="new-srv-name" placeholder="Server Name" style="flex:3;" required /><input type="text" id="new-srv-icon" value="S" maxlength="3" style="flex:1;text-align:center;" required /></div>
-        <label>Profession / Guild<select id="new-srv-guild"></select></label>
+        <label>Guild<select id="new-srv-guild"></select></label>
+        <label>Short Description<input type="text" id="new-srv-desc" maxlength="120" placeholder="What do members build or share here?" /></label>
         <button type="submit" class="btn btn-primary btn-full">Create Server</button>
       </form>
     </div>
