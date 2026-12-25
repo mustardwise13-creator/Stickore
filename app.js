@@ -886,48 +886,114 @@
 
   function openPlansModal() { syncCreditsUI(); renderPlansGrid(); const m = document.getElementById("plans-modal"); if (m) m.hidden = false; }
 
-  async function openRazorpayTestCheckout(tier) {
-    _activeRzpTier = tier;
-    document.getElementById("plans-modal").hidden = true;
-    document.getElementById("rzp-plan-title").textContent = `${tier.name} Pass (${tier.seats} seat${tier.seats > 1 ? "s" : ""})`;
-    document.getElementById("rzp-plan-amount").textContent = `₹${tier.priceInr} / mo`;
+ let _activeRzpOrderData = null;
+
+  async function openRazorpayTestCheckout(product) {
+    _activeRzpTier = product;
+    _activeRzpOrderData = null;
+    const pm = document.getElementById("plans-modal"); if (pm) pm.hidden = true;
+    const wm = document.getElementById("wallet-modal"); if (wm) wm.hidden = true;
+
+    const isTopup = product.kind === "topup";
+    document.getElementById("rzp-plan-title").textContent = isTopup
+      ? product.label
+      : `${product.name} Pass (${product.seats} seat${product.seats > 1 ? "s" : ""})`;
+    document.getElementById("rzp-plan-amount").textContent = isTopup ? `₹${product.priceInr}` : `₹${product.priceInr} / mo`;
     document.getElementById("rzp-accept-policy").checked = false;
-    const infoBox = document.getElementById("rzp-order-info"); infoBox.textContent = "Creating Test-Mode order...";
+    document.getElementById("rzp-pay-crowns-btn").hidden = isTopup;
+
+    const infoBox = document.getElementById("rzp-order-info");
+    infoBox.textContent = "Creating Razorpay Test-Mode order...";
     document.getElementById("razorpay-test-modal").hidden = false;
+
     try {
-      const res = await fetch("/api/razorpay-order?action=create", { method: "POST", headers: authHeaders(false), body: JSON.stringify({ tierId: tier.id }) });
+      const res = await fetch("/api/razorpay-order?action=create", {
+        method: "POST",
+        headers: authHeaders(false),
+        body: JSON.stringify({ productId: product.id, tierId: product.id }),
+      });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
+        _activeRzpOrderData = data;
         infoBox.textContent = data.mode === "razorpay-test"
-          ? `Razorpay Test Order Ready\nOrder ID: ${data.orderId}\nAmount: ₹${tier.priceInr} (INR Test Mode)`
-          : `Sandbox Simulation Mode\nPlan: ${tier.name} (${tier.seats} seats)\nAdd rzp_test_ keys in Cloudflare later for Razorpay Test orders.`;
-      } else infoBox.textContent = data.error || "Sandbox Mode active (zero real money charged).";
-    } catch { infoBox.textContent = "Local Sandbox Mode — zero real money charged."; }
+          ? `Razorpay Test Order Ready\nOrder ID: ${data.orderId}\nAmount: ₹${product.priceInr} (No real money charged)`
+          : `Simulated Test Mode Ready\nItem: ${product.name || product.label}\nAdd rzp_test_ keys in Cloudflare to open Razorpay's official popup.`;
+      } else {
+        infoBox.textContent = data.error || "Simulated Test Mode active (no real money charged).";
+      }
+    } catch {
+      infoBox.textContent = "Local Test Mode — zero real money charged.";
+    }
   }
 
-  function activateSandboxMembership(tier, viaLabel) {
+  function fulfillTestPurchase(product, viaLabel) {
     const users = getUsers(), u = ensureUserFields(users[state.user]);
-    u.membership = { active: true, tierId: tier.id, mode: "sandbox", expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 };
-    saveUsers(users); state.serverHasMembership = true;
-    const p = getPlatformData(); p.transactions.unshift(`@${state.user} activated ${tier.name} Pass (${viaLabel} • ${tier.seats} seats)`);
-    savePlatformData(p); document.getElementById("razorpay-test-modal").hidden = true;
+    const p = getPlatformData();
+    if (product.kind === "topup") {
+      u.stickers += product.crowns;
+      p.transactions.unshift(`[TEST] @${state.user} topped up +${product.crowns} Crowns (${viaLabel})`);
+      saveUsers(users); savePlatformData(p); syncWalletUI();
+      document.getElementById("razorpay-test-modal").hidden = true;
+      alert(`+${product.crowns} Crowns added (${viaLabel})!`);
+      return;
+    }
+    u.membership = { active: true, tierId: product.id, mode: viaLabel.toLowerCase().includes("razorpay") ? "razorpay-test" : "sandbox", expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 };
+    saveUsers(users);
+    state.serverHasMembership = true;
+    p.transactions.unshift(`[TEST] @${state.user} activated ${product.name} Pass (${viaLabel} • ${product.seats} seats)`);
+    savePlatformData(p);
+    document.getElementById("razorpay-test-modal").hidden = true;
     syncWalletUI(); syncCreditsUI();
-    alert(`${tier.name} Pass activated (${viaLabel})! Selling & 100 daily credits are now unlocked.`);
+    alert(`${product.name} Pass activated (${viaLabel})! Selling & 100 daily credits unlocked.`);
+  }
+
+  function launchRazorpayPopup(product) {
+    if (!_activeRzpOrderData || _activeRzpOrderData.mode !== "razorpay-test" || typeof window.Razorpay !== "function") {
+      fulfillTestPurchase(product, "Simulated Test Mode");
+      return;
+    }
+    const rzp = new window.Razorpay({
+      key: _activeRzpOrderData.keyId,
+      amount: _activeRzpOrderData.amountPaise,
+      currency: _activeRzpOrderData.currency || "INR",
+      name: "stickore (TEST MODE)",
+      description: product.label || `${product.name} Pass`,
+      order_id: _activeRzpOrderData.orderId,
+      prefill: { email: _activeRzpOrderData.prefillEmail || state.email || "", contact: _activeRzpOrderData.prefillContact || state.phone || "" },
+      theme: { color: "#0a84ff" },
+      handler: async function (resp) {
+        try {
+          const vRes = await fetch("/api/razorpay-order?action=verify", {
+            method: "POST",
+            headers: authHeaders(false),
+            body: JSON.stringify({ ...resp, productId: product.id }),
+          });
+          const vData = await vRes.json().catch(() => ({}));
+          if (!vRes.ok || !vData.ok) { alert(vData.error || "Test payment verification failed."); return; }
+          fulfillTestPurchase(product, `Razorpay Test (${resp.razorpay_payment_id})`);
+        } catch (err) { alert("Verification error: " + err.message); }
+      },
+    });
+    rzp.on("payment.failed", function (resp) {
+      alert("Test payment failed: " + (resp.error?.description || "Declined"));
+    });
+    rzp.open();
   }
 
   document.getElementById("rzp-pay-crowns-btn")?.addEventListener("click", () => {
-    if (!_activeRzpTier) return;
+    if (!_activeRzpTier || _activeRzpTier.kind === "topup") return;
     if (!document.getElementById("rzp-accept-policy").checked) { alert("Accept the No-Refund Policy checkbox first."); return; }
     if (!purchaseWithStickers({ price: _activeRzpTier.crownPrice, sellerUsername: null, itemId: `pass_${_activeRzpTier.id}`, label: `${_activeRzpTier.name} Pass`, isOfficial: true })) return;
-    activateSandboxMembership(_activeRzpTier, "Sandbox Crowns");
+    fulfillTestPurchase(_activeRzpTier, "Sandbox Crowns");
   });
+
   document.getElementById("rzp-sim-pay-btn")?.addEventListener("click", () => {
     if (!_activeRzpTier) return;
     if (!document.getElementById("rzp-accept-policy").checked) { alert("Accept the No-Refund Policy checkbox first."); return; }
-    activateSandboxMembership(_activeRzpTier, "Test Mode");
+    launchRazorpayPopup(_activeRzpTier);
   });
+
   document.getElementById("close-rzp-modal")?.addEventListener("click", () => { document.getElementById("razorpay-test-modal").hidden = true; });
-  document.getElementById("close-plans-modal")?.addEventListener("click", () => { document.getElementById("plans-modal").hidden = true; });
   document.getElementById("credits-pill-btn")?.addEventListener("click", openPlansModal);
   document.getElementById("seller-gate-upgrade-btn")?.addEventListener("click", openPlansModal);
   document.getElementById("wallet-open-plans-btn")?.addEventListener("click", () => { if (walletModal) walletModal.hidden = true; openPlansModal(); });
