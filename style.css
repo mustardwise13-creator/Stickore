@@ -538,3 +538,18 @@ canvas { display: block; max-width: 100%; height: auto; touch-action: none; curs
   .sp-topbar .tool-toggle.sp-tabs-5 { grid-template-columns: repeat(3, 1fr); }
   .sp-kanban-board { grid-template-columns: minmax(0, 1fr); }
 }
+/* Adaptive Guild Spaces: Customize Tabs, Apps & File Uploads */
+.sp-tabs-config { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sp-apps-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sp-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  text-align: center; padding: 20px 14px; border-radius: 14px;
+  border: 1.5px dashed var(--border-hi); background: rgba(255,255,255,0.03);
+  cursor: pointer; transition: 0.16s;
+}
+.sp-dropzone:hover, .sp-dropzone.dragging { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.38); }
+.sp-media-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; background: #000; }
+.sp-media-audio { width: 100%; height: 36px; }
+@media (max-width: 1020px) {
+  .sp-apps-split { grid-template-columns: minmax(0, 1fr); }
+}
