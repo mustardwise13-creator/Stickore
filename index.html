@@ -348,8 +348,8 @@
         </div>
       </main>
 
-      <!-- ISOLATED PER-GUILD CODESPACE, WRITER & WHITEBOARD -->
       <!-- ISOLATED PER-GUILD CODESPACE, DOCS, TASKS & WHITEBOARD -->
+     <!-- ADAPTIVE PER-GUILD SPACES (Code only where needed + Upload Work + Connect Apps) -->
       <main id="spaces-view" class="view studio-view-wrap" hidden>
         <div class="codespace-shell">
           <aside class="srv-rail apple-glass" id="sp-guild-rail"></aside>
@@ -358,11 +358,11 @@
             <div class="srv-head">
               <div>
                 <strong id="sp-guild-badge">Guild Space</strong>
-                <div class="muted small" id="sp-guild-subtitle">Isolated workspace</div>
+                <div class="muted small" id="sp-guild-subtitle">Adaptive workspace</div>
               </div>
-              <button type="button" id="sp-open-server-btn" class="btn btn-mini" title="Open this Guild's Server"><svg class="ui-ico"><use href="#ico-chat"></use></svg> Server</button>
+              <button type="button" id="sp-open-server-btn" class="btn btn-mini"><svg class="ui-ico"><use href="#ico-chat"></use></svg> Server</button>
             </div>
-            <label class="small">Guild Project
+            <label class="small">Project
               <select id="sp-project-select"></select>
             </label>
             <div class="btn-row">
@@ -370,30 +370,32 @@
               <button type="button" id="sp-rename-project-btn" class="btn btn-mini">Rename</button>
               <button type="button" id="sp-del-project-btn" class="btn btn-mini btn-danger-mini"><svg class="ui-ico"><use href="#ico-trash"></use></svg></button>
             </div>
-            <div class="btn-row">
-              <button type="button" id="sp-new-file-btn" class="btn btn-mini">+ File</button>
-              <label class="btn btn-mini file-btn">Import<input type="file" id="sp-import-file-input" accept=".html,.css,.js,.json,.md,.txt,image/*" hidden /></label>
+            <button type="button" id="sp-customize-tabs-btn" class="btn btn-secondary btn-mini btn-full">Customize Tools / Tabs</button>
+            <div id="sp-tabs-config" class="sp-tabs-config" hidden></div>
+
+            <div id="sp-files-sidebar-wrap">
+              <div class="btn-row" style="margin-bottom:6px;">
+                <button type="button" id="sp-new-file-btn" class="btn btn-mini">+ File</button>
+                <label class="btn btn-mini file-btn">Import<input type="file" id="sp-import-file-input" accept=".html,.css,.js,.json,.md,.txt,image/*" hidden /></label>
+              </div>
+              <input type="text" id="sp-file-filter" placeholder="Filter files..." style="padding:6px 9px;font-size:0.78rem;margin-bottom:6px;" />
+              <span class="group-label">Code Files</span>
+              <div id="sp-file-list" class="srv-channels" style="margin-top:4px;"></div>
             </div>
-            <input type="text" id="sp-file-filter" placeholder="Filter files..." style="padding:6px 9px;font-size:0.78rem;" />
-            <span class="group-label">Files</span>
-            <div id="sp-file-list" class="srv-channels"></div>
-            <span class="group-label" style="margin-top:8px;">Guild Snippets</span>
-            <div id="sp-snippets-list" class="srv-channels"></div>
+
+            <div id="sp-snippets-sidebar-wrap">
+              <span class="group-label">Guild Snippets</span>
+              <div id="sp-snippets-list" class="srv-channels" style="margin-top:4px;"></div>
+            </div>
           </aside>
 
           <section class="card sp-main apple-glass">
             <div class="sp-topbar">
-              <div class="tool-toggle segmented sp-tabs-5" id="sp-mode-tabs">
-                <button type="button" class="btn btn-toggle active" data-sp-mode="code"><svg class="ui-ico"><use href="#ico-code"></use></svg> Code</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="write"><svg class="ui-ico"><use href="#ico-pen"></use></svg> Write</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="draw"><svg class="ui-ico"><use href="#ico-palette"></use></svg> Draw</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="tasks"><svg class="ui-ico"><use href="#ico-layers"></use></svg> Tasks</button>
-                <button type="button" class="btn btn-toggle" data-sp-mode="publish"><svg class="ui-ico"><use href="#ico-rocket"></use></svg> Publish</button>
-              </div>
+              <div class="tool-toggle segmented" id="sp-mode-tabs"></div>
             </div>
 
-            <!-- 1. CODE -->
-            <div id="sp-pane-code" class="sp-pane">
+            <!-- 1. CODE (Only shown for Guilds that need it, or toggled on) -->
+            <div id="sp-pane-code" class="sp-pane" hidden>
               <div class="sp-code-split">
                 <div class="sp-editor-col">
                   <div class="sp-subbar" style="flex-wrap:wrap;">
@@ -439,7 +441,7 @@
                     <iframe id="sp-preview-frame" sandbox="allow-scripts" class="sp-preview-frame"></iframe>
                   </div>
                   <div class="sp-terminal-wrap">
-                    <div class="sp-terminal-head"><span>Terminal / Console (Arrow Up/Down history)</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small" style="padding:2px 6px;">Clear</button></div>
+                    <div class="sp-terminal-head"><span>Terminal / Console</span><button type="button" id="sp-clear-term-btn" class="btn btn-ghost small" style="padding:2px 6px;">Clear</button></div>
                     <div id="sp-terminal-out" class="sp-terminal-out"></div>
                     <form id="sp-terminal-form" class="sp-terminal-form">
                       <span>$</span>
@@ -450,7 +452,7 @@
               </div>
             </div>
 
-            <!-- 2. WRITE (Multi-Doc Notebook) -->
+            <!-- 2. WRITE -->
             <div id="sp-pane-write" class="sp-pane" hidden>
               <div class="sp-subbar" style="flex-wrap:wrap;">
                 <select id="sp-doc-select" style="width:auto;max-width:170px;padding:6px 8px;font-size:0.78rem;"></select>
@@ -480,12 +482,12 @@
               </div>
               <div id="sp-doc-stats" class="muted small">0 words</div>
               <div id="sp-write-split" class="sp-write-split">
-                <textarea id="sp-doc-editor" class="sp-doc-editor" placeholder="Write specs, articles, scripts, or lyrics for this Guild..."></textarea>
+                <textarea id="sp-doc-editor" class="sp-doc-editor" placeholder="Write drafts, specs, scripts, or lyrics..."></textarea>
                 <div id="sp-doc-preview" class="reader-body"></div>
               </div>
             </div>
 
-            <!-- 3. DRAW & WHITEBOARD -->
+            <!-- 3. DRAW -->
             <div id="sp-pane-draw" class="sp-pane" hidden>
               <div class="sp-subbar" style="flex-wrap:wrap;">
                 <div style="display:flex;gap:5px;flex-wrap:wrap;">
@@ -497,7 +499,7 @@
                   <button type="button" class="btn btn-mini" data-draw-tool="circle">Circle</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="text">Stamp</button>
                   <button type="button" class="btn btn-mini" data-draw-tool="eraser">Erase</button>
-                  <button type="button" id="sp-draw-sym-btn" class="btn btn-mini" title="Mirror horizontally">Mirror</button>
+                  <button type="button" id="sp-draw-sym-btn" class="btn btn-mini">Mirror</button>
                 </div>
                 <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
                   <div id="sp-draw-swatches" style="display:flex;gap:4px;"></div>
@@ -525,15 +527,11 @@
               <div class="canvas-wrap"><canvas id="sp-draw-canvas" width="880" height="450"></canvas></div>
             </div>
 
-            <!-- 4. TASKS (Mini Kanban Board) -->
+            <!-- 4. TASKS -->
             <div id="sp-pane-tasks" class="sp-pane" hidden>
               <form id="sp-add-task-form" class="sp-subbar" style="flex-direction:row;flex-wrap:wrap;">
-                <input type="text" id="sp-task-input" placeholder="Add a task for this Guild project..." style="flex:3;min-width:180px;" required />
-                <select id="sp-task-prio" style="flex:0 0 110px;">
-                  <option value="low">Low</option>
-                  <option value="med" selected>Medium</option>
-                  <option value="high">High</option>
-                </select>
+                <input type="text" id="sp-task-input" placeholder="Add a task for this project..." style="flex:3;min-width:180px;" required />
+                <select id="sp-task-prio" style="flex:0 0 110px;"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option></select>
                 <button type="submit" class="btn btn-primary btn-mini">+ Add Task</button>
               </form>
               <div style="display:flex;align-items:center;gap:10px;">
@@ -543,13 +541,43 @@
               <div id="sp-kanban-board" class="sp-kanban-board"></div>
             </div>
 
-            <!-- 5. PUBLISH & BUNDLE -->
+            <!-- 5. APPS & FILES (Upload Your Work + Connect External Apps + Guild Mini Tool) -->
+            <div id="sp-pane-apps" class="sp-pane" style="overflow-y:auto;" hidden>
+              <div id="sp-guild-tool-box" hidden></div>
+
+              <div class="sp-apps-split">
+                <div class="control-group" style="border-top:none;padding-top:0;">
+                  <span class="group-label">Connect External App</span>
+                  <div id="sp-app-presets-row" class="chip-grid"></div>
+                  <form id="sp-connect-app-form">
+                    <input type="text" id="sp-conn-name" placeholder="App Name (e.g. Figma, BandLab, Notion)" required />
+                    <input type="url" id="sp-conn-url" placeholder="https://..." required />
+                    <input type="text" id="sp-conn-note" placeholder="Short note or status (optional)" />
+                    <button type="submit" class="btn btn-primary btn-full">Connect App</button>
+                  </form>
+                  <div id="sp-connected-apps-list" class="hub-feed-grid"></div>
+                </div>
+
+                <div class="control-group" style="border-top:none;padding-top:0;">
+                  <span class="group-label">Upload Your Work (Images, Audio, Video, Docs)</span>
+                  <label id="sp-work-dropzone" class="sp-dropzone">
+                    <svg class="ui-ico ui-ico-lg"><use href="#ico-folder"></use></svg>
+                    <strong>Drop files here or click to upload</strong>
+                    <small class="muted">Audio/video/images preview inline (≤ 2 MB inline; larger files tracked with metadata + app links).</small>
+                    <input type="file" id="sp-upload-work-input" multiple hidden />
+                  </label>
+                  <div id="sp-uploaded-files-list" class="hub-feed-grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. PUBLISH -->
             <div id="sp-pane-publish" class="sp-pane" hidden>
               <div class="sp-write-split">
                 <div class="control-group" style="border-top:none;padding-top:0;">
                   <span class="group-label">Publish from This Guild Space</span>
                   <input type="text" id="sp-pub-title" placeholder="Build / Creation Title" />
-                  <textarea id="sp-pub-desc" rows="3" placeholder="Describe what you built, wrote, or drew..."></textarea>
+                  <textarea id="sp-pub-desc" rows="3" placeholder="Describe what you made..."></textarea>
                   <label class="small">Price in Crowns (0 = Free)<input type="number" id="sp-pub-price" value="0" min="0" max="1000" /></label>
                   <div class="btn-row">
                     <button type="button" id="sp-export-html-btn" class="btn btn-secondary">Export .html</button>
