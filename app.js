@@ -626,7 +626,9 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ channel, contact, email: channel === "email" ? contact : undefined, phone: channel === "phone" ? contact : undefined }),
       });
-      const data = await res.json().catch(() => ({}));
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch {}
       if (res.ok && data.ok && data.challengeToken) {
         _challengeToken = data.challengeToken; _pendingOtp = { channel, username, provider, contact, devCode: null };
         openOtpVerifyBox(contact, channel, null); return;
@@ -636,7 +638,10 @@
         _challengeToken = "LOCAL_DEV"; _pendingOtp = { channel, username, provider, contact, devCode };
         openOtpVerifyBox(contact, channel, devCode); return;
       }
-      if (hint) { hint.textContent = data.error || `Could not send ${channel} verification code.`; hint.style.color = "#ff453a"; }
+      if (hint) {
+        hint.textContent = data.error || `HTTP ${res.status}: ${rawText.slice(0, 120) || "No response from /api/send-otp"}`;
+        hint.style.color = "#ff453a";
+      }
     } catch (err) {
       if (isLocalhost()) {
         const devCode = String(Math.floor(100000 + Math.random() * 900000));
