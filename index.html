@@ -6,6 +6,7 @@
   <title>stickore</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
   <div id="splash-loader" class="splash-loader">
@@ -1088,20 +1089,23 @@
   </div>
 
   <!-- RAZORPAY TEST-MODE CHECKOUT SCAFFOLD -->
-  <div id="razorpay-test-modal" class="modal-backdrop" hidden>
-    <div class="card modal-card apple-glass" style="max-width: 460px;">
+ <div id="razorpay-test-modal" class="modal-backdrop" hidden>
+    <div class="card modal-card apple-glass" style="max-width: 470px;">
       <div class="modal-header">
-        <span class="marked-badge">TEST MODE — Zero Real Money</span>
+        <span class="marked-badge">RAZORPAY TEST MODE — Zero Real Money</span>
         <button type="button" id="close-rzp-modal" class="btn btn-ghost">Close</button>
       </div>
       <h3 id="rzp-plan-title">Squad Pass (5 Seats)</h3>
       <div id="rzp-plan-amount" class="plan-price">₹149</div>
       <div id="rzp-order-info" class="tool-out-box" style="max-height:110px;">Preparing test order...</div>
-      <div class="policy-note">All digital purchases and memberships are final once delivered. Refunds apply only for failed delivery, duplicate charges, or verified billing errors.</div>
+      <div class="policy-note" style="font-size:0.74rem;">
+        <strong>Free Test Details:</strong> UPI <code>success@razorpay</code> • Card <code>4100 2800 0000 1007</code> (any future expiry + random CVV + any 4–10 digit OTP).<br/>
+        <strong>No-Refund Policy:</strong> Digital purchases are final once delivered (except failed delivery, duplicate charges, or billing errors).
+      </div>
       <label class="checkbox-row"><input type="checkbox" id="rzp-accept-policy" required /><span>I have read and accept the No-Refund Policy.</span></label>
       <div class="btn-row">
-        <button type="button" id="rzp-pay-crowns-btn" class="btn btn-secondary">Activate with Sandbox Crowns</button>
-        <button type="button" id="rzp-sim-pay-btn" class="btn btn-primary">Complete Test Order</button>
+        <button type="button" id="rzp-pay-crowns-btn" class="btn btn-secondary">Use Sandbox Crowns</button>
+        <button type="button" id="rzp-sim-pay-btn" class="btn btn-primary">Pay (Test Mode)</button>
       </div>
     </div>
   </div>
