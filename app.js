@@ -369,7 +369,7 @@
   }
 
   function syncWalletUI() {
-    const u = getCurrentUserRecord(), p = getPlatformData(), isUnlocked = p.economyStage === 2;
+    const u = getCurrentUserRecord(), p = getPlatformData();
     const spendable = u ? u.stickers : 0, earned = u ? u.earnedStickers : 0, pending = u ? u.pendingPayoutCrowns : 0;
     const total = spendable + earned;
     const wb = document.getElementById("wallet-balance"), mwb = document.getElementById("mob-wallet-bal"), wmb = document.getElementById("wallet-modal-bal"), web = document.getElementById("wallet-earned-bal"), wpp = document.getElementById("wallet-pending-payout");
@@ -381,9 +381,22 @@
     if (vEl) vEl.textContent = u && u.verified ? (u.isCreatorPro ? "Verified • PRO" : "Verified") : "Local";
     const banner = document.getElementById("wallet-stage-banner");
     if (banner) {
-      banner.className = isUnlocked ? "judge-box" : "judge-box warn";
-      banner.textContent = "Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side ledger & guardian KYC are complete.";
+      banner.className = "judge-box";
+      banner.textContent = "RAZORPAY TEST MODE UNLOCKED: Top-Ups, Passes & Cash-Out Requests are open using simulated test payments (zero real money).";
     }
+    const tb = document.getElementById("stage-lock-topup-badge"), cb = document.getElementById("stage-lock-cashout-badge");
+    if (tb) { tb.hidden = false; tb.textContent = "Test Mode"; }
+    if (cb) { cb.hidden = false; cb.textContent = "Test Mode"; }
+    document.querySelectorAll(".topup-btn").forEach((b) => (b.disabled = false));
+    ["cashout-submit-btn", "cashout-amount", "cashout-dest", "cashout-clean-chk"].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = false; });
+    const proBtn = document.getElementById("buy-creator-pro-btn");
+    if (proBtn && u) {
+      proBtn.textContent = u.isCreatorPro ? "Creator Pro Active (20% Tax)" : `Creator Pro (${CREATOR_PRO_COST} Crowns — 20% Tax)`;
+      proBtn.disabled = u.isCreatorPro;
+    }
+    const txList = document.getElementById("platform-tx-list");
+    if (txList) { txList.innerHTML = ""; p.transactions.forEach((m) => { const d = document.createElement("div"); d.className = "tx-item"; d.textContent = m; txList.appendChild(d); }); }
+  }
     const tb = document.getElementById("stage-lock-topup-badge"), cb = document.getElementById("stage-lock-cashout-badge");
     if (tb) tb.hidden = isUnlocked; if (cb) cb.hidden = isUnlocked;
     document.querySelectorAll(".topup-btn").forEach((b) => (b.disabled = !isUnlocked));
