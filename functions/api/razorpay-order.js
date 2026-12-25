@@ -1,11 +1,18 @@
 const enc = new TextEncoder();
 
-const PLAN_PRICES_INR = {
-  solo:  { id: "solo",  label: "Solo (1 Seat)",              amountInr: 49,  maxSeats: 1 },
-  squad: { id: "squad", label: "Squad (5 Seats)",            amountInr: 149, maxSeats: 5 },
-  club:  { id: "club",  label: "Club (10 Seats)",            amountInr: 249, maxSeats: 10 },
-  class: { id: "class", label: "Class / School (30 Seats)",  amountInr: 499, maxSeats: 30 },
+const PRODUCTS = {
+  // Membership Passes (server-authoritative INR pricing)
+  solo:       { kind: "plan",  id: "solo",       label: "Solo Pass (1 Seat)",             amountInr: 49,  maxSeats: 1,  crowns: 0 },
+  squad:      { kind: "plan",  id: "squad",      label: "Squad Pass (5 Seats)",           amountInr: 149, maxSeats: 5,  crowns: 0 },
+  club:       { kind: "plan",  id: "club",       label: "Club Pass (10 Seats)",           amountInr: 249, maxSeats: 10, crowns: 0 },
+  class:      { kind: "plan",  id: "class",      label: "Class / School Pass (30 Seats)", amountInr: 499, maxSeats: 30, crowns: 0 },
+  // Crown Top-Ups
+  topup_100:  { kind: "topup", id: "topup_100",  label: "100 Spendable Crowns",           amountInr: 100, maxSeats: 0,  crowns: 100 },
+  topup_500:  { kind: "topup", id: "topup_500",  label: "500 Spendable Crowns",           amountInr: 450, maxSeats: 0,  crowns: 500 },
+  topup_1200: { kind: "topup", id: "topup_1200", label: "1,200 Spendable Crowns",         amountInr: 999, maxSeats: 0,  crowns: 1200 },
 };
+
+const POLICY_TEXT = "All digital purchases and memberships are final once delivered. Refunds apply only for failed delivery, duplicate charges, or verified billing errors.";
 
 function toB64Url(bytes) {
   let bin = "";
@@ -47,9 +54,21 @@ async function requireSession(request, env) {
     const data = JSON.parse(fromB64UrlStr(payload));
     if (!data?.verified || typeof data.exp !== "number" || Date.now() >= data.exp) return null;
     return data;
-  } catch {
-    return null;
+  } catch { return null; }
+}
+
+function findUserEntry(users, session) {
+  const sub = String(session.sub);
+  for (const [uname, rec] of Object.entries(users)) {
+    if (rec && rec.ownerSub === sub) return [uname, rec];
   }
+  const contact = String(session.email || session.phone || "").toLowerCase();
+  if (contact) {
+    for (const [uname, rec] of Object.entries(users)) {
+      if (rec && String(rec.contact || "").toLowerCase() === contact) return [uname, rec];
+    }
+  }
+  return [null, null];
 }
 
 export async function onRequestPost({ request, env }) {
@@ -65,26 +84,24 @@ export async function onRequestPost({ request, env }) {
   const keySecret = String(env.RAZORPAY_KEY_SECRET || "").trim();
   const allowLive = String(env.ENABLE_LIVE_PAYMENTS || "").trim() === "true";
 
-  // Hard safety guard: never allow real-money live keys unless explicitly enabled with guardian KYC & server ledger
+  // Safety guard: block live money keys until explicitly enabled with guardian KYC + full ledger
   if (keyId.startsWith("rzp_live_") && !allowLive) {
-    return Response.json({
-      ok: false,
-      error: "Live Razorpay payments are blocked. Use rzp_test_ keys while testing.",
-    }, { status: 403 });
+    return Response.json({ ok: false, error: "Live Razorpay keys are blocked. Use rzp_test_ keys for testing." }, { status: 403 });
   }
 
   if (action === "create") {
-    const plan = PLAN_PRICES_INR[String(body?.tierId || "solo")];
-    if (!plan) return Response.json({ ok: false, error: "Unknown plan tier." }, { status: 400 });
+    const productKey = String(body?.productId || body?.tierId || "solo");
+    const product = PRODUCTS[productKey];
+    if (!product) return Response.json({ ok: false, error: "Unknown product." }, { status: 400 });
 
     if (!keyId || !keySecret) {
       return Response.json({
         ok: true,
         mode: "sandbox-sim",
-        plan,
-        amountPaise: plan.amountInr * 100,
+        product,
+        amountPaise: product.amountInr * 100,
         currency: "INR",
-        policy: "All digital purchases and memberships are final once delivered. Refunds apply only for failed delivery, duplicate charges, or verified billing errors.",
+        policy: POLICY_TEXT,
       });
     }
 
@@ -95,10 +112,10 @@ export async function onRequestPost({ request, env }) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: plan.amountInr * 100,
+        amount: product.amountInr * 100,
         currency: "INR",
-        receipt: `sk_${Date.now()}`,
-        notes: { tierId: plan.id, user: String(session.sub).slice(0, 40) },
+        receipt: `sk_test_${Date.now()}`,
+        notes: { productId: product.id, user: String(session.sub).slice(0, 40) },
       }),
     });
 
@@ -106,6 +123,15 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ ok: false, error: "Razorpay test order failed: " + (await rzpRes.text()) }, { status: 502 });
     }
     const order = await rzpRes.json();
+
+    if (env.STICKORE_KV) {
+      await env.STICKORE_KV.put(
+        `rzp_order:${order.id}`,
+        JSON.stringify({ productId: product.id, ownerSub: session.sub, amountPaise: order.amount, createdAt: Date.now() }),
+        { expirationTtl: 3600 }
+      );
+    }
+
     return Response.json({
       ok: true,
       mode: "razorpay-test",
@@ -113,8 +139,10 @@ export async function onRequestPost({ request, env }) {
       orderId: order.id,
       amountPaise: order.amount,
       currency: order.currency,
-      plan,
-      policy: "All digital purchases and memberships are final once delivered. Refunds apply only for failed delivery, duplicate charges, or verified billing errors.",
+      product,
+      prefillEmail: session.email || "",
+      prefillContact: session.phone || "",
+      policy: POLICY_TEXT,
     });
   }
 
@@ -126,10 +154,45 @@ export async function onRequestPost({ request, env }) {
     if (!orderId || !paymentId || !signature) {
       return Response.json({ ok: false, error: "Missing Razorpay verification fields." }, { status: 400 });
     }
+
     const expected = await hmacHex(`${orderId}|${paymentId}`, keySecret);
     if (!(await safeEq(signature, expected))) {
       return Response.json({ ok: false, error: "Payment signature mismatch." }, { status: 401 });
     }
+
+    if (env.STICKORE_KV) {
+      const usedKey = `rzp_used:${paymentId}`;
+      if (await env.STICKORE_KV.get(usedKey)) {
+        return Response.json({ ok: false, error: "This test payment was already credited." }, { status: 409 });
+      }
+      const orderMeta = await env.STICKORE_KV.get(`rzp_order:${orderId}`, "json");
+      if (orderMeta && orderMeta.ownerSub !== session.sub) {
+        return Response.json({ ok: false, error: "Order does not belong to this user." }, { status: 403 });
+      }
+      const product = PRODUCTS[orderMeta?.productId || body?.productId || ""];
+      await env.STICKORE_KV.put(usedKey, "1", { expirationTtl: 86400 * 30 });
+
+      if (product) {
+        const users = (await env.STICKORE_KV.get("users_state", "json")) || {};
+        const [uname, rec] = findUserEntry(users, session);
+        if (uname && rec) {
+          if (product.kind === "topup") {
+            rec.stickers = (Number(rec.stickers) || 0) + product.crowns;
+          } else {
+            rec.membership = {
+              active: true,
+              tierId: product.id,
+              mode: "razorpay-test",
+              expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+            };
+          }
+          users[uname] = rec;
+          await env.STICKORE_KV.put("users_state", JSON.stringify(users));
+        }
+        return Response.json({ ok: true, verified: true, mode: "razorpay-test", paymentId, product });
+      }
+    }
+
     return Response.json({ ok: true, verified: true, mode: "razorpay-test", paymentId });
   }
 
