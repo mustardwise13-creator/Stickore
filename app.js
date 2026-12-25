@@ -16,7 +16,7 @@
   const STORAGE_PLATFORM_KEY = "sticking_platform_v2";
 
   // PUT YOUR EXACT GMAIL HERE (and in Cloudflare Pages Environment Variables):
-  const OWNER_EMAIL = ""; // e.g. "yourname@gmail.com"
+  const OWNER_EMAIL = ""; // e.g. "mustardwise13@gmail.com"
   let GOOGLE_CLIENT_ID = ""; // Auto-fetched from /api/google-auth (never put secrets here)
 
   const STARTER_FREE_CROWNS = 1000;
@@ -24,8 +24,16 @@
   const PAYOUT_RATE_INR = 1.0;
   const CASHOUT_FEE_PCT = 0.02;
   const CREATOR_PRO_COST = 50;
+  const FREE_DAILY_CREDITS = 10;
   const COIN_HTML = '<svg class="sk-coin" aria-hidden="true"><use href="#sk-crown-svg"></use></svg>';
   const memStore = {};
+
+  const PLAN_TIERS = [
+    { id: "solo",  name: "Solo",           priceInr: 49,  crownPrice: 49,  seats: 1,  perSeat: "₹49 / person",  desc: "Sell in Marketplace + 100 daily credits." },
+    { id: "squad", name: "Squad",          priceInr: 149, crownPrice: 149, seats: 5,  perSeat: "~₹30 / person", desc: "5 shared seats in 1 private Circle + selling + 100 credits/day.", featured: true },
+    { id: "club",  name: "Club",           priceInr: 249, crownPrice: 249, seats: 10, perSeat: "~₹25 / person", desc: "10 shared seats for clubs or friend teams + selling + 100 credits/day." },
+    { id: "class", name: "Class / School", priceInr: 499, crownPrice: 499, seats: 30, perSeat: "~₹17 / person", desc: "30 shared seats for classrooms + selling + 100 credits/day." },
+  ];
 
   function uiIcon(name, cls = "") {
     return `<svg class="ui-ico ${cls}" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
@@ -61,7 +69,7 @@
 
   let _ownerUnlocked = false, _ownerToken = null, _ownerAttempts = 0, _ownerLockUntil = 0;
   let _ownerSetupTriggered = false, _challengeToken = null, _pendingOtp = null, _otpTimerInterval = null;
-  let _pendingManifestItems = [], _pendingAdImgSrc = "", _activePopupAd = null;
+  let _pendingManifestItems = [], _pendingAdImgSrc = "", _activePopupAd = null, _activeRzpTier = null;
   let _selectedPersonaRoles = [], _selectedPersonaGuilds = [];
   let _adTargetPersonas = [], _adTargetGuilds = [];
 
@@ -89,9 +97,7 @@
     try {
       const parsed = new URL(s);
       return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
-    } catch {
-      return "";
-    }
+    } catch { return ""; }
   }
 
   function safeImgUrl(url) {
@@ -101,9 +107,7 @@
     try {
       const parsed = new URL(s);
       return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
-    } catch {
-      return "";
-    }
+    } catch { return ""; }
   }
 
   function safeDownloadUrl(url) {
@@ -115,9 +119,7 @@
     try {
       const parsed = new URL(s);
       return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
-    } catch {
-      return "";
-    }
+    } catch { return ""; }
   }
 
   async function sha256Hex(text) {
@@ -125,8 +127,7 @@
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
       return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
     }
-    let h = 0;
-    const s = String(text);
+    let h = 0; const s = String(text);
     for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
     return Math.abs(h).toString(16);
   }
@@ -135,14 +136,11 @@
     if (!token) return false;
     if (isLocalhost() && token === "LOCAL_SESSION") return true;
     try {
-      const [payload] = String(token).split(".");
-      if (!payload) return false;
+      const [payload] = String(token).split("."); if (!payload) return false;
       const b64 = payload.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((payload.length + 3) % 4);
       const data = JSON.parse(atob(b64));
       return Boolean(data?.verified && typeof data.exp === "number" && Date.now() < data.exp);
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   const DEFAULT_OFFICIAL = [
@@ -158,6 +156,7 @@
   const state = {
     user: null, email: "", phone: "", verified: false, sessionToken: "", hand: null, currentView: "login", activeStream: null,
     designGuildFilter: "all", marketSearch: "", pendingSellEval: null,
+    serverHasMembership: false, serverDailyCredits: null,
     cal: { image: null, mode: "pen", penLines: [], handLines: [], dragging: false, startPt: null, liveLine: null },
     meas: { image: null, mode: "hand", handLines: [], objLines: [], cmPerPx: null, objDims: null, dragging: false, startPt: null, liveLine: null },
     studio: {
@@ -191,7 +190,14 @@
     if (typeof u.bio !== "string") u.bio = "";
     if (typeof u.profileCompleted !== "boolean") u.profileCompleted = false;
     if (!Array.isArray(u.seenAdIds)) u.seenAdIds = [];
+    if (!Array.isArray(u.likedArticleIds)) u.likedArticleIds = [];
+    if (!u.dailyCredits || typeof u.dailyCredits !== "object") u.dailyCredits = { date: istTodayKey(), used: 0 };
     return u;
+  }
+
+  function istTodayKey() {
+    const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    return ist.toISOString().slice(0, 10);
   }
 
   function makePresetMemeDataUrl(title, badgeText, bg, fg) {
@@ -215,6 +221,8 @@
       if (typeof raw.acc2Balance !== "number") raw.acc2Balance = raw.totalOfficialRevenue || 0;
       if (typeof raw.adRevenueCrowns !== "number") raw.adRevenueCrowns = 0;
       if (!Array.isArray(raw.ads)) raw.ads = [];
+      if (!raw.articleLikeState || typeof raw.articleLikeState !== "object") raw.articleLikeState = {};
+      if (!Array.isArray(raw.myCircles)) raw.myCircles = [];
       if (!Array.isArray(raw.payoutRequests)) raw.payoutRequests = [];
       if (!Array.isArray(raw.auditLog)) raw.auditLog = [];
       if (!Array.isArray(raw.markedItemIds)) raw.markedItemIds = [];
@@ -226,7 +234,7 @@
       acc1Label: "tax-vault@stickore.app", acc2Label: "business-payout@stickore.app",
       acc1Balance: 0, acc2Balance: 0, totalTaxCollected: 0, totalOfficialRevenue: 0, adRevenueCrowns: 0,
       mainOwnerEmail: OWNER_EMAIL.toLowerCase(),
-      markedItemIds: ["mkt_drag"], ads: [], payoutRequests: [],
+      markedItemIds: ["mkt_drag"], ads: [], articleLikeState: {}, myCircles: [], payoutRequests: [],
       auditLog: ["Security audit log initialized."],
       transactions: ["stickore Sandbox active (1,000 free Crowns). Real-money features remain locked."],
       officialCatalog: JSON.parse(JSON.stringify(DEFAULT_OFFICIAL)),
@@ -279,6 +287,10 @@
         if (Array.isArray(cp.customAIs)) localP.customAIs = cp.customAIs;
         if (Array.isArray(cp.ads)) localP.ads = cp.ads;
         if (Array.isArray(cp.transactions)) localP.transactions = cp.transactions;
+        if (cp.articleLikeState && typeof cp.articleLikeState === "object") localP.articleLikeState = cp.articleLikeState;
+        if (Array.isArray(cp.myCircles)) localP.myCircles = cp.myCircles;
+        if (typeof json.hasActiveMembership === "boolean") state.serverHasMembership = json.hasActiveMembership;
+        if (json.dailyCredits && typeof json.dailyCredits === "object") state.serverDailyCredits = json.dailyCredits;
         if (json.isOwner && _ownerToken) {
           if (cp.acc1Label) localP.acc1Label = cp.acc1Label;
           if (cp.acc2Label) localP.acc2Label = cp.acc2Label;
@@ -308,35 +320,30 @@
         storeSet(STORAGE_USERS_KEY, JSON.stringify(localU));
       }
       return { ok: true };
-    } catch {
-      return { ok: true };
-    }
+    } catch { return { ok: true }; }
   }
 
   function pushMeToCloud(username, userRec) {
     if (isLocalhost() || !state.sessionToken) return;
     const { password, sessionToken, ...safeProfile } = userRec;
     fetch("/api/store?scope=me", {
-      method: "POST",
-      headers: authHeaders(false),
+      method: "POST", headers: authHeaders(false),
       body: JSON.stringify({ username, profile: safeProfile }),
     }).catch(() => {});
   }
 
   function pushCommunityActionToCloud(action, payload) {
     if (isLocalhost() || !state.sessionToken) return;
-    fetch("/api/store?scope=community", {
-      method: "POST",
-      headers: authHeaders(false),
+    return fetch("/api/store?scope=community", {
+      method: "POST", headers: authHeaders(false),
       body: JSON.stringify({ action, payload }),
-    }).catch(() => {});
+    }).catch(() => null);
   }
 
   function pushOwnerPlatformToCloud(d) {
     if (isLocalhost() || !state.sessionToken || !_ownerToken) return;
     fetch("/api/store?scope=owner", {
-      method: "POST",
-      headers: authHeaders(true),
+      method: "POST", headers: authHeaders(true),
       body: JSON.stringify(d),
     }).catch(() => {});
   }
@@ -366,8 +373,7 @@
     const spendable = u ? u.stickers : 0, earned = u ? u.earnedStickers : 0, pending = u ? u.pendingPayoutCrowns : 0;
     const total = spendable + earned;
     const wb = document.getElementById("wallet-balance"), mwb = document.getElementById("mob-wallet-bal"), wmb = document.getElementById("wallet-modal-bal"), web = document.getElementById("wallet-earned-bal"), wpp = document.getElementById("wallet-pending-payout");
-    if (wb) wb.textContent = total;
-    if (mwb) mwb.textContent = total;
+    if (wb) wb.textContent = total; if (mwb) mwb.textContent = total;
     if (wmb) wmb.innerHTML = `${spendable} ${COIN_HTML}`;
     if (web) web.innerHTML = `${earned} ${COIN_HTML}`;
     if (wpp) wpp.innerHTML = `${pending} ${COIN_HTML}`;
@@ -376,7 +382,7 @@
     const banner = document.getElementById("wallet-stage-banner");
     if (banner) {
       banner.className = isUnlocked ? "judge-box" : "judge-box warn";
-      banner.textContent = "Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side balances, purchases, and payouts are implemented.";
+      banner.textContent = "Real-Money Locked: Using 1,000 Free Crowns Sandbox until server-side ledger & guardian KYC are complete.";
     }
     const tb = document.getElementById("stage-lock-topup-badge"), cb = document.getElementById("stage-lock-cashout-badge");
     if (tb) tb.hidden = isUnlocked; if (cb) cb.hidden = isUnlocked;
@@ -408,8 +414,7 @@
         platform.totalOfficialRevenue += price; platform.acc1Balance += acc1Share; platform.acc2Balance += acc2Share;
         txLine = `@${state.user} bought Official "${label}" (${price})`;
       } else if (sellerUsername === state.user || (buyer.contact && users[sellerUsername]?.contact === buyer.contact)) {
-        buyer.stickers += price;
-        txLine = `@${state.user} used own "${label}" (0 Earned)`;
+        buyer.stickers += price; txLine = `@${state.user} used own "${label}" (0 Earned)`;
       } else {
         if (!users[sellerUsername]) users[sellerUsername] = ensureUserFields({ hand: null });
         const seller = ensureUserFields(users[sellerUsername]);
@@ -442,10 +447,8 @@
       ? `${amt} Earned Crowns -> Gross ₹${gross.toFixed(2)} - 2% fee (₹${fee.toFixed(2)}) = Net ₹${(gross - fee).toFixed(2)}`
       : `Minimum cash-out is ${MIN_CASHOUT_CROWNS} Earned Crowns.`;
   });
-
   document.getElementById("cashout-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    alert("Cash-Out stays locked until payouts and user balances move to the server.");
+    e.preventDefault(); alert("Cash-Out stays locked until payouts and user balances move to the server.");
   });
 
   /* NAVIGATION & MOBILE BOTTOM BAR */
@@ -455,13 +458,14 @@
   const views = {
     login: document.getElementById("login-view"), myspace: document.getElementById("myspace-view"),
     servers: document.getElementById("servers-view"), spaces: document.getElementById("spaces-view"),
+    circles: document.getElementById("circles-view"),
     calibrate: document.getElementById("calibrate-view"), measure: document.getElementById("measure-view"),
     studio: document.getElementById("studio-view"), sellers: document.getElementById("sellers-view"),
     ads: document.getElementById("ads-view"), analytics: document.getElementById("analytics-view"),
     owner: document.getElementById("owner-view"),
   };
   const VIEW_TITLES = {
-    myspace: "My Space", servers: "Servers", spaces: "Guild Spaces",
+    myspace: "My Space", servers: "Servers", spaces: "Guild Spaces", circles: "Circles",
     calibrate: "Calibrate Hand", measure: "Measure Object", studio: "Object Studio",
     sellers: "Marketplace", ads: "Promote Ad", analytics: "Analytics", owner: "Owner Vault",
   };
@@ -476,9 +480,7 @@
   function syncMobileNavActive(viewName) {
     const primaryViews = ["myspace", "servers", "spaces", "sellers"];
     const effective = (viewName === "calibrate" || viewName === "measure" || viewName === "studio") ? "myspace" : viewName;
-    document.querySelectorAll(".mob-nav-btn[data-view]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.view === effective);
-    });
+    document.querySelectorAll(".mob-nav-btn[data-view]").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === effective));
     const moreBtn = document.getElementById("mob-more-btn");
     if (moreBtn) moreBtn.classList.toggle("active", !primaryViews.includes(effective) && effective !== "login");
   }
@@ -489,8 +491,7 @@
       document.querySelector('[data-market-part="press"]')?.click();
       stepPills.forEach((p) => p.classList.toggle("active", p.dataset.view === "newsstand"));
       const tt = document.getElementById("topbar-title"); if (tt) tt.textContent = "Newsstand";
-      syncMobileNavActive("newsstand");
-      return;
+      syncMobileNavActive("newsstand"); return;
     }
     stopActiveCamera(); state.currentView = viewName;
     const isLogin = viewName === "login";
@@ -499,7 +500,7 @@
     if (mobileBar) mobileBar.hidden = isLogin;
     if (mobileMoreSheet) mobileMoreSheet.hidden = true;
 
-    ["myspace", "servers", "spaces", "calibrate", "measure", "studio", "sellers", "ads", "analytics", "owner"].forEach((k) => {
+    ["myspace", "servers", "spaces", "circles", "calibrate", "measure", "studio", "sellers", "ads", "analytics", "owner"].forEach((k) => {
       if (!views[k]) return; const a = k === viewName; views[k].hidden = !a; views[k].classList.toggle("active", a);
     });
     const titleEl = document.getElementById("topbar-title"); if (titleEl) titleEl.textContent = VIEW_TITLES[viewName] || "stickore";
@@ -518,10 +519,11 @@
     if (viewName === "myspace" && typeof window.renderToolsGrid === "function") window.renderToolsGrid();
     if (viewName === "servers" && typeof window.onServersViewOpen === "function") window.onServersViewOpen();
     if (viewName === "spaces" && typeof window.onSpacesViewOpen === "function") window.onSpacesViewOpen();
+    if (viewName === "circles" && typeof window.onCirclesViewOpen === "function") window.onCirclesViewOpen();
     if (viewName === "calibrate") renderCalCanvas();
     if (viewName === "measure") renderMeasCanvas();
     if (viewName === "studio") { syncStudioHeader(); renderElementsGrid(); renderOwnedCollection(); }
-    if (viewName === "sellers") { renderMarketGrid(); renderPacksGrid(); renderPackPicker(); renderAIList(); }
+    if (viewName === "sellers") { syncCreditsUI(); renderMarketGrid(); renderPacksGrid(); renderPackPicker(); renderAIList(); }
     if (viewName === "ads") renderAdsStudio();
     if (viewName === "owner") refreshOwnerView();
     if (typeof window.onHubViewChange === "function") window.onHubViewChange(viewName);
@@ -529,14 +531,12 @@
   document.getElementById("back-myspace-btn")?.addEventListener("click", () => showView("myspace"));
   document.querySelectorAll("[data-hs-step]").forEach((btn) => btn.addEventListener("click", () => { if (!btn.disabled) showView(btn.dataset.hsStep); }));
 
-  document.querySelectorAll(".mob-nav-btn[data-view], .mob-sheet-nav[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => showView(btn.dataset.view));
-  });
+  document.querySelectorAll(".mob-nav-btn[data-view], .mob-sheet-nav[data-view]").forEach((btn) => btn.addEventListener("click", () => showView(btn.dataset.view)));
   document.getElementById("mob-more-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = false; });
   document.getElementById("close-more-sheet")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; });
   mobileMoreSheet?.addEventListener("click", (e) => { if (e.target === mobileMoreSheet) mobileMoreSheet.hidden = true; });
   document.getElementById("mob-wallet-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; syncWalletUI(); if (walletModal) walletModal.hidden = false; });
-  document.getElementById("mob-profile-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; openPersonaModal(false); });
+  document.getElementById("mob-profile-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; openPersonaModal(); });
   document.getElementById("mob-logout-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; logoutClean(); });
 
   function formatHandSummary(h) { return !h ? "--" : h.widthCm > 0.5 ? `${h.widthCm.toFixed(1)} × ${h.heightCm.toFixed(1)} cm` : `${h.heightCm.toFixed(1)} cm`; }
@@ -559,10 +559,7 @@
       if (!isLocalhost()) {
         const res = await fetch("/api/google-auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential: response.credential }) });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok || !data.sessionToken) {
-          if (hint) { hint.textContent = data.error || "Google verification failed."; hint.style.color = "#ff453a"; }
-          return;
-        }
+        if (!res.ok || !data.ok || !data.sessionToken) { if (hint) { hint.textContent = data.error || "Google verification failed."; hint.style.color = "#ff453a"; } return; }
         email = data.email; verified = true; sessionToken = data.sessionToken;
       } else {
         const p = decodeGoogleJwt(response.credential);
@@ -572,11 +569,8 @@
       const username = email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "google_user", users = getUsers();
       if (!users[username]) users[username] = ensureUserFields({ provider: "google", contact: email, verified, hand: null });
       else { ensureUserFields(users[username]); users[username].verified = verified; users[username].contact = email; users[username].provider = "google"; }
-      storeSet(STORAGE_SESSION_TOKEN_KEY, sessionToken);
-      state.sessionToken = sessionToken;
-      saveUsers(users);
-      if (hint) hint.textContent = "";
-      await loginSuccess(username);
+      storeSet(STORAGE_SESSION_TOKEN_KEY, sessionToken); state.sessionToken = sessionToken; saveUsers(users);
+      if (hint) hint.textContent = ""; await loginSuccess(username);
     } catch (err) { if (hint) { hint.textContent = "Google sign-in failed: " + err.message; hint.style.color = "#ff453a"; } }
   }
 
@@ -584,36 +578,27 @@
     if (!GOOGLE_CLIENT_ID && tries === 0 && !isLocalhost()) {
       try { const res = await fetch("/api/google-auth"); const cfg = await res.json().catch(() => ({})); if (cfg?.googleClientId) GOOGLE_CLIENT_ID = cfg.googleClientId; } catch {}
     }
-    if (!GOOGLE_CLIENT_ID) return; // Keep Google button hidden when not configured
+    if (!GOOGLE_CLIENT_ID) return;
     if (window.google?.accounts?.id) {
       try {
         google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredentialResponse });
-        const btnWrap = document.getElementById("google-gsi-btn");
-        const outer = document.getElementById("google-auth-wrap");
-        const div = document.getElementById("login-or-divider");
+        const btnWrap = document.getElementById("google-gsi-btn"), outer = document.getElementById("google-auth-wrap"), div = document.getElementById("login-or-divider");
         if (btnWrap) {
           google.accounts.id.renderButton(btnWrap, { theme: "outline", size: "large", shape: "pill", width: 340, text: "continue_with" });
-          if (outer) outer.hidden = false;
-          if (div) div.hidden = false;
+          if (outer) outer.hidden = false; if (div) div.hidden = false;
         }
       } catch {}
-    } else if (tries < 15) {
-      setTimeout(() => initGoogleSignIn(tries + 1), 300);
-    }
+    } else if (tries < 15) setTimeout(() => initGoogleSignIn(tries + 1), 300);
   }
 
   function setLoginFormsHidden(hide) {
     const gWrap = document.getElementById("google-auth-wrap"), od = document.getElementById("login-or-divider"), lf = document.getElementById("login-form"), ov = document.getElementById("otp-verify-box");
-    if (hide) {
-      if (gWrap) gWrap.hidden = true;
-      if (od) od.hidden = true;
-    } else {
+    if (hide) { if (gWrap) gWrap.hidden = true; if (od) od.hidden = true; }
+    else {
       const hasGoogle = Boolean(GOOGLE_CLIENT_ID && document.getElementById("google-gsi-btn")?.children.length);
-      if (gWrap) gWrap.hidden = !hasGoogle;
-      if (od) od.hidden = !hasGoogle;
+      if (gWrap) gWrap.hidden = !hasGoogle; if (od) od.hidden = !hasGoogle;
     }
-    if (lf) lf.hidden = hide;
-    if (ov) ov.hidden = !hide;
+    if (lf) lf.hidden = hide; if (ov) ov.hidden = !hide;
   }
 
   function resetOtpBox() { clearInterval(_otpTimerInterval); _pendingOtp = null; _challengeToken = null; const i = document.getElementById("otp-input"); if (i) i.value = ""; setLoginFormsHidden(false); }
@@ -638,10 +623,7 @@
         _challengeToken = "LOCAL_DEV"; _pendingOtp = { channel, username, provider, contact, devCode };
         openOtpVerifyBox(contact, channel, devCode); return;
       }
-      if (hint) {
-        hint.textContent = data.error || `HTTP ${res.status}: ${rawText.slice(0, 120) || "No response from /api/send-otp"}`;
-        hint.style.color = "#ff453a";
-      }
+      if (hint) { hint.textContent = data.error || `HTTP ${res.status}: ${rawText.slice(0, 120) || "No response from /api/send-otp"}`; hint.style.color = "#ff453a"; }
     } catch (err) {
       if (isLocalhost()) {
         const devCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -694,26 +676,18 @@
           }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok || !data.sessionToken) {
-          if (hint) { hint.textContent = data.error || "Incorrect 6-digit code."; hint.style.color = "#ff453a"; }
-          return;
-        }
+        if (!res.ok || !data.ok || !data.sessionToken) { if (hint) { hint.textContent = data.error || "Incorrect 6-digit code."; hint.style.color = "#ff453a"; } return; }
         sessionToken = data.sessionToken;
       }
       const users = getUsers(), uname = _pendingOtp.username, existing = users[uname];
       users[uname] = ensureUserFields({
-        ...(existing || {}),
-        provider: _pendingOtp.provider, contact: _pendingOtp.contact,
+        ...(existing || {}), provider: _pendingOtp.provider, contact: _pendingOtp.contact,
         phone: _pendingOtp.channel === "phone" ? _pendingOtp.contact : (existing?.phone || ""),
         verified: true, hand: existing?.hand || null,
       });
-      storeSet(STORAGE_SESSION_TOKEN_KEY, sessionToken);
-      state.sessionToken = sessionToken;
-      saveUsers(users);
+      storeSet(STORAGE_SESSION_TOKEN_KEY, sessionToken); state.sessionToken = sessionToken; saveUsers(users);
       clearInterval(_otpTimerInterval); _pendingOtp = null; _challengeToken = null;
-      if (hint) hint.textContent = "";
-      setLoginFormsHidden(false);
-      await loginSuccess(uname);
+      if (hint) hint.textContent = ""; setLoginFormsHidden(false); await loginSuccess(uname);
     } catch (err) { if (hint) { hint.textContent = "Verification failed: " + err.message; hint.style.color = "#ff453a"; } }
   });
 
@@ -721,18 +695,14 @@
     const raw = (document.getElementById("login-contact")?.value || "").trim();
     const dn = (document.getElementById("login-name")?.value || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (!raw) return { error: "Enter your email address or phone number." };
-
     if (raw.includes("@")) {
       const email = raw.toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
       const existingKey = Object.keys(getUsers()).find((k) => (getUsers()[k].contact || "").toLowerCase() === email);
       return { channel: "email", contact: email, username: dn || existingKey || email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user" };
     }
-
     const cleanedPhone = raw.replace(/[\s\-().]/g, "");
-    if (!/^\+[1-9]\d{6,14}$/.test(cleanedPhone)) {
-      return { error: "For phone login, include country code (e.g. +919876543210)." };
-    }
+    if (!/^\+[1-9]\d{6,14}$/.test(cleanedPhone)) return { error: "For phone login, include country code (e.g. +919876543210)." };
     const existingKey = Object.keys(getUsers()).find((k) => getUsers()[k].contact === cleanedPhone || getUsers()[k].phone === cleanedPhone);
     return { channel: "phone", contact: cleanedPhone, username: dn || existingKey || `u_${cleanedPhone.replace(/\D/g, "").slice(-6)}` };
   }
@@ -751,43 +721,31 @@
       const first = PERSONA_ROLES.find((r) => r.id === u.personaRoles[0]);
       const extra = u.personaRoles.length > 1 ? ` +${u.personaRoles.length - 1}` : "";
       lbl.innerHTML = `${uiIcon(first ? first.icon : "user")} ${escHtml(first ? first.label.split("/")[0].trim() : "Persona")}${escHtml(extra)}`;
-    } else {
-      lbl.innerHTML = `${uiIcon("user")} Set Persona`;
-    }
+    } else lbl.innerHTML = `${uiIcon("user")} Set Persona`;
   }
 
   async function loginSuccess(username) {
-    if (!isLocalhost() && !isClientTokenFresh(state.sessionToken)) {
-      logoutClean("Session expired. Please sign in again.");
-      return;
-    }
+    if (!isLocalhost() && !isClientTokenFresh(state.sessionToken)) { logoutClean("Session expired. Please sign in again."); return; }
     const syncRes = await syncFromCloud();
-    if (syncRes?.unauthorized) {
-      logoutClean("Session expired. Please sign in again.");
-      return;
-    }
-    const users = getUsers();
-    let finalUsername = username;
+    if (syncRes?.unauthorized) { logoutClean("Session expired. Please sign in again."); return; }
+    const users = getUsers(); let finalUsername = username;
     if (!users[finalUsername]) users[finalUsername] = ensureUserFields({ verified: true });
-    const u = ensureUserFields(users[finalUsername]);
-    saveUsers(users);
+    const u = ensureUserFields(users[finalUsername]); saveUsers(users);
     state.user = finalUsername;
     state.email = (u.contact && u.contact.includes("@") ? u.contact : "").toLowerCase();
     state.phone = u.phone || (u.contact && u.contact.startsWith("+") ? u.contact : "");
     state.verified = !!u.verified; state.hand = u.hand || null; _ownerUnlocked = false; _ownerToken = null;
     storeSet(STORAGE_SESSION_KEY, finalUsername);
     if (userPill) userPill.textContent = `@${finalUsername}${u.verified ? " ✓" : ""}`;
-    syncHandUI(); syncWalletUI(); syncOwnerNavVisibility(); syncProfileBadgeUI();
+    syncHandUI(); syncWalletUI(); syncOwnerNavVisibility(); syncProfileBadgeUI(); syncCreditsUI();
     showView("myspace");
-    // Stage 2: Do NOT auto-open persona form right after login; only check targeted ads
     setTimeout(checkAndShowTargetedAd, 450);
   }
 
   function logoutClean(msg = "") {
-    stopActiveCamera();
-    storeRemove(STORAGE_SESSION_KEY);
-    storeRemove(STORAGE_SESSION_TOKEN_KEY);
+    stopActiveCamera(); storeRemove(STORAGE_SESSION_KEY); storeRemove(STORAGE_SESSION_TOKEN_KEY);
     state.user = null; state.email = ""; state.phone = ""; state.verified = false; state.sessionToken = ""; state.hand = null;
+    state.serverHasMembership = false; state.serverDailyCredits = null;
     _ownerUnlocked = false; _ownerToken = null; resetOtpBox(); showView("login");
     const hint = document.getElementById("login-hint");
     if (hint && msg) { hint.textContent = msg; hint.style.color = "#ffd60a"; }
@@ -802,7 +760,7 @@
   });
   stepPills.forEach((pill) => pill.addEventListener("click", () => { if (!pill.disabled) showView(pill.dataset.view); }));
 
-  /* COPYRIGHT RULES MODAL */
+  /* MODALS: COPYRIGHT, REFUND POLICY, SUPPORT, PLANS & RAZORPAY TEST MODE */
   function openCopyrightModal() { const m = document.getElementById("copyright-rules-modal"); if (m) m.hidden = false; }
   function closeCopyrightModal() { const m = document.getElementById("copyright-rules-modal"); if (m) m.hidden = true; }
   document.getElementById("open-copyright-rules-btn")?.addEventListener("click", openCopyrightModal);
@@ -810,46 +768,175 @@
   document.getElementById("close-copyright-modal")?.addEventListener("click", closeCopyrightModal);
   document.getElementById("ack-copyright-modal")?.addEventListener("click", closeCopyrightModal);
 
-  /* 2. SELF-DESCRIPTION / PERSONA & GUILDS MODAL (Opened on demand, never forced on login) */
+  function openRefundModal() { const m = document.getElementById("refund-policy-modal"); if (m) m.hidden = false; }
+  function closeRefundModal() { const m = document.getElementById("refund-policy-modal"); if (m) m.hidden = true; }
+  document.querySelectorAll(".open-refund-link").forEach((b) => b.addEventListener("click", openRefundModal));
+  document.getElementById("close-refund-modal")?.addEventListener("click", closeRefundModal);
+  document.getElementById("ack-refund-modal")?.addEventListener("click", closeRefundModal);
+  document.getElementById("footer-support-btn")?.addEventListener("click", openRefundModal);
+
+  function hasActiveMembership() {
+    if (state.serverHasMembership) return true;
+    const u = getCurrentUserRecord();
+    if (u?.membership?.active && (!u.membership.expiresAt || Date.now() < u.membership.expiresAt)) return true;
+    const p = getPlatformData();
+    return Array.isArray(p.myCircles) && p.myCircles.some((c) => c.members && c.members.length > 0);
+  }
+
+  function getDailyCreditsInfo() {
+    const member = hasActiveMembership(), limit = member ? 100 : FREE_DAILY_CREDITS, today = istTodayKey();
+    if (state.serverDailyCredits && state.serverDailyCredits.date === today) {
+      const used = Math.max(0, Number(state.serverDailyCredits.used) || 0);
+      return { date: today, used, limit, remaining: Math.max(0, limit - used), member };
+    }
+    const u = getCurrentUserRecord();
+    const cur = u?.dailyCredits && u.dailyCredits.date === today ? u.dailyCredits : { date: today, used: 0 };
+    const used = Math.max(0, Number(cur.used) || 0);
+    return { date: today, used, limit, remaining: Math.max(0, limit - used), member };
+  }
+
+  function syncCreditsUI() {
+    const info = getDailyCreditsInfo();
+    const btn = document.getElementById("credits-pill-btn"), txt = document.getElementById("credits-pill-txt");
+    if (txt) txt.textContent = `${info.remaining}/${info.limit} credits`;
+    if (btn) btn.classList.toggle("member", info.member);
+    const gate = document.getElementById("seller-gate-banner");
+    if (gate) gate.hidden = info.member;
+    const st = document.getElementById("plans-status-line");
+    if (st) st.textContent = info.member
+      ? `Seller Pass Active • ${info.remaining}/${info.limit} daily credits remaining (resets midnight IST).`
+      : `Free Tier • ${info.remaining}/${info.limit} daily credits remaining. Get a Solo or shared Group Pass to unlock selling & 100 credits/day.`;
+  }
+
+  async function consumeDailyCredits(amount = 1, reason = "action") {
+    const amt = Math.max(1, parseInt(amount, 10) || 1);
+    if (!isLocalhost() && state.sessionToken) {
+      try {
+        const res = await fetch("/api/store?scope=community", {
+          method: "POST", headers: authHeaders(false),
+          body: JSON.stringify({ action: "consumeCredits", payload: { amount: amt, reason } }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429) { alert(data.error || "Out of daily credits! Resets midnight IST or get a Pass."); openPlansModal(); return false; }
+        if (res.ok && data.ok && data.dailyCredits) { state.serverDailyCredits = data.dailyCredits; syncCreditsUI(); return true; }
+      } catch {}
+    }
+    const info = getDailyCreditsInfo();
+    if (info.remaining < amt) { alert(`Not enough daily credits (${info.remaining}/${info.limit} left) for "${reason}". Resets midnight IST or upgrade to a Pass.`); openPlansModal(); return false; }
+    const users = getUsers(), u = ensureUserFields(users[state.user]);
+    u.dailyCredits = { date: info.date, used: info.used + amt };
+    saveUsers(users); state.serverDailyCredits = u.dailyCredits; syncCreditsUI(); return true;
+  }
+
+  function requireSellerMembership() {
+    if (hasActiveMembership()) return true;
+    alert("A Seller Pass (Solo or shared Group Pass) is required to sell paid items on Marketplace. Creating in Guild Spaces stays free!");
+    openPlansModal(); return false;
+  }
+
+  function renderPlansGrid() {
+    const grid = document.getElementById("plans-cards-grid"); if (!grid) return; grid.innerHTML = "";
+    const curU = getCurrentUserRecord(), curTier = curU?.membership?.active ? curU.membership.tierId : "";
+    PLAN_TIERS.forEach((tier) => {
+      const card = document.createElement("div"); card.className = "plan-card" + (tier.featured ? " featured" : "");
+      card.innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>${escHtml(tier.name)}</strong><span class="official-badge">${tier.seats} seat${tier.seats > 1 ? "s" : ""}</span></div>
+          <div class="plan-price" style="margin-top:8px;">₹${tier.priceInr}<small class="muted" style="font-size:0.75rem;font-weight:500;">/mo</small></div>
+          <div class="plan-per-seat">${escHtml(tier.perSeat)}</div>
+          <p class="muted small" style="margin-top:6px;">${escHtml(tier.desc)}</p>
+        </div>`;
+      const btn = document.createElement("button"); btn.type = "button";
+      btn.className = "btn btn-full " + (tier.featured ? "btn-primary" : "btn-secondary");
+      btn.textContent = curTier === tier.id ? "Active Plan" : `Choose ${tier.name}`;
+      btn.disabled = curTier === tier.id;
+      btn.addEventListener("click", () => openRazorpayTestCheckout(tier));
+      card.appendChild(btn); grid.appendChild(card);
+    });
+  }
+
+  function openPlansModal() { syncCreditsUI(); renderPlansGrid(); const m = document.getElementById("plans-modal"); if (m) m.hidden = false; }
+
+  async function openRazorpayTestCheckout(tier) {
+    _activeRzpTier = tier;
+    document.getElementById("plans-modal").hidden = true;
+    document.getElementById("rzp-plan-title").textContent = `${tier.name} Pass (${tier.seats} seat${tier.seats > 1 ? "s" : ""})`;
+    document.getElementById("rzp-plan-amount").textContent = `₹${tier.priceInr} / mo`;
+    document.getElementById("rzp-accept-policy").checked = false;
+    const infoBox = document.getElementById("rzp-order-info"); infoBox.textContent = "Creating Test-Mode order...";
+    document.getElementById("razorpay-test-modal").hidden = false;
+    try {
+      const res = await fetch("/api/razorpay-order?action=create", { method: "POST", headers: authHeaders(false), body: JSON.stringify({ tierId: tier.id }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        infoBox.textContent = data.mode === "razorpay-test"
+          ? `Razorpay Test Order Ready\nOrder ID: ${data.orderId}\nAmount: ₹${tier.priceInr} (INR Test Mode)`
+          : `Sandbox Simulation Mode\nPlan: ${tier.name} (${tier.seats} seats)\nAdd rzp_test_ keys in Cloudflare later for Razorpay Test orders.`;
+      } else infoBox.textContent = data.error || "Sandbox Mode active (zero real money charged).";
+    } catch { infoBox.textContent = "Local Sandbox Mode — zero real money charged."; }
+  }
+
+  function activateSandboxMembership(tier, viaLabel) {
+    const users = getUsers(), u = ensureUserFields(users[state.user]);
+    u.membership = { active: true, tierId: tier.id, mode: "sandbox", expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 };
+    saveUsers(users); state.serverHasMembership = true;
+    const p = getPlatformData(); p.transactions.unshift(`@${state.user} activated ${tier.name} Pass (${viaLabel} • ${tier.seats} seats)`);
+    savePlatformData(p); document.getElementById("razorpay-test-modal").hidden = true;
+    syncWalletUI(); syncCreditsUI();
+    alert(`${tier.name} Pass activated (${viaLabel})! Selling & 100 daily credits are now unlocked.`);
+  }
+
+  document.getElementById("rzp-pay-crowns-btn")?.addEventListener("click", () => {
+    if (!_activeRzpTier) return;
+    if (!document.getElementById("rzp-accept-policy").checked) { alert("Accept the No-Refund Policy checkbox first."); return; }
+    if (!purchaseWithStickers({ price: _activeRzpTier.crownPrice, sellerUsername: null, itemId: `pass_${_activeRzpTier.id}`, label: `${_activeRzpTier.name} Pass`, isOfficial: true })) return;
+    activateSandboxMembership(_activeRzpTier, "Sandbox Crowns");
+  });
+  document.getElementById("rzp-sim-pay-btn")?.addEventListener("click", () => {
+    if (!_activeRzpTier) return;
+    if (!document.getElementById("rzp-accept-policy").checked) { alert("Accept the No-Refund Policy checkbox first."); return; }
+    activateSandboxMembership(_activeRzpTier, "Test Mode");
+  });
+  document.getElementById("close-rzp-modal")?.addEventListener("click", () => { document.getElementById("razorpay-test-modal").hidden = true; });
+  document.getElementById("close-plans-modal")?.addEventListener("click", () => { document.getElementById("plans-modal").hidden = true; });
+  document.getElementById("credits-pill-btn")?.addEventListener("click", openPlansModal);
+  document.getElementById("seller-gate-upgrade-btn")?.addEventListener("click", openPlansModal);
+  document.getElementById("wallet-open-plans-btn")?.addEventListener("click", () => { if (walletModal) walletModal.hidden = true; openPlansModal(); });
+  document.getElementById("mob-plans-btn")?.addEventListener("click", () => { if (mobileMoreSheet) mobileMoreSheet.hidden = true; openPlansModal(); });
+  document.querySelectorAll(".open-plans-link").forEach((b) => b.addEventListener("click", openPlansModal));
+
+  /* PERSONA MODAL (Opened manually, never forced on login) */
   function renderChipGrid(containerId, items, selectedArr, labelKey = "label") {
     const box = document.getElementById(containerId); if (!box) return; box.innerHTML = "";
     items.forEach((it) => {
       const chip = document.createElement("button"); chip.type = "button";
       chip.className = "pick-chip" + (selectedArr.includes(it.id) ? " selected" : "");
       chip.innerHTML = `${it.icon ? uiIcon(it.icon) + " " : ""}${escHtml(it[labelKey])}`;
-      chip.addEventListener("click", () => {
-        const idx = selectedArr.indexOf(it.id);
-        if (idx >= 0) selectedArr.splice(idx, 1); else selectedArr.push(it.id);
-        chip.classList.toggle("selected", selectedArr.includes(it.id));
-      });
+      chip.addEventListener("click", () => { const idx = selectedArr.indexOf(it.id); if (idx >= 0) selectedArr.splice(idx, 1); else selectedArr.push(it.id); chip.classList.toggle("selected", selectedArr.includes(it.id)); });
       box.appendChild(chip);
     });
   }
   function openPersonaModal() {
-    const u = getCurrentUserRecord(), modal = document.getElementById("persona-modal");
-    if (!u || !modal) return;
+    const u = getCurrentUserRecord(), modal = document.getElementById("persona-modal"); if (!u || !modal) return;
     _selectedPersonaRoles = [...(u.personaRoles || [])]; _selectedPersonaGuilds = [...(u.guildTags || [])];
     renderChipGrid("persona-roles-grid", PERSONA_ROLES, _selectedPersonaRoles, "label");
     renderChipGrid("persona-guilds-grid", ALL_GUILDS, _selectedPersonaGuilds, "name");
     const exp = document.getElementById("persona-exp"), bio = document.getElementById("persona-bio");
-    if (exp) exp.value = u.expLevel || "beginner";
-    if (bio) bio.value = u.bio || "";
+    if (exp) exp.value = u.expLevel || "beginner"; if (bio) bio.value = u.bio || "";
     modal.hidden = false;
   }
   document.getElementById("edit-profile-btn")?.addEventListener("click", openPersonaModal);
   document.getElementById("close-persona-modal")?.addEventListener("click", () => { const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true; });
   document.getElementById("persona-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (_selectedPersonaRoles.length === 0) { alert("Please select at least 1 role that describes you."); return; }
+    e.preventDefault(); if (_selectedPersonaRoles.length === 0) { alert("Select at least 1 role."); return; }
     const users = getUsers(), u = ensureUserFields(users[state.user]);
     u.personaRoles = [..._selectedPersonaRoles]; u.guildTags = [..._selectedPersonaGuilds];
     u.expLevel = document.getElementById("persona-exp")?.value || "beginner";
-    u.bio = document.getElementById("persona-bio")?.value.trim() || "";
-    u.profileCompleted = true; saveUsers(users); syncProfileBadgeUI();
-    const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true;
+    u.bio = document.getElementById("persona-bio")?.value.trim() || ""; u.profileCompleted = true;
+    saveUsers(users); syncProfileBadgeUI(); const pm = document.getElementById("persona-modal"); if (pm) pm.hidden = true;
   });
 
-  /* 3. CROWN-PAID TARGETED ADS */
+  /* TARGETED ADS */
   function updateAdTargetSummary() {
     const el = document.getElementById("ad-target-summary"); if (!el) return;
     const pNames = _adTargetPersonas.map((id) => escHtml(PERSONA_ROLES.find((r) => r.id === id)?.label || id));
@@ -877,15 +964,8 @@
     const pTags = ad.targetPersonas?.length ? ad.targetPersonas.map((id) => PERSONA_ROLES.find((r) => r.id === id)?.label.split("/")[0].trim() || id).join(", ") : "All Roles";
     const gTags = ad.targetGuilds?.length ? ad.targetGuilds.map((id) => ALL_GUILDS.find((g) => g.id === id)?.name.split(" ")[0] || id).join(", ") : "All Guilds";
     const safeImg = safeImgUrl(ad.imgSrc);
-    card.innerHTML = `
-      <div class="hub-card-top"><span class="tier-badge tier-Rare">${escHtml(ad.status).toUpperCase()}</span><span class="price-badge owned">${Number(ad.impressions) || 0}/${Number(ad.maxImpressions) || 0} Views • ${Number(ad.clicks) || 0} Clicks</span></div>
-      ${safeImg ? `<img src="${escHtml(safeImg)}" style="width:100%;max-height:110px;object-fit:cover;border-radius:10px;"/>` : ""}
-      <strong>${escHtml(ad.title)}</strong><small class="muted">By @${escHtml(ad.creator)} • Paid ${Number(ad.pricePaid) || 0} Crowns to Owner</small>
-      <div class="muted small">Target: ${escHtml(pTags)} • ${escHtml(gTags)}</div><p class="muted small">${escHtml(ad.body)}</p>`;
-    if (isMine) {
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-mini active"; btn.textContent = "Preview Pop-Up";
-      btn.addEventListener("click", () => showTargetedAdPopup(ad, true)); card.appendChild(btn);
-    }
+    card.innerHTML = `<div class="hub-card-top"><span class="tier-badge tier-Rare">${escHtml(ad.status).toUpperCase()}</span><span class="price-badge owned">${Number(ad.impressions) || 0}/${Number(ad.maxImpressions) || 0} Views • ${Number(ad.clicks) || 0} Clicks</span></div>${safeImg ? `<img src="${escHtml(safeImg)}" style="width:100%;max-height:110px;object-fit:cover;border-radius:10px;"/>` : ""}<strong>${escHtml(ad.title)}</strong><small class="muted">By @${escHtml(ad.creator)} • Paid ${Number(ad.pricePaid) || 0} Crowns to Owner</small><div class="muted small">Target: ${escHtml(pTags)} • ${escHtml(gTags)}</div><p class="muted small">${escHtml(ad.body)}</p>`;
+    if (isMine) { const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-mini active"; btn.textContent = "Preview Pop-Up"; btn.addEventListener("click", () => showTargetedAdPopup(ad, true)); card.appendChild(btn); }
     return card;
   }
   document.getElementById("ad-target-exp")?.addEventListener("change", updateAdTargetSummary);
@@ -894,8 +974,8 @@
     const f = e.target.files[0]; if (!f) return;
     loadFileImage(f, (img) => {
       const c = document.createElement("canvas"), scale = Math.min(560 / img.width, 320 / img.height, 1);
-      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); _pendingAdImgSrc = c.toDataURL("image/jpeg", 0.84);
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      _pendingAdImgSrc = c.toDataURL("image/jpeg", 0.84);
       const pv = document.getElementById("ad-img-preview"), pw = document.getElementById("ad-img-preview-wrap");
       if (pv) pv.src = _pendingAdImgSrc; if (pw) pw.hidden = false;
     });
@@ -905,37 +985,25 @@
     e.preventDefault();
     const title = document.getElementById("ad-title").value.trim(), body = document.getElementById("ad-body").value.trim();
     const ctaLabel = document.getElementById("ad-cta-label").value.trim() || "Explore";
-    const rawLink = document.getElementById("ad-cta-link").value.trim();
-    const ctaLink = safeHttpUrl(rawLink);
-    if (rawLink && !ctaLink) { alert("Destination link must start with https://, http://, or # (e.g. #sellers)."); return; }
+    const rawLink = document.getElementById("ad-cta-link").value.trim(), ctaLink = safeHttpUrl(rawLink);
+    if (rawLink && !ctaLink) { alert("Destination link must start with https://, http://, or #."); return; }
     const targetExp = document.getElementById("ad-target-exp").value;
     const [priceStr, maxStr] = document.getElementById("ad-tier-select").value.split("|");
     const price = parseInt(priceStr, 10) || 75, maxImpressions = parseInt(maxStr, 10) || 100;
     if (!title || !body) return;
     const users = getUsers(), buyer = ensureUserFields(users[state.user]), totalAvail = buyer.stickers + buyer.earnedStickers;
-    if (totalAvail < price) { alert(`Not enough Crowns! Need ${price} Crowns (you have ${totalAvail}).`); const wm = document.getElementById("wallet-modal"); if (wm) wm.hidden = false; return; }
-    if (!confirm(`Pay ${price} Crowns directly to the Owner to launch this targeted ad?\n(Pop-up shows once per matching person, up to ${maxImpressions} unique users)`)) return;
+    if (totalAvail < price) { alert(`Need ${price} Crowns (you have ${totalAvail}).`); if (walletModal) walletModal.hidden = false; return; }
+    if (!confirm(`Pay ${price} Crowns directly to the Owner to launch this ad (final once delivered)?`)) return;
     if (buyer.stickers >= price) buyer.stickers -= price; else { const rem = price - buyer.stickers; buyer.stickers = 0; buyer.earnedStickers -= rem; }
     const p = getPlatformData(); p.adRevenueCrowns = (p.adRevenueCrowns || 0) + price; p.acc2Balance += price;
     const ownerUname = findOwnerUsername();
-    if (ownerUname && ownerUname !== state.user) {
-      if (!users[ownerUname]) users[ownerUname] = ensureUserFields({});
-      ensureUserFields(users[ownerUname]).earnedStickers += price;
-    }
-    const newAd = {
-      id: uid("ad_"), title, body, ctaLabel, ctaLink, imgSrc: safeImgUrl(_pendingAdImgSrc), creator: state.user,
-      targetPersonas: [..._adTargetPersonas], targetGuilds: [..._adTargetGuilds], targetExp,
-      pricePaid: price, maxImpressions, impressions: 0, clicks: 0, seenByUsers: [], status: "active", createdAt: new Date().toLocaleDateString(),
-    };
-    p.ads.unshift(newAd);
-    p.transactions.unshift(`@${state.user} paid ${price} Crowns to Owner for Ad "${title}"`);
-    p.transactions = p.transactions.slice(0, 35);
-    saveUsers(users); savePlatformData(p);
-    pushCommunityActionToCloud("launchAd", newAd);
-    syncWalletUI();
+    if (ownerUname && ownerUname !== state.user) { if (!users[ownerUname]) users[ownerUname] = ensureUserFields({}); ensureUserFields(users[ownerUname]).earnedStickers += price; }
+    const newAd = { id: uid("ad_"), title, body, ctaLabel, ctaLink, imgSrc: safeImgUrl(_pendingAdImgSrc), creator: state.user, targetPersonas: [..._adTargetPersonas], targetGuilds: [..._adTargetGuilds], targetExp, pricePaid: price, maxImpressions, impressions: 0, clicks: 0, seenByUsers: [], status: "active", createdAt: new Date().toLocaleDateString() };
+    p.ads.unshift(newAd); p.transactions.unshift(`@${state.user} paid ${price} Crowns to Owner for Ad "${title}"`);
+    saveUsers(users); savePlatformData(p); pushCommunityActionToCloud("launchAd", newAd); syncWalletUI();
     _pendingAdImgSrc = ""; _adTargetPersonas = []; _adTargetGuilds = [];
     const pw = document.getElementById("ad-img-preview-wrap"); if (pw) pw.hidden = true;
-    e.target.reset(); renderAdsStudio(); alert("Targeted Ad launched! Matching users will see it once on login.");
+    e.target.reset(); renderAdsStudio(); alert("Ad launched!");
   });
 
   function userMatchesAd(ad, u) {
@@ -948,17 +1016,12 @@
     if (!state.user) return;
     const users = getUsers(), u = ensureUserFields(users[state.user]), p = getPlatformData();
     const opaqueHash = "h_" + (await sha256Hex((state.email || state.phone || state.user).toLowerCase())).slice(0, 16);
-    const candidate = p.ads.find((ad) =>
-      ad.status === "active" && ad.impressions < ad.maxImpressions && ad.creator !== state.user &&
-      !ad.alreadySeenByMe && !u.seenAdIds.includes(ad.id) && !(ad.seenByUsers || []).includes(opaqueHash) && userMatchesAd(ad, u)
-    );
+    const candidate = p.ads.find((ad) => ad.status === "active" && ad.impressions < ad.maxImpressions && ad.creator !== state.user && !ad.alreadySeenByMe && !u.seenAdIds.includes(ad.id) && !(ad.seenByUsers || []).includes(opaqueHash) && userMatchesAd(ad, u));
     if (!candidate) return;
-    u.seenAdIds.push(candidate.id);
-    if (!Array.isArray(candidate.seenByUsers)) candidate.seenByUsers = [];
+    u.seenAdIds.push(candidate.id); if (!Array.isArray(candidate.seenByUsers)) candidate.seenByUsers = [];
     candidate.seenByUsers.push(opaqueHash); candidate.alreadySeenByMe = true; candidate.impressions += 1;
     if (candidate.impressions >= candidate.maxImpressions) candidate.status = "completed";
-    saveUsers(users); savePlatformData(p);
-    pushCommunityActionToCloud("recordAdView", { adId: candidate.id });
+    saveUsers(users); savePlatformData(p); pushCommunityActionToCloud("recordAdView", { adId: candidate.id });
     showTargetedAdPopup(candidate, false);
   }
   function showTargetedAdPopup(ad, isPreview = false) {
@@ -980,8 +1043,7 @@
   document.getElementById("close-targeted-ad")?.addEventListener("click", closeTargetedAdPopup);
   document.getElementById("popup-ad-dismiss-btn")?.addEventListener("click", closeTargetedAdPopup);
   document.getElementById("popup-ad-cta-btn")?.addEventListener("click", () => {
-    if (!_activePopupAd) return;
-    const { ad, isPreview } = _activePopupAd;
+    if (!_activePopupAd) return; const { ad, isPreview } = _activePopupAd;
     if (!isPreview) { const p = getPlatformData(), target = p.ads.find((x) => x.id === ad.id); if (target) { target.clicks = (target.clicks || 0) + 1; savePlatformData(p); pushCommunityActionToCloud("recordAdClick", { adId: ad.id }); } }
     closeTargetedAdPopup();
     const link = safeHttpUrl(ad.ctaLink); if (!link) return;
@@ -993,9 +1055,7 @@
   document.getElementById("wallet-pill-btn")?.addEventListener("click", () => { syncWalletUI(); if (walletModal) walletModal.hidden = false; });
   document.getElementById("close-wallet-modal")?.addEventListener("click", () => { if (walletModal) walletModal.hidden = true; });
   walletModal?.addEventListener("click", (e) => { if (e.target === walletModal) walletModal.hidden = true; });
-  document.querySelectorAll(".topup-btn").forEach((btn) => {
-    btn.addEventListener("click", () => { alert("Real-money Top-Ups are locked until server payment webhooks are built."); });
-  });
+  document.querySelectorAll(".topup-btn").forEach((btn) => btn.addEventListener("click", () => alert("Real-money Top-Ups are locked until server payment webhooks & guardian KYC are ready.")));
 
   /* CANVAS & TILTED LINE MATH */
   function getCanvasCoords(c, evt) { const r = c.getBoundingClientRect(); return { x: ((evt.clientX - r.left) * c.width) / r.width, y: ((evt.clientY - r.top) * c.height) / r.height }; }
@@ -1077,7 +1137,7 @@
     const img = new Image(); img.onload = () => cb(img); img.src = c.toDataURL("image/png");
   }
 
-  /* HANDSCALE: CALIBRATION & MEASURE */
+  /* HANDSCALE */
   const calCanvas = document.getElementById("cal-canvas"), calCtx = calCanvas ? calCanvas.getContext("2d") : null;
   function setCalImage(img) { state.cal.image = img; state.cal.penLines = []; state.cal.handLines = []; fitCanvasToImage(calCanvas, img); document.getElementById("cal-result").hidden = true; updateCalStatuses(); renderCalCanvas(); }
   function updateCalStatuses() {
@@ -1089,9 +1149,8 @@
     document.getElementById("calc-hand-btn").disabled = !(pc > 0 && hc > 0);
   }
   function renderCalCanvas() {
-    if (!calCtx) return;
-    calCtx.clearRect(0, 0, calCanvas.width, calCanvas.height);
-    if (!state.cal.image) { calCtx.fillStyle = "#111114"; calCtx.fillRect(0, 0, calCanvas.width, calCanvas.height); calCtx.fillStyle = "#a1a1aa"; calCtx.font = "16px -apple-system, system-ui"; calCtx.textAlign = "center"; calCtx.fillText("Upload a photo, use camera, or click 'Demo' to start", calCanvas.width / 2, calCanvas.height / 2); calCtx.textAlign = "left"; return; }
+    if (!calCtx) return; calCtx.clearRect(0, 0, calCanvas.width, calCanvas.height);
+    if (!state.cal.image) { calCtx.fillStyle = "#111114"; calCtx.fillRect(0, 0, calCanvas.width, calCanvas.height); calCtx.fillStyle = "#a1a1aa"; calCtx.font = "16px system-ui"; calCtx.textAlign = "center"; calCtx.fillText("Upload a photo, use camera, or click Demo", calCanvas.width / 2, calCanvas.height / 2); calCtx.textAlign = "left"; return; }
     calCtx.drawImage(state.cal.image, 0, 0, calCanvas.width, calCanvas.height);
     drawMultiLines(calCtx, state.cal.penLines, "#0a84ff", document.getElementById("ref-name").value.trim() || "Reference");
     drawMultiLines(calCtx, state.cal.handLines, "#30d158", "Hand");
@@ -1131,9 +1190,8 @@
     document.getElementById("calc-obj-btn").disabled = !(hc > 0 && oc > 0);
   }
   function renderMeasCanvas() {
-    if (!measCtx) return;
-    measCtx.clearRect(0, 0, measCanvas.width, measCanvas.height);
-    if (!state.meas.image) { measCtx.fillStyle = "#111114"; measCtx.fillRect(0, 0, measCanvas.width, measCanvas.height); measCtx.fillStyle = "#a1a1aa"; measCtx.font = "16px -apple-system, system-ui"; measCtx.textAlign = "center"; measCtx.fillText("Upload a photo of your hand + object, use camera, or click 'Demo'", measCanvas.width / 2, measCanvas.height / 2); measCtx.textAlign = "left"; return; }
+    if (!measCtx) return; measCtx.clearRect(0, 0, measCanvas.width, measCanvas.height);
+    if (!state.meas.image) { measCtx.fillStyle = "#111114"; measCtx.fillRect(0, 0, measCanvas.width, measCanvas.height); measCtx.fillStyle = "#a1a1aa"; measCtx.font = "16px system-ui"; measCtx.textAlign = "center"; measCtx.fillText("Upload hand + object, use camera, or click Demo", measCanvas.width / 2, measCanvas.height / 2); measCtx.textAlign = "left"; return; }
     measCtx.drawImage(state.meas.image, 0, 0, measCanvas.width, measCanvas.height);
     drawMultiLines(measCtx, state.meas.handLines, "#30d158", "Hand"); drawMultiLines(measCtx, state.meas.objLines, "#ffd60a", document.getElementById("target-name").value.trim() || "Object");
     if (state.meas.liveLine) drawTiltedLine(measCtx, state.meas.liveLine, state.meas.mode === "hand" ? "#30d158" : "#ffd60a", "Line");
@@ -1168,7 +1226,7 @@
 
   /* STUDIO */
   const studioCanvas = document.getElementById("studio-canvas"), studioCtx = studioCanvas ? studioCanvas.getContext("2d") : null;
-  document.querySelectorAll(".rail-btn").forEach((btn) => { btn.addEventListener("click", () => { const tab = btn.dataset.rail; document.querySelectorAll(".rail-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".drawer-tab").forEach((el) => (el.hidden = true)); const t = document.getElementById(`tab-${tab}`); if (t) t.hidden = false; }); });
+  document.querySelectorAll(".rail-btn").forEach((btn) => btn.addEventListener("click", () => { const tab = btn.dataset.rail; document.querySelectorAll(".rail-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".drawer-tab").forEach((el) => (el.hidden = true)); const t = document.getElementById(`tab-${tab}`); if (t) t.hidden = false; }));
   document.getElementById("studio-go-sellers-btn")?.addEventListener("click", () => showView("sellers"));
   function setStudioTool(tool) { state.studio.tool = tool; state.studio.isDrawing = false; state.studio.tempPoints = []; state.studio.liveRect = null; document.querySelectorAll("[data-studio-tool]").forEach((b) => b.classList.toggle("active", b.dataset.studioTool === tool)); const fp = document.getElementById("finish-poly-btn"); if (fp) fp.hidden = tool !== "fig-polygon"; if (studioCanvas) studioCanvas.style.cursor = tool === "select" ? "default" : "crosshair"; }
   document.querySelectorAll("[data-studio-tool]").forEach((b) => b.addEventListener("click", () => setStudioTool(b.dataset.studioTool)));
@@ -1177,8 +1235,7 @@
   function renderElementsGrid() {
     const grid = document.getElementById("elements-grid"); if (!grid) return; grid.innerHTML = ""; previewCanvases.length = 0;
     const platform = getPlatformData(), userRec = getCurrentUserRecord(), owned = userRec ? userRec.ownedItems : ["duck", "star"];
-    const sorted = [...platform.officialCatalog].sort((a, b) => (isMarked(b.id) ? 1 : 0) - (isMarked(a.id) ? 1 : 0));
-    sorted.forEach((item) => {
+    [...platform.officialCatalog].sort((a, b) => (isMarked(b.id) ? 1 : 0) - (isMarked(a.id) ? 1 : 0)).forEach((item) => {
       const marked = isMarked(item.id), isSoldOut = item.maxCopies > 0 && item.remaining <= 0, isOwned = item.price === 0 || owned.includes(item.id);
       const tile = document.createElement("div"); tile.className = "element-tile" + (isOwned ? "" : " locked") + (marked ? " owner-marked-card" : ""); tile.draggable = isOwned;
       if (item.isBuiltin) { const c = document.createElement("canvas"); c.width = 72; c.height = 72; tile.appendChild(c); previewCanvases.push({ id: item.id, canvas: c, ctx: c.getContext("2d") }); }
@@ -1230,7 +1287,7 @@
     return lum.map((v) => (v > avg ? "1" : "0")).join("");
   }
 
-  /* MARKET PART 3: DESIGNS + PACKS */
+  /* MARKET PART 3: DESIGNS + PACKS (Seller Gate + Credits) */
   window.setDesignGuildFilter = function (g, q = "") { state.designGuildFilter = g || "all"; state.marketSearch = (q || "").trim().toLowerCase(); renderMarketGrid(); };
   function updateSellFormPreview() {
     const pEl = document.getElementById("sell-price"), sp = document.getElementById("sell-preview-split"); if (!pEl || !sp) return;
@@ -1249,22 +1306,21 @@
     });
   });
 
-  document.getElementById("sell-design-form")?.addEventListener("submit", (e) => {
+  document.getElementById("sell-design-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = document.getElementById("sell-title").value.trim(), category = document.getElementById("sell-cat").value;
     const guild = document.getElementById("sell-guild")?.value || "art", price = Math.max(0, parseInt(document.getElementById("sell-price").value, 10) || 0);
     const copies = Math.max(0, parseInt(document.getElementById("sell-copies").value, 10) || 0);
+    if (price > 0 && !requireSellerMembership()) return;
+    if (!(await consumeDailyCredits(1, "Publish Design"))) return;
     if (!document.getElementById("sell-copyright-chk").checked) { alert("Confirm copyright checkbox."); return; }
     if (!state.pendingSellEval) { alert("Pick an image first."); return; }
     if (state.pendingSellEval.dup) { alert("Duplicate artwork rejected!"); return; }
-    const safe = safeImgUrl(state.pendingSellEval.imgSrc);
-    if (!safe) { alert("Invalid image format."); return; }
+    const safe = safeImgUrl(state.pendingSellEval.imgSrc); if (!safe) { alert("Invalid image format."); return; }
     const p = getPlatformData();
     const newItem = { id: uid("mkt_"), title, category, guild, seller: state.user, price, maxCopies: copies, remaining: copies, hash: state.pendingSellEval.hash, imgSrc: safe };
-    p.marketItems.unshift(newItem);
-    p.transactions.unshift(`@${state.user} listed "${title}" (${price} Crowns)`);
-    savePlatformData(p);
-    pushCommunityActionToCloud("publishDesign", newItem);
+    p.marketItems.unshift(newItem); p.transactions.unshift(`@${state.user} listed "${title}" (${price} Crowns)`);
+    savePlatformData(p); pushCommunityActionToCloud("publishDesign", newItem);
     state.pendingSellEval = null; const sjb = document.getElementById("sell-judge-box"); if (sjb) sjb.hidden = true;
     e.target.reset(); updateSellFormPreview(); syncWalletUI(); renderMarketGrid(); renderPackPicker();
   });
@@ -1280,9 +1336,8 @@
       .filter((it) => (state.designGuildFilter === "all" || !it.guild || it.guild === state.designGuildFilter) && (!q || it.title.toLowerCase().includes(q) || it.seller.toLowerCase().includes(q)))
       .sort((a, b) => (isMarked(b.id) ? 1 : 0) - (isMarked(a.id) ? 1 : 0));
     if (!list.length) {
-      if (typeof window.buildConfusedEmptyState === "function") {
-        grid.appendChild(window.buildConfusedEmptyState(q || state.designGuildFilter, () => { if (typeof window.setMarketSearch === "function") window.setMarketSearch(""); renderMarketGrid(); }));
-      } else grid.innerHTML = `<div class="muted small">No designs found.</div>`;
+      if (typeof window.buildConfusedEmptyState === "function") grid.appendChild(window.buildConfusedEmptyState(q || state.designGuildFilter, () => { if (typeof window.setMarketSearch === "function") window.setMarketSearch(""); renderMarketGrid(); }));
+      else grid.innerHTML = `<div class="muted small">No designs found.</div>`;
       return;
     }
     list.forEach((item) => {
@@ -1306,7 +1361,7 @@
       buyBtn.addEventListener("click", () => {
         if (!isOwned) {
           const taxPct = platform.taxPercent ?? 30, tax = item.price > 0 ? Math.max(1, Math.round(item.price * (taxPct / 100))) : 0;
-          const msg = item.isOfficial ? `Buy Official "${item.title}" for ${item.price} Crowns?` : `Buy "${item.title}" by @${item.seller} for ${item.price} Crowns?\n(Creator Earned: ${item.price - tax} • Tax: ${tax})`;
+          const msg = item.isOfficial ? `Buy Official "${item.title}" for ${item.price} Crowns?` : `Buy "${item.title}" by @${item.seller} for ${item.price} Crowns?\n(Creator Earned: ${item.price - tax} • Tax: ${tax})\n\nAll digital purchases are final once delivered.`;
           if (item.price > 0 && !confirm(msg)) return;
           if (!purchaseWithStickers({ price: item.price, sellerUsername: item.isOfficial ? null : item.seller, itemId: item.id, label: item.title, isOfficial: !!item.isOfficial, extraImgObj: { id: item.id, title: item.title, imgSrc: safe }, cat: "designs" })) return;
           if (item.maxCopies > 0) { const p = getPlatformData(), arr = item.isOfficial ? p.officialCatalog : p.marketItems, t = arr.find((x) => x.id === item.id); if (t && t.remaining > 0) { t.remaining--; savePlatformData(p); pushCommunityActionToCloud("decrementStock", { isOfficial: !!item.isOfficial, itemId: item.id }); } }
@@ -1326,7 +1381,7 @@
         });
         actions.appendChild(spotBtn);
       } else if (!item.isOfficial) {
-        const repBtn = document.createElement("button"); repBtn.className = "btn btn-mini btn-danger-mini"; repBtn.innerHTML = uiIcon("alert"); repBtn.title = "Report copyright";
+        const repBtn = document.createElement("button"); repBtn.className = "btn btn-mini btn-danger-mini"; repBtn.innerHTML = uiIcon("alert"); repBtn.title = "Report";
         repBtn.addEventListener("click", () => alert(`Reported "${item.title}" for copyright review.`)); actions.appendChild(repBtn);
       }
       card.append(meta, badge, actions); grid.appendChild(card);
@@ -1345,21 +1400,21 @@
     });
     document.getElementById("pack-picker-count").textContent = "0";
   }
-  document.getElementById("create-pack-form")?.addEventListener("submit", (e) => {
+  document.getElementById("create-pack-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!requireSellerMembership()) return;
+    if (!(await consumeDailyCredits(1, "Create Pack"))) return;
     const title = document.getElementById("pack-title").value.trim(), price = Math.max(5, parseInt(document.getElementById("pack-price").value, 10) || 45);
     const picked = Array.from(document.querySelectorAll("#pack-design-picker input:checked")).map((i) => i.value);
     if (picked.length < 3 || picked.length > 5) { alert("Pick 3 to 5 designs."); return; }
     const p = getPlatformData(), newPack = { id: uid("pack_"), title, seller: state.user, price, itemIds: picked };
-    p.packs.unshift(newPack);
-    p.transactions.unshift(`@${state.user} created Pack "${title}" (${price} Crowns)`);
+    p.packs.unshift(newPack); p.transactions.unshift(`@${state.user} created Pack "${title}" (${price} Crowns)`);
     savePlatformData(p); pushCommunityActionToCloud("publishPack", newPack);
     e.target.reset(); renderPackPicker(); renderPacksGrid(); syncWalletUI();
   });
   function renderPacksGrid() {
     const grid = document.getElementById("packs-grid"), p = getPlatformData(); if (!grid) return; grid.innerHTML = "";
-    const sorted = [...p.packs].sort((a, b) => (isMarked(b.id) ? 1 : 0) - (isMarked(a.id) ? 1 : 0));
-    sorted.forEach((pack) => {
+    [...p.packs].sort((a, b) => (isMarked(b.id) ? 1 : 0) - (isMarked(a.id) ? 1 : 0)).forEach((pack) => {
       const marked = isMarked(pack.id), items = pack.itemIds.map((id) => p.marketItems.find((m) => m.id === id)).filter(Boolean);
       const card = document.createElement("div"); card.className = "pack-card" + (marked ? " owner-marked-card" : "");
       card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>${escHtml(pack.title)}</strong>${marked ? `<span class="marked-badge">Owner's Pick</span>` : ""}</div><small class="muted">By @${escHtml(pack.seller)} • ${items.length} Designs</small>`;
@@ -1368,7 +1423,7 @@
       btn.addEventListener("click", () => {
         if (pack.seller !== state.user) {
           const taxPct = p.taxPercent ?? 30, tax = Math.max(1, Math.round(pack.price * (taxPct / 100)));
-          if (!confirm(`Open Pack "${pack.title}" for ${pack.price} Crowns?\n(Creator Earned: ${pack.price - tax} • Tax: ${tax})`)) return;
+          if (!confirm(`Open Pack "${pack.title}" for ${pack.price} Crowns?\n(Creator Earned: ${pack.price - tax} • Tax: ${tax})\n\nAll digital purchases are final once delivered.`)) return;
           if (!purchaseWithStickers({ price: pack.price, sellerUsername: pack.seller, itemId: pack.id, label: `Pack: ${pack.title}`, cat: "designs" })) return;
         }
         const users = getUsers(), buyer = ensureUserFields(users[state.user]);
@@ -1422,7 +1477,8 @@
     ctx.fillStyle = pal.accent; ctx.font = "bold 12px system-ui"; ctx.fillText(`AI BY @${ai.seller.toUpperCase()}`, 180, 310);
     return c.toDataURL("image/png");
   }
-  document.getElementById("ai-generate-btn")?.addEventListener("click", () => {
+  document.getElementById("ai-generate-btn")?.addEventListener("click", async () => {
+    if (!(await consumeDailyCredits(2, "AI Design Generate"))) return;
     const p = getPlatformData(), ai = p.customAIs.find((x) => x.id === state.studio.selectedAiId); if (!ai) return;
     const promptText = document.getElementById("ai-prompt-input").value.trim() || "cool cat", statusEl = document.getElementById("ai-status-msg");
     if (ai.seller !== state.user) {
@@ -1435,8 +1491,11 @@
     if (statusEl) { statusEl.textContent = `Generated & saved to your Collection.`; statusEl.style.color = "#4ade80"; }
     if (state.meas.objDims) { const img = new Image(); img.onload = () => { showView("studio"); addImageLayer(img, aiObj.title, null, true); }; img.src = url; }
   });
-  document.getElementById("publish-ai-form")?.addEventListener("submit", (e) => {
-    e.preventDefault(); const name = document.getElementById("pub-ai-name").value.trim(), style = document.getElementById("pub-ai-style").value;
+  document.getElementById("publish-ai-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!requireSellerMembership()) return;
+    if (!(await consumeDailyCredits(1, "Launch Design AI"))) return;
+    const name = document.getElementById("pub-ai-name").value.trim(), style = document.getElementById("pub-ai-style").value;
     const price = Math.max(10, parseInt(document.getElementById("pub-ai-price").value, 10) || 30); if (!name) return;
     const p = getPlatformData(), newAi = { id: uid("ai_"), name, seller: state.user, style, price, desc: `Custom ${style.replace("-", " ")} AI.` };
     p.customAIs.unshift(newAi); p.transactions.unshift(`@${state.user} launched Design AI "${name}" (${price} Crowns)`);
@@ -1450,14 +1509,12 @@
     if (!state.user) return false;
     const p = getPlatformData(), targetEmail = (OWNER_EMAIL || p.mainOwnerEmail || "").trim().toLowerCase();
     if (!targetEmail) return false;
-    const curEmail = (state.email || "").trim().toLowerCase();
-    return curEmail === targetEmail;
+    return (state.email || "").trim().toLowerCase() === targetEmail;
   }
   function syncOwnerNavVisibility() {
     const isOwner = isOwnerEmailMatch();
     const btn = document.getElementById("nav-owner-btn"), mobBtn = document.getElementById("mob-owner-btn");
-    if (btn) btn.hidden = !isOwner;
-    if (mobBtn) mobBtn.hidden = !isOwner;
+    if (btn) btn.hidden = !isOwner; if (mobBtn) mobBtn.hidden = !isOwner;
   }
   function triggerSecretOwnerEntry() {
     if (!state.user) return; const p = getPlatformData();
@@ -1474,29 +1531,23 @@
     const deniedBox = document.getElementById("owner-denied-box"), lockBox = document.getElementById("owner-lock-box"), dashBox = document.getElementById("owner-dashboard");
     if (deniedBox) deniedBox.hidden = allowed;
     if (!allowed) { if (lockBox) lockBox.hidden = true; if (dashBox) dashBox.hidden = true; addAuditLog(`Blocked unauthorized vault view by @${state.user}`); return; }
-    if (lockBox) lockBox.hidden = _ownerUnlocked;
-    if (dashBox) dashBox.hidden = !_ownerUnlocked;
+    if (lockBox) lockBox.hidden = _ownerUnlocked; if (dashBox) dashBox.hidden = !_ownerUnlocked;
     if (!_ownerUnlocked) return;
-
     document.getElementById("eco-stage-badge").textContent = "Locked (Sandbox)";
     const finBtn = document.getElementById("toggle-eco-stage-btn");
-    finBtn.textContent = "Real-Money Locked (Server Ledger Required)";
-    finBtn.className = "btn btn-full btn-outline";
+    finBtn.textContent = "Real-Money Locked (Server Ledger Required)"; finBtn.className = "btn btn-full btn-outline";
     const payLockBadge = document.getElementById("stage-lock-payouts-badge"); if (payLockBadge) payLockBadge.hidden = false;
-
     document.getElementById("acc1-label").value = p.acc1Label; document.getElementById("acc2-label").value = p.acc2Label;
     document.getElementById("split-acc1-pct").value = p.taxPercent; document.getElementById("split-acc2-pct").value = 100 - p.taxPercent;
     document.getElementById("acc1-stat-lbl").textContent = `${p.acc1Label.split("@")[0]} (${p.taxPercent}%)`;
     document.getElementById("acc2-stat-lbl").textContent = `${p.acc2Label.split("@")[0]} (${100 - p.taxPercent}%)`;
     document.getElementById("acc1-bal").innerHTML = `${Number(p.acc1Balance) || 0} ${COIN_HTML}`;
     document.getElementById("acc2-bal").innerHTML = `${Number(p.acc2Balance) || 0} ${COIN_HTML}`;
-
     renderOwnerAdsList(); renderOwnerCuratorList(); renderOwnerPayoutQueue(); renderOwnerCatalog(); renderOwnerAuditLog();
   }
 
   function renderOwnerAdsList() {
-    const p = getPlatformData();
-    const revEl = document.getElementById("owner-ad-rev-badge"), list = document.getElementById("owner-ads-list");
+    const p = getPlatformData(), revEl = document.getElementById("owner-ad-rev-badge"), list = document.getElementById("owner-ads-list");
     if (revEl) revEl.innerHTML = `${Number(p.adRevenueCrowns) || 0} ${COIN_HTML} Earned`;
     if (!list) return; list.innerHTML = "";
     if (!p.ads.length) { list.innerHTML = `<div class="muted small">No targeted ads launched yet.</div>`; return; }
@@ -1504,8 +1555,7 @@
       const row = document.createElement("div"); row.className = "owner-item-row";
       row.innerHTML = `<div><strong>${escHtml(ad.title)}</strong> by @${escHtml(ad.creator)} • <strong>${Number(ad.pricePaid) || 0} Crowns</strong><br/><small class="muted">Status: ${escHtml(ad.status)} • Views: ${Number(ad.impressions) || 0}/${Number(ad.maxImpressions) || 0} • Clicks: ${Number(ad.clicks) || 0}</small></div>`;
       const ctrls = document.createElement("div"); ctrls.className = "owner-item-controls";
-      const tog = document.createElement("button"); tog.className = "btn btn-mini active";
-      tog.textContent = ad.status === "active" ? "Pause" : "Resume";
+      const tog = document.createElement("button"); tog.className = "btn btn-mini active"; tog.textContent = ad.status === "active" ? "Pause" : "Resume";
       tog.addEventListener("click", () => { const plat = getPlatformData(), t = plat.ads.find((x) => x.id === ad.id); if (t) { t.status = t.status === "active" ? "paused" : "active"; savePlatformData(plat); pushOwnerPlatformToCloud(plat); refreshOwnerView(); } });
       const del = document.createElement("button"); del.className = "btn btn-mini btn-danger-mini"; del.innerHTML = uiIcon("trash");
       del.addEventListener("click", () => { const plat = getPlatformData(); plat.ads = plat.ads.filter((x) => x.id !== ad.id); savePlatformData(plat); pushOwnerPlatformToCloud(plat); refreshOwnerView(); });
@@ -1527,45 +1577,32 @@
       ...s.servers.map((x) => ({ id: x.id, label: x.name, sub: `Guild by @${x.owner}` })),
     ];
     allItems.forEach((it) => {
-      const marked = isMarked(it.id), row = document.createElement("div");
-      row.className = "owner-item-row" + (marked ? " owner-marked-card" : "");
+      const marked = isMarked(it.id), row = document.createElement("div"); row.className = "owner-item-row" + (marked ? " owner-marked-card" : "");
       row.innerHTML = `<div><strong>${escHtml(it.label)}</strong> <small class="muted">(${escHtml(it.sub)})</small></div>`;
-      const btn = document.createElement("button"); btn.className = "btn btn-mini " + (marked ? "active" : "");
-      btn.textContent = marked ? "Marked (Remove)" : "Mark Visible";
+      const btn = document.createElement("button"); btn.className = "btn btn-mini " + (marked ? "active" : ""); btn.textContent = marked ? "Marked (Remove)" : "Mark Visible";
       btn.addEventListener("click", () => {
         const plat = getPlatformData(); if (!Array.isArray(plat.markedItemIds)) plat.markedItemIds = [];
-        if (plat.markedItemIds.includes(it.id)) plat.markedItemIds = plat.markedItemIds.filter((x) => x !== it.id);
-        else plat.markedItemIds.unshift(it.id);
-        savePlatformData(plat); pushOwnerPlatformToCloud(plat);
-        addAuditLog(`${marked ? "Removed" : "Added"} visibility mark on "${it.label}"`); renderOwnerCuratorList();
+        if (plat.markedItemIds.includes(it.id)) plat.markedItemIds = plat.markedItemIds.filter((x) => x !== it.id); else plat.markedItemIds.unshift(it.id);
+        savePlatformData(plat); pushOwnerPlatformToCloud(plat); addAuditLog(`${marked ? "Removed" : "Added"} mark on "${it.label}"`); renderOwnerCuratorList();
       });
       row.appendChild(btn); list.appendChild(row);
     });
   }
 
-  document.getElementById("toggle-eco-stage-btn")?.addEventListener("click", () => {
-    alert("Real-money Top-Ups and DevEx Cash-Outs remain locked until user balances, atomic purchases, payment webhooks, and payout processing are moved to the server.");
-  });
+  document.getElementById("toggle-eco-stage-btn")?.addEventListener("click", () => alert("Real-money features remain locked until balances, atomic purchases, Razorpay webhooks, payouts & guardian KYC are ready."));
 
   document.getElementById("owner-pass-form")?.addEventListener("submit", async (e) => {
     e.preventDefault(); const msg = document.getElementById("owner-lock-msg");
     if (Date.now() < _ownerLockUntil) { msg.textContent = "Too many attempts. Wait 15 minutes."; msg.style.color = "#ff453a"; return; }
     const pass = document.getElementById("owner-pass-input").value, email = (state.email || "").toLowerCase();
-    if (!state.verified || !state.sessionToken) {
-      msg.textContent = "You must be signed in with a verified email session first."; msg.style.color = "#ff453a"; return;
-    }
+    if (!state.verified || !state.sessionToken) { msg.textContent = "Sign in with your verified email session first."; msg.style.color = "#ff453a"; return; }
     try {
-      const res = await fetch("/api/owner-auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.sessionToken}` },
-        body: JSON.stringify({ passcode: pass }),
-      });
+      const res = await fetch("/api/owner-auth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.sessionToken}` }, body: JSON.stringify({ passcode: pass }) });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok && data.ownerToken) {
         _ownerUnlocked = true; _ownerToken = data.ownerToken; _ownerAttempts = 0; _ownerSetupTriggered = false;
         const p = getPlatformData(); p.mainOwnerEmail = email; savePlatformData(p);
-        await syncFromCloud();
-        addAuditLog(`Owner unlocked via Cloudflare (${data.role})`);
+        await syncFromCloud(); addAuditLog(`Owner unlocked via Cloudflare (${data.role})`);
         document.getElementById("owner-pass-input").value = ""; msg.textContent = ""; syncOwnerNavVisibility(); refreshOwnerView(); return;
       }
       if (isLocalhost() && (res.status === 404 || res.status === 405)) {
@@ -1575,20 +1612,17 @@
         _ownerUnlocked = true; _ownerToken = "LOCAL_OWNER"; _ownerAttempts = 0; _ownerSetupTriggered = false;
         document.getElementById("owner-pass-input").value = ""; msg.textContent = ""; syncOwnerNavVisibility(); refreshOwnerView(); return;
       }
-      _ownerAttempts++;
-      if (_ownerAttempts >= 5) { _ownerLockUntil = Date.now() + 15 * 60 * 1000; _ownerAttempts = 0; }
+      _ownerAttempts++; if (_ownerAttempts >= 5) { _ownerLockUntil = Date.now() + 15 * 60 * 1000; _ownerAttempts = 0; }
       msg.textContent = data.error || "Invalid Owner Passcode!"; msg.style.color = "#ff453a";
     } catch (err) { msg.textContent = "Auth error: " + err.message; msg.style.color = "#ff453a"; }
   });
   document.getElementById("owner-lock-btn")?.addEventListener("click", () => { _ownerUnlocked = false; _ownerToken = null; addAuditLog("Owner locked vault."); refreshOwnerView(); });
-
   document.getElementById("split-acc1-pct")?.addEventListener("input", (e) => { document.getElementById("split-acc2-pct").value = 100 - Math.max(0, Math.min(90, parseInt(e.target.value || "30", 10))); });
   document.getElementById("split-config-form")?.addEventListener("submit", (e) => {
     e.preventDefault(); if (!_ownerUnlocked) return;
     const p = getPlatformData(), pct = Math.max(0, Math.min(90, parseInt(document.getElementById("split-acc1-pct").value, 10) || 30));
     p.acc1Label = document.getElementById("acc1-label").value.trim() || "tax-vault@stickore.app"; p.acc2Label = document.getElementById("acc2-label").value.trim() || "business-payout@stickore.app";
-    p.taxPercent = pct; savePlatformData(p); pushOwnerPlatformToCloud(p);
-    addAuditLog(`Updated 2-Account Split to ${pct}% / ${100 - pct}%`); updateSellFormPreview(); refreshOwnerView();
+    p.taxPercent = pct; savePlatformData(p); pushOwnerPlatformToCloud(p); updateSellFormPreview(); refreshOwnerView();
   });
 
   document.getElementById("sd-sample-manifest-btn")?.addEventListener("click", () => {
@@ -1596,7 +1630,7 @@
   });
   document.getElementById("sd-manifest-file")?.addEventListener("change", (e) => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-    r.onload = (ev) => { try { const j = JSON.parse(ev.target.result); _pendingManifestItems = Array.isArray(j.items) ? j.items : []; alert(`Loaded ${_pendingManifestItems.length} manifest items!`); } catch { alert("Invalid drops.json"); } };
+    r.onload = (ev) => { try { const j = JSON.parse(ev.target.result); _pendingManifestItems = Array.isArray(j.items) ? j.items : []; alert(`Loaded ${_pendingManifestItems.length} manifest items.`); } catch { alert("Invalid drops.json"); } };
     r.readAsText(f);
   });
   document.getElementById("sunday-drop-form")?.addEventListener("submit", async (e) => {
@@ -1611,37 +1645,20 @@
     for (const file of files) {
       const ext = file.name.split(".").pop().toLowerCase(), base = file.name.replace(/\.[^.]+$/, "");
       const dataUrl = await new Promise((res) => { const fr = new FileReader(); fr.onload = (ev) => res(ev.target.result); fr.readAsDataURL(file); });
-      if (["png", "jpg", "jpeg", "webp"].includes(ext)) {
-        const safe = safeImgUrl(dataUrl);
-        if (safe) { p.officialCatalog.unshift({ id: uid("sd_"), name: base, price: 30, maxCopies: 0, remaining: 0, isBuiltin: false, isOfficial: true, license, countdown, imgSrc: safe }); added++; }
-      } else if (h) {
-        const safeDl = safeDownloadUrl(dataUrl);
-        if (safeDl) { h.apps.unshift({ id: uid("sd_"), title: base, creator: "Official", guild: "web", tag: ext.toUpperCase(), price: 25, desc: `Sunday Drop (${license}${countdown ? " • " + countdown : ""}${slots ? ` • ${slots} Commission Slots` : ""})`, fileUrl: safeDl, fileName: file.name, isOfficial: true, upvotes: 1, comments: [] }); added++; }
-      }
+      if (["png", "jpg", "jpeg", "webp"].includes(ext)) { const safe = safeImgUrl(dataUrl); if (safe) { p.officialCatalog.unshift({ id: uid("sd_"), name: base, price: 30, maxCopies: 0, remaining: 0, isBuiltin: false, isOfficial: true, license, countdown, imgSrc: safe }); added++; } }
+      else if (h) { const safeDl = safeDownloadUrl(dataUrl); if (safeDl) { h.apps.unshift({ id: uid("sd_"), title: base, creator: "Official", guild: "web", tag: ext.toUpperCase(), price: 25, desc: `Sunday Drop (${license}${countdown ? " • " + countdown : ""}${slots ? ` • ${slots} Slots` : ""})`, fileUrl: safeDl, fileName: file.name, isOfficial: true, upvotes: 1, comments: [] }); added++; } }
     }
     if (h) window.saveHubData(h); p.transactions.unshift(`Sunday Drop (${added} Official items)`);
-    savePlatformData(p); pushOwnerPlatformToCloud(p); addAuditLog(`Sunday Drop (${added} items)`);
-    e.target.reset(); refreshOwnerView(); syncWalletUI(); alert(`Launched Sunday Drop with ${added} items!`);
+    savePlatformData(p); pushOwnerPlatformToCloud(p); e.target.reset(); refreshOwnerView(); syncWalletUI(); alert(`Launched Sunday Drop with ${added} items!`);
   });
 
   function renderOwnerPayoutQueue() {
-    const qEl = document.getElementById("owner-payout-queue"), p = getPlatformData(), isUnlocked = p.economyStage === 2;
-    if (!qEl) return; qEl.innerHTML = "";
+    const qEl = document.getElementById("owner-payout-queue"), p = getPlatformData(); if (!qEl) return; qEl.innerHTML = "";
     if (!p.payoutRequests.length) { qEl.innerHTML = `<div class="muted small">No DevEx cash-out requests yet.</div>`; return; }
     p.payoutRequests.forEach((req) => {
       const row = document.createElement("div"); row.className = "owner-item-row";
-      row.innerHTML = `<div><strong>@${escHtml(req.username)}</strong> • ${Number(req.crowns) || 0} Crowns (Net ₹${escHtml(req.netInr)})<br/><small class="muted">To: ${escHtml(req.dest)} • Status: <strong>${escHtml(req.status)}</strong></small></div>`;
-      const ctrls = document.createElement("div"); ctrls.className = "owner-item-controls";
-      if (req.status === "PENDING_REVIEW" || req.status === "Pending") {
-        const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "Approve"; b.disabled = !isUnlocked; ctrls.appendChild(b);
-      }
-      if (req.status === "APPROVED") {
-        const b = document.createElement("button"); b.className = "btn btn-mini active"; b.textContent = "Mark PAID"; b.disabled = !isUnlocked; ctrls.appendChild(b);
-      }
-      if (req.status === "PENDING_REVIEW" || req.status === "Pending" || req.status === "APPROVED") {
-        const b = document.createElement("button"); b.className = "btn btn-mini btn-danger-mini"; b.textContent = "Reject"; b.disabled = !isUnlocked; ctrls.appendChild(b);
-      } else ctrls.innerHTML = `<span class="price-badge owned">${escHtml(req.status)}</span>`;
-      row.appendChild(ctrls); qEl.appendChild(row);
+      row.innerHTML = `<div><strong>@${escHtml(req.username)}</strong> • ${Number(req.crowns) || 0} Crowns (Net ₹${escHtml(req.netInr)})<br/><small class="muted">To: ${escHtml(req.dest)} • Status: <strong>${escHtml(req.status)}</strong></small></div><span class="price-badge owned">${escHtml(req.status)}</span>`;
+      qEl.appendChild(row);
     });
   }
 
@@ -1653,7 +1670,7 @@
       const safe = safeImgUrl(img.src); if (!safe) return;
       const p = getPlatformData(); p.officialCatalog.unshift({ id: uid("off_"), name: title, price, maxCopies: copies, remaining: copies, isBuiltin: false, isOfficial: true, imgSrc: safe });
       p.transactions.unshift(`Official "${title}" published (${price} Crowns)`); savePlatformData(p); pushOwnerPlatformToCloud(p);
-      addAuditLog(`Published Official "${title}"`); e.target.reset(); refreshOwnerView(); syncWalletUI();
+      e.target.reset(); refreshOwnerView(); syncWalletUI();
     });
   });
 
@@ -1705,8 +1722,7 @@
   function renderCustomArtGallery() {
     const g = document.getElementById("custom-art-gallery"); if (!g) return; g.innerHTML = "";
     state.studio.customArtImages.forEach((it, idx) => {
-      const safe = safeImgUrl(it.img.src);
-      const t = document.createElement("div"); t.className = "element-tile"; t.draggable = true; t.innerHTML = `<img src="${escHtml(safe)}" /><span>${escHtml(it.name)}</span>`; g.appendChild(t);
+      const safe = safeImgUrl(it.img.src), t = document.createElement("div"); t.className = "element-tile"; t.draggable = true; t.innerHTML = `<img src="${escHtml(safe)}" /><span>${escHtml(it.name)}</span>`; g.appendChild(t);
       t.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "custom-img", idx })));
       t.addEventListener("click", () => addImageLayer(it.img, it.name, null, true));
     });
@@ -1742,11 +1758,7 @@
     if (!best || best.w < 14) { const w = Math.max(24, b.w * 0.72); best = { cx: b.minX + b.w / 2, cy: b.minY + b.h / 2, w, h: w / aspect }; }
     return best;
   }
-  function fitLayerInFigure(l) {
-    if (!state.studio.figurePoints || state.studio.figurePoints.length < 3) return;
-    const f = fitAspectRectInPolygon(state.studio.figurePoints, l.w / Math.max(1, l.h));
-    l.cx = f.cx; l.cy = f.cy; l.w = f.w; l.h = f.h; l.rotation = 0; l.clipToFigure = true; l.popStart = performance.now();
-  }
+  function fitLayerInFigure(l) { if (!state.studio.figurePoints || state.studio.figurePoints.length < 3) return; const f = fitAspectRectInPolygon(state.studio.figurePoints, l.w / Math.max(1, l.h)); l.cx = f.cx; l.cy = f.cy; l.w = f.w; l.h = f.h; l.rotation = 0; l.clipToFigure = true; l.popStart = performance.now(); }
   function finalizeFigure(pts) {
     state.studio.figurePoints = pts; state.studio.tempPoints = []; state.studio.liveRect = null;
     const fb = document.getElementById("figure-dims-box");
@@ -1938,8 +1950,7 @@
   }
 
   function renderStudioScene(ctx, nowMs, showOverlays = true, includeBg = true) {
-    if (!ctx) return;
-    const ts = nowMs / 1000; ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    if (!ctx) return; const ts = nowMs / 1000; ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     if (includeBg && state.studio.image) ctx.drawImage(state.studio.image, 0, 0, ctx.canvas.width, ctx.canvas.height);
     if (showOverlays) {
       const obb = getOrientedBox(state.meas.objLines);
@@ -2047,28 +2058,21 @@
     if (dists.length > 0) { dists.sort((a, b) => a - b); const med = dists[Math.floor(dists.length / 2)]; return `Depth: <strong>~${med.toFixed(0)} cm</strong> (${med < 50 ? "Close" : med < 110 ? "Medium" : "Far"}).`; }
     return `5 chirps complete • Proximity: <strong>${ratioSum / N > 0.25 ? "Close (~30-60 cm)" : "Open / Far (>80 cm)"}</strong>.`;
   }
-  document.querySelectorAll(".depth-scan-btn").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      if (depthState.scanning) return; depthState.scanning = true; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = true));
-      try {
-        if (depthState.hasWebXRLidar) { updateDepthReadouts("Starting LiDAR..."); try { const cm = await tryLidarDepthScan(); updateDepthReadouts(`LiDAR Depth: <strong>${cm.toFixed(1)} cm</strong>`); return; } catch { updateDepthModePills("5-Chirp Sonar", false); } }
-        updateDepthReadouts(await runAcousticChirpScan());
-      } finally { depthState.scanning = false; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = false)); }
-    });
-  });
+  document.querySelectorAll(".depth-scan-btn").forEach((btn) => btn.addEventListener("click", async () => {
+    if (depthState.scanning) return; depthState.scanning = true; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = true));
+    try {
+      if (depthState.hasWebXRLidar) { updateDepthReadouts("Starting LiDAR..."); try { const cm = await tryLidarDepthScan(); updateDepthReadouts(`LiDAR Depth: <strong>${cm.toFixed(1)} cm</strong>`); return; } catch { updateDepthModePills("5-Chirp Sonar", false); } }
+      updateDepthReadouts(await runAcousticChirpScan());
+    } finally { depthState.scanning = false; document.querySelectorAll(".depth-scan-btn").forEach((b) => (b.disabled = false)); }
+  }));
 
   function runSplashLoader() {
     const loader = document.getElementById("splash-loader"), fill = document.getElementById("splash-fill"), pct = document.getElementById("splash-pct");
-    if (!loader) return;
-    let progress = 0;
-    const hideLoader = () => {
-      loader.classList.add("fade-out");
-      setTimeout(() => { loader.hidden = true; }, 550);
-    };
+    if (!loader) return; let progress = 0;
+    const hideLoader = () => { loader.classList.add("fade-out"); setTimeout(() => { loader.hidden = true; }, 550); };
     const timer = setInterval(() => {
       progress = Math.min(100, progress + Math.floor(Math.random() * 14) + 10);
-      if (fill) fill.style.width = progress + "%";
-      if (pct) pct.textContent = progress + "%";
+      if (fill) fill.style.width = progress + "%"; if (pct) pct.textContent = progress + "%";
       if (progress >= 100) { clearInterval(timer); setTimeout(hideLoader, 180); }
     }, 50);
     setTimeout(() => { clearInterval(timer); hideLoader(); }, 2500);
@@ -2093,22 +2097,28 @@
   window.safeHttpUrl = safeHttpUrl;
   window.safeImgUrl = safeImgUrl;
   window.safeDownloadUrl = safeDownloadUrl;
+  window.PLAN_TIERS = PLAN_TIERS;
+  window.hasActiveMembership = hasActiveMembership;
+  window.requireSellerMembership = requireSellerMembership;
+  window.consumeDailyCredits = consumeDailyCredits;
+  window.syncCreditsUI = syncCreditsUI;
+  window.openPlansModal = openPlansModal;
+  window.syncFromCloud = syncFromCloud;
+  window.pushCommunityActionToCloud = pushCommunityActionToCloud;
+  window.authHeaders = authHeaders;
+  window.isLocalhost = isLocalhost;
 
   (async function init() {
     runSplashLoader();
     initGoogleSignIn();
     getPlatformData();
     updateSellFormPreview();
-    const savedUser = storeGet(STORAGE_SESSION_KEY);
-    const savedToken = storeGet(STORAGE_SESSION_TOKEN_KEY);
-    const users = getUsers();
+    const savedUser = storeGet(STORAGE_SESSION_KEY), savedToken = storeGet(STORAGE_SESSION_TOKEN_KEY), users = getUsers();
     if (savedUser && users[savedUser] && isClientTokenFresh(savedToken)) {
       state.sessionToken = savedToken;
       await loginSuccess(savedUser);
     } else {
-      storeRemove(STORAGE_SESSION_KEY);
-      storeRemove(STORAGE_SESSION_TOKEN_KEY);
-      showView("login");
+      storeRemove(STORAGE_SESSION_KEY); storeRemove(STORAGE_SESSION_TOKEN_KEY); showView("login");
     }
     detectLidarSupport();
     requestAnimationFrame(animationLoop);
