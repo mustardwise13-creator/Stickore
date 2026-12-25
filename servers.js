@@ -1,29 +1,47 @@
 /* =========================================================
-   servers.js — 10 Professions/Guilds + Guild Servers
+   servers.js — 10 Guilds & Guild Servers
    ========================================================= */
 
 const STORAGE_SERVERS_KEY = "stickore_servers_v1";
 
+function srvSvg(name) {
+  if (typeof window.uiIcon === "function") return window.uiIcon(name);
+  return `<svg class="ui-ico" aria-hidden="true"><use href="#ico-${name}"></use></svg>`;
+}
+
+const GUILD_ICON_MAP = {
+  game: "play",
+  arch: "ruler",
+  ai: "bot",
+  art: "palette",
+  writers: "pen",
+  web: "code",
+  audio: "zap",
+  film: "camera",
+  hardware: "tools",
+  brand: "sparkle",
+};
+
 window.STICKORE_PROFESSIONS = [
-  { id: "game",     name: "🎮 Game Devs & Interactive" },
-  { id: "arch",     name: "🏛️ Architects & Spatial" },
-  { id: "ai",       name: "🤖 AI Bot & Agent Builders" },
-  { id: "art",      name: "🎨 2D/3D, Stickers & Merch" },
-  { id: "writers",  name: "📰 Writers & Educators" },
-  { id: "web",      name: "💻 Web, App & Tool Makers" },
-  { id: "audio",    name: "🎵 Audio, Music & Voice" },
-  { id: "film",     name: "🎬 Filmmakers & Motion" },
-  { id: "hardware", name: "🦾 Hardware, Robotics & Rescue" },
-  { id: "brand",    name: "✨ Brand, UI/UX & Growth" },
+  { id: "game",     name: "Game Devs & Interactive" },
+  { id: "arch",     name: "Architects & Spatial" },
+  { id: "ai",       name: "AI Bot & Agent Builders" },
+  { id: "art",      name: "2D/3D, Stickers & Merch" },
+  { id: "writers",  name: "Writers & Educators" },
+  { id: "web",      name: "Web, App & Tool Makers" },
+  { id: "audio",    name: "Audio, Music & Voice" },
+  { id: "film",     name: "Filmmakers & Motion" },
+  { id: "hardware", name: "Hardware, Robotics & Rescue" },
+  { id: "brand",    name: "Brand, UI/UX & Growth" },
 ];
 
 const SERVER_CHANNELS = [
   { id: "campfire",     label: "#campfire",     desc: "Chill guild chat & introductions." },
-  { id: "brain-dump",   label: "#brain-dump",   desc: "Fast-paste raw ideas, snippets & screenshots (Ctrl+V!)." },
+  { id: "brain-dump",   label: "#brain-dump",   desc: "Fast-paste raw ideas, snippets & screenshots (Ctrl+V)." },
   { id: "wip-critique", label: "#wip-critique", desc: "Share work-in-progress for honest maker feedback." },
   { id: "collabs",      label: "#collabs",      desc: "Find teammates across guilds." },
   { id: "drops",        label: "#drops",        desc: "Promote finished work & marketplace launches." },
-  { id: "bounties",     label: "#bounties",     desc: "Post Crown bounties for tasks & award winners!" },
+  { id: "bounties",     label: "#bounties",     desc: "Post Crown bounties for tasks & award winners." },
 ];
 
 const srvState = {
@@ -52,16 +70,16 @@ function getServersData() {
 
   const seeded = {
     servers: [
-      { id: "srv_game", name: "Game Devs & Interactive Guild", icon: "🎮", guild: "game", owner: "rohan", saleType: "pass", price: 25, desc: "Playable HTML/JS mini-games, shaders & game jams.", boosts: 1, members: ["rohan", "kuro"], roles: { rohan: "Guild Lead" } },
-      { id: "srv_arch", name: "Architects & Spatial Guild", icon: "🏛️", guild: "arch", owner: "maya", saleType: "free", price: 0, desc: "HandScale 1cm real-object spatial layouts & mockups.", boosts: 1, members: ["maya", "rohan"], roles: { maya: "Guild Lead" } },
-      { id: "srv_ai",   name: "AI Bot & Agent Forge", icon: "🤖", guild: "ai", owner: "kuro", saleType: "pass", price: 35, desc: "Prompt bots, rule agents & adaptive style generators.", boosts: 0, members: ["kuro", "maya"], roles: { kuro: "Architect" } },
-      { id: "srv_art",  name: "2D/3D, Stickers & Merch Guild", icon: "🎨", guild: "art", owner: "zara", saleType: "ownership", price: 220, desc: "Full Guild Ownership for sale! Active sticker & pack artists.", boosts: 0, members: ["zara", "maya"], roles: { zara: "Creator" } },
-      { id: "srv_writ", name: "Writers & Educators Guild", icon: "📰", guild: "writers", owner: "maya", saleType: "free", price: 0, desc: "School newspapers, magazines & study note writers.", boosts: 0, members: ["maya"], roles: { maya: "Editor" } },
-      { id: "srv_web",  name: "Web, App & Tool Makers", icon: "💻", guild: "web", owner: "rohan", saleType: "pass", price: 20, desc: "Browser micro-tools, calculators & sandboxed web apps.", boosts: 0, members: ["rohan"], roles: { rohan: "Builder" } },
-      { id: "srv_aud",  name: "Audio, Music & Voice Guild", icon: "🎵", guild: "audio", owner: "kuro", saleType: "pass", price: 30, desc: "SFX stems, loops & voiceovers for indie creators.", boosts: 0, members: ["kuro"], roles: { kuro: "Producer" } },
-      { id: "srv_film", name: "Filmmakers & Motion Guild", icon: "🎬", guild: "film", owner: "zara", saleType: "free", price: 0, desc: "Short animations, trailers & motion graphics critique.", boosts: 0, members: ["zara"], roles: { zara: "Director" } },
-      { id: "srv_robo", name: "Hardware & Rescue Robotics Lab", icon: "🦾", guild: "hardware", owner: "rohan", saleType: "ownership", price: 180, desc: "Arduino, sensors & rescue robotics blueprints (For Sale!).", boosts: 0, members: ["rohan"], roles: { rohan: "Maker" } },
-      { id: "srv_brnd", name: "Brand, UI/UX & Growth Guild", icon: "✨", guild: "brand", owner: "maya", saleType: "pass", price: 40, desc: "Apple glass UI kits, logos & creator growth playbooks.", boosts: 0, members: ["maya"], roles: { maya: "Designer" } },
+      { id: "srv_game", name: "Game Devs & Interactive Guild", icon: "play", guild: "game", owner: "rohan", saleType: "pass", price: 25, desc: "Playable HTML/JS mini-games, shaders & game jams.", boosts: 1, members: ["rohan", "kuro"], roles: { rohan: "Guild Lead" } },
+      { id: "srv_arch", name: "Architects & Spatial Guild", icon: "ruler", guild: "arch", owner: "maya", saleType: "free", price: 0, desc: "HandScale 1cm real-object spatial layouts & mockups.", boosts: 1, members: ["maya", "rohan"], roles: { maya: "Guild Lead" } },
+      { id: "srv_ai",   name: "AI Bot & Agent Forge", icon: "bot", guild: "ai", owner: "kuro", saleType: "pass", price: 35, desc: "Prompt bots, rule agents & adaptive style generators.", boosts: 0, members: ["kuro", "maya"], roles: { kuro: "Architect" } },
+      { id: "srv_art",  name: "2D/3D, Stickers & Merch Guild", icon: "palette", guild: "art", owner: "zara", saleType: "ownership", price: 220, desc: "Full Guild Ownership for sale. Active sticker & pack artists.", boosts: 0, members: ["zara", "maya"], roles: { zara: "Creator" } },
+      { id: "srv_writ", name: "Writers & Educators Guild", icon: "pen", guild: "writers", owner: "maya", saleType: "free", price: 0, desc: "School newspapers, magazines & study note writers.", boosts: 0, members: ["maya"], roles: { maya: "Editor" } },
+      { id: "srv_web",  name: "Web, App & Tool Makers", icon: "code", guild: "web", owner: "rohan", saleType: "pass", price: 20, desc: "Browser micro-tools, calculators & sandboxed web apps.", boosts: 0, members: ["rohan"], roles: { rohan: "Builder" } },
+      { id: "srv_aud",  name: "Audio, Music & Voice Guild", icon: "zap", guild: "audio", owner: "kuro", saleType: "pass", price: 30, desc: "SFX stems, loops & voiceovers for indie creators.", boosts: 0, members: ["kuro"], roles: { kuro: "Producer" } },
+      { id: "srv_film", name: "Filmmakers & Motion Guild", icon: "camera", guild: "film", owner: "zara", saleType: "free", price: 0, desc: "Short animations, trailers & motion graphics critique.", boosts: 0, members: ["zara"], roles: { zara: "Director" } },
+      { id: "srv_robo", name: "Hardware & Rescue Robotics Lab", icon: "tools", guild: "hardware", owner: "rohan", saleType: "ownership", price: 180, desc: "Arduino, sensors & rescue robotics blueprints.", boosts: 0, members: ["rohan"], roles: { rohan: "Maker" } },
+      { id: "srv_brnd", name: "Brand, UI/UX & Growth Guild", icon: "sparkle", guild: "brand", owner: "maya", saleType: "pass", price: 40, desc: "Clean UI kits, logos & creator growth playbooks.", boosts: 0, members: ["maya"], roles: { maya: "Designer" } },
     ],
     messages: [
       {
@@ -103,7 +121,8 @@ function renderServerRail() {
   data.servers.forEach((srv) => {
     const btn = document.createElement("button");
     btn.className = "srv-icon-btn" + (srv.id === srvState.activeServerId ? " active" : "");
-    btn.title = `${srv.name} (${getGuildName(srv.guild)})`; btn.textContent = srv.icon;
+    btn.title = `${srv.name} (${getGuildName(srv.guild)})`;
+    btn.innerHTML = srvSvg(GUILD_ICON_MAP[srv.guild] || "shield");
     btn.addEventListener("click", () => { srvState.activeServerId = srv.id; srvState.forkSource = null; renderServersWorkspace(); });
     rail.appendChild(btn);
   });
@@ -122,12 +141,12 @@ function renderServersWorkspace() {
   if (!srv) return; srvState.activeServerId = srv.id;
 
   const isMember = srv.members.includes(state.user) || srv.owner === state.user;
-  document.getElementById("srv-header-name").textContent = `${srv.icon} ${srv.name}${srv.boosts ? ` ⚡${srv.boosts}` : ""}`;
+  document.getElementById("srv-header-name").innerHTML = `${srvSvg(GUILD_ICON_MAP[srv.guild] || "shield")} ${escSrv(srv.name)}${srv.boosts ? ` (${Number(srv.boosts)} Boosts)` : ""}`;
   document.getElementById("srv-header-guild").textContent = getGuildName(srv.guild);
   document.getElementById("srv-role-pill").textContent = getUserServerRole(srv);
 
   const joinBtn = document.getElementById("srv-join-btn");
-  joinBtn.textContent = srv.owner === state.user ? "Owner" : isMember ? "Joined ✓" : "+ Join";
+  joinBtn.textContent = srv.owner === state.user ? "Owner" : isMember ? "Joined" : "+ Join";
   joinBtn.disabled = srv.owner === state.user; joinBtn.classList.toggle("active", isMember);
 
   const chList = document.getElementById("srv-channels-list"); chList.innerHTML = "";
@@ -141,20 +160,20 @@ function renderServersWorkspace() {
   const activeCh = SERVER_CHANNELS.find((c) => c.id === srvState.activeChannelId) || SERVER_CHANNELS[0];
   document.getElementById("srv-active-channel").textContent = activeCh.label;
   document.getElementById("srv-channel-desc").textContent = activeCh.desc;
-  document.getElementById("srv-msg-input").placeholder = `Message ${activeCh.label} (or Ctrl+V paste image/idea)...`;
+  document.getElementById("srv-msg-input").placeholder = `Message ${activeCh.label} (or Ctrl+V paste image)...`;
 
   const msgs = data.messages.filter((m) => m.serverId === srv.id && m.channelId === activeCh.id), pinned = msgs.filter((m) => m.pinned);
   document.getElementById("srv-pin-count").textContent = pinned.length;
   const pinBar = document.getElementById("srv-pinned-bar");
   pinBar.hidden = !srvState.showPinned || !pinned.length;
-  pinBar.innerHTML = pinned.map((p) => `<div><strong>📌 @${escSrv(p.author)}:</strong> ${escSrv(p.text)}</div>`).join("");
+  pinBar.innerHTML = pinned.map((p) => `<div><strong>${srvSvg("pin")} @${escSrv(p.author)}:</strong> ${escSrv(p.text)}</div>`).join("");
 
   const feed = document.getElementById("srv-messages-feed"); feed.innerHTML = "";
   if (!msgs.length) feed.innerHTML = `<div class="muted small">No messages in ${escSrv(activeCh.label)} yet.</div>`;
 
   msgs.forEach((m) => {
     const card = document.createElement("div"); card.className = "srv-msg-card";
-    const forkHtml = m.forkedFrom ? `<div class="srv-fork-tag">🔀 Remixed from @${escSrv(m.forkedFrom)}</div>` : "";
+    const forkHtml = m.forkedFrom ? `<div class="srv-fork-tag">${srvSvg("layers")} Remixed from @${escSrv(m.forkedFrom)}</div>` : "";
     const safeImg = typeof window.safeImgUrl === "function" ? window.safeImgUrl(m.imgSrc) : "";
     const imgHtml = safeImg ? `<img class="srv-msg-img" src="${escSrv(safeImg)}" alt="Post image"/>` : "";
     card.innerHTML = `
@@ -162,20 +181,24 @@ function renderServersWorkspace() {
       ${forkHtml}<div style="white-space:pre-wrap;font-size:0.88rem;line-height:1.45;">${escSrv(m.text)}</div>${imgHtml}`;
 
     const acts = card.querySelector(".srv-msg-actions");
-    const pinBtn = document.createElement("button"); pinBtn.className = "btn btn-mini" + (m.pinned ? " active" : ""); pinBtn.textContent = m.pinned ? "📌 Pinned" : "📌 Pin";
+    const pinBtn = document.createElement("button"); pinBtn.className = "btn btn-mini" + (m.pinned ? " active" : "");
+    pinBtn.innerHTML = `${srvSvg("pin")} ${m.pinned ? "Pinned" : "Pin"}`;
     pinBtn.addEventListener("click", () => { const d = getServersData(), t = d.messages.find((x) => x.id === m.id); if (t) { t.pinned = !t.pinned; saveServersData(d); renderServersWorkspace(); } });
 
-    const thBtn = document.createElement("button"); thBtn.className = "btn btn-mini"; thBtn.textContent = `💬 Thread (${m.replies.length})`;
+    const thBtn = document.createElement("button"); thBtn.className = "btn btn-mini";
+    thBtn.innerHTML = `${srvSvg("chat")} Thread (${m.replies.length})`;
     thBtn.addEventListener("click", () => { srvState.openThreads[m.id] = !srvState.openThreads[m.id]; renderServersWorkspace(); });
 
-    const forkBtn = document.createElement("button"); forkBtn.className = "btn btn-mini"; forkBtn.textContent = "🔀 Remix";
+    const forkBtn = document.createElement("button"); forkBtn.className = "btn btn-mini";
+    forkBtn.innerHTML = `${srvSvg("layers")} Remix`;
     forkBtn.addEventListener("click", () => {
       srvState.forkSource = { id: m.id, author: m.author, text: m.text };
-      document.getElementById("srv-fork-banner").hidden = false; document.getElementById("srv-fork-text").textContent = `🔀 Remixing @${m.author}'s idea`;
+      document.getElementById("srv-fork-banner").hidden = false; document.getElementById("srv-fork-text").textContent = `Remixing @${m.author}'s idea`;
       const inp = document.getElementById("srv-msg-input"); inp.value = m.text; inp.focus();
     });
 
-    const promoBtn = document.createElement("button"); promoBtn.className = "btn btn-mini-accent"; promoBtn.textContent = "🚀 Promote to Market";
+    const promoBtn = document.createElement("button"); promoBtn.className = "btn btn-mini-accent";
+    promoBtn.innerHTML = `${srvSvg("rocket")} Promote`;
     promoBtn.addEventListener("click", () => { if (typeof window.promoteIdeaToMarketplace === "function") window.promoteIdeaToMarketplace({ title: m.text.slice(0, 42), desc: m.text, guild: srv.guild, imgSrc: safeImg }); });
 
     acts.append(pinBtn, thBtn, forkBtn, promoBtn);
@@ -186,7 +209,8 @@ function renderServersWorkspace() {
         const line = document.createElement("div"); line.className = "comment-line";
         line.innerHTML = `<strong>@${escSrv(r.author)}:</strong> ${escSrv(r.text)}`;
         if (activeCh.id === "bounties" && m.author === state.user && r.author !== state.user) {
-          const awBtn = document.createElement("button"); awBtn.className = "btn btn-mini-accent"; awBtn.style.marginLeft = "8px"; awBtn.textContent = "🏆 Award 20";
+          const awBtn = document.createElement("button"); awBtn.className = "btn btn-mini-accent"; awBtn.style.marginLeft = "8px";
+          awBtn.innerHTML = `${srvSvg("star")} Award 20`;
           awBtn.addEventListener("click", () => { if (confirm(`Award 20 Crowns bounty to @${r.author}?`)) purchaseWithStickers({ price: 20, sellerUsername: r.author, itemId: null, label: `Bounty Award`, cat: "others" }); });
           line.appendChild(awBtn);
         }
@@ -217,7 +241,7 @@ document.getElementById("srv-boost-btn")?.addEventListener("click", () => {
   const d = getServersData(), srv = d.servers.find((s) => s.id === srvState.activeServerId); if (!srv) return;
   if (!confirm(`Boost "${srv.name}" for 30 Crowns?`)) return;
   if (!purchaseWithStickers({ price: 30, sellerUsername: null, itemId: null, label: `Server Boost: ${srv.name}`, isOfficial: true })) return;
-  srv.boosts = (srv.boosts || 0) + 1; if (!srv.roles) srv.roles = {}; srv.roles[state.user] = "VIP Booster ⚡";
+  srv.boosts = (srv.boosts || 0) + 1; if (!srv.roles) srv.roles = {}; srv.roles[state.user] = "VIP Booster";
   saveServersData(d); renderServersWorkspace();
 });
 document.getElementById("srv-toggle-pins-btn")?.addEventListener("click", () => { srvState.showPinned = !srvState.showPinned; renderServersWorkspace(); });
@@ -252,8 +276,8 @@ document.getElementById("srv-composer")?.addEventListener("submit", (e) => {
 });
 document.getElementById("close-server-modal")?.addEventListener("click", () => { document.getElementById("create-server-modal").hidden = true; });
 document.getElementById("create-server-form")?.addEventListener("submit", (e) => {
-  e.preventDefault(); const name = document.getElementById("new-srv-name").value.trim(), icon = document.getElementById("new-srv-icon").value.trim() || "⚡", guild = document.getElementById("new-srv-guild").value; if (!name) return;
-  const d = getServersData(), newSrv = { id: uid("srv_"), name, icon, guild, owner: state.user, saleType: "free", price: 0, desc: `Guild server for ${getGuildName(guild)}.`, boosts: 0, members: [state.user], roles: { [state.user]: "Guild Lead" } };
+  e.preventDefault(); const name = document.getElementById("new-srv-name").value.trim(), icon = document.getElementById("new-srv-icon").value.trim() || "S", guild = document.getElementById("new-srv-guild").value; if (!name) return;
+  const d = getServersData(), newSrv = { id: uid("srv_"), name, icon, guild, owner: state.user, saleType: "free", price: 0, desc: `Guild server for ${getGuildName(guild)}.`, boosts: 0, members: [state.user], roles: { [state.user]: "Guild Owner" } };
   d.servers.push(newSrv); saveServersData(d); srvState.activeServerId = newSrv.id; srvState.activeChannelId = "campfire";
   document.getElementById("create-server-modal").hidden = true; e.target.reset(); renderServersWorkspace();
 });
