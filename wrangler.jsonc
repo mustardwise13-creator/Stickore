@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stickore-did",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": ".",
+
+  // Existing KV namespace (kept for caching, hot rate limits & legacy migration reads)
+  "kv_namespaces": [
+    {
+      "binding": "STICKORE_KV",
+      "id": "REPLACE_WITH_YOUR_STICKORE_DATA_KV_ID"
+    }
+  ],
+
+  // NEW: Cloudflare D1 relational database (run `wrangler d1 create stickore-db` first)
+  "d1_databases": [
+    {
+      "binding": "STICKORE_DB",
+      "database_name": "stickore-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // NEW: Cloudflare R2 private bucket (run `wrangler r2 bucket create stickore-files`)
+  "r2_buckets": [
+    {
+      "binding": "STICKORE_R2",
+      "bucket_name": "stickore-files"
+    }
+  ],
+
+  // Optional: companion Durable Object worker for real-time chat (deployed in Batch 3)
+  "services": [
+    {
+      "binding": "REALTIME_SERVICE",
+      "service": "stickore-realtime"
+    }
+  ]
+}
